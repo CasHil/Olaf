@@ -817,3 +817,57 @@ fn retrieved_shapes_are_filtered() {
         assert_eq!(ids, [1, 3, 5, 7]);
     });
 }
+
+/// At span 100 the tolerance is exactly 18 hops, and 18 is accepted.
+#[test]
+fn span_tolerance_is_inclusive() {
+    time_limited(|| {
+        let rows = [
+            encode(30, 42, 35, 59, 118),
+            encode(30, 42, 35, 41, 82),
+            encode(30, 42, 35, 40, 81),
+        ];
+        let mut db = Oracle::default();
+        for (i, &k) in rows.iter().enumerate() {
+            db.push(k, 100 + i as u64, i as u32 + 1);
+        }
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        assert!(a.add(&mut db, encode(30, 42, 35, 50, 100), 0));
+        assert_eq!(a.stats().hits, 3);
+        let ids: Vec<u32> = (0..a.size).map(|i| a.hit(i).id).collect();
+        assert_eq!(ids, [1, 2]);
+    });
+}
+
+/// Anchors one hop apart with 600 hits each refill the history right after
+/// each compaction, so compaction runs at most every 32 hops.
+#[test]
+fn dense_anchors_compact_every_32_hops() {
+    time_limited(|| {
+        let k = encode(30, 42, 35, 20, 40);
+        let mut db = Oracle::default();
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        for i in 0..400u32 {
+            db.rows.clear();
+            for j in 0..400u32 {
+                db.push(k, u64::from(1000 + i + j * 7), 7 + j % 3);
+            }
+            for j in 0..200u32 {
+                let t = u64::from(i * 31 + j * 977) % 50_000;
+                db.push(k, t, 100 + (i * 200 + j) % 5000);
+            }
+            assert!(a.add(&mut db, k, i));
+        }
+        let s = a.stats();
+        assert_eq!(
+            (s.scans, s.hits, s.dropped_hits, a.size),
+            (2800, 240_000, 174_464, 65_536)
+        );
+        let mut out = [AlignmentResult::default(); 3];
+        assert_eq!(a.results(&mut out), 3);
+        for (r, (id, offset)) in out.iter().zip([(7, 3163.0), (8, 3170.0), (9, 3156.0)]) {
+            assert_eq!((r.id, r.count, r.offset), (id, 149, offset));
+            assert_eq!(r.score, 0.227_347_098_343_040_2);
+        }
+    });
+}
