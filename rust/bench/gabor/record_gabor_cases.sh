@@ -8,8 +8,11 @@
 # rust/gabor-cases/diag.txt and cache.txt: FNV-1a 64 hashes and sizes of the
 # diagnostics (with and without spectra) and cache outputs per preset and
 # fixture. <preset>.out: what gabor_c.c prints when it stores the fixtures,
-# queries excerpts and sped-up excerpts (file and live), deletes two
+# queries excerpts and sped-up excerpts (file and live; also reporting
+# candidates, and for robust with every lookup policy), deletes two
 # fixtures and queries again.
+#
+# log_peaks.txt: the peaks of log_peaks_cases.c's generated spectra.
 #
 # Needs gcc, ffmpeg and python3.
 set -euo pipefail
@@ -53,8 +56,16 @@ for preset in gabor-pair gabor-triplet robust; do
 		./c store $preset db/ "${fixtures[@]/%/.raw}"
 		for f in "${fixtures[@]}"; do ./c query $preset db/ "$f.clip.raw" "$f.fast.raw"; done
 		./c query $preset db/ drese-midi.fast.raw live
+		OLAF_CANDIDATES=1 ./c query $preset db/ "${fixtures[@]/%/.fast.raw}"
+		if [ $preset = robust ]; then
+			for l in 0 1 2 3 5; do
+				for f in "${fixtures[@]}"; do OLAF_LOOKUP=$l ./c query $preset db/ "$f.clip.raw" "$f.fast.raw"; done
+			done
+		fi
 		./c delete $preset db/ drese-midi.raw vibe-ace.raw
 		for f in "${fixtures[@]}"; do ./c query $preset db/ "$f.clip.raw"; done
 	} >"$out/$preset.out"
 done
+gcc -O2 -std=gnu11 -I"$S" "$here/log_peaks_cases.c" "$S/olaf_log_peaks.c" -lm -o lp
+./lp >"$out/log_peaks.txt"
 echo "recorded in $out"

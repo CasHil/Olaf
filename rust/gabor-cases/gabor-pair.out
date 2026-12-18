@@ -14,6 +14,22 @@ match id=2839693101 count=150 q=11..1639 tf=1 pf=1 off=833.44580930004304 cov=0.
 vibe-ace.clip.raw ok=1 fingerprints=469 duration=13.334187500000001
 vibe-ace.fast.raw ok=1 fingerprints=458 duration=12.821312499999999
 drese-midi.fast.raw ok=1 fingerprints=640 duration=12.820499999999999
+match id=439901453 count=8 q=1178..1238 tf=1 pf=1 off=-1159 cov=0.038172715894868585 score=8 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=1049048028 count=5 q=1427..1571 tf=1 pf=1 off=-427.33193657510321 cov=0.090738423028785986 score=5 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=3901567083 count=2 q=1120..1189 tf=1 pf=1 off=-1044.5 cov=0.043804755944931162 score=2 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002
+match id=2839693101 count=1 q=331..331 tf=1 pf=1 off=4 cov=0.00062578222778473093 score=1 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+drese-midi.fast.raw ok=1 fingerprints=640 duration=12.820499999999999
+match id=439901453 count=3 q=625..749 tf=1 pf=1 off=1392 cov=0.078764965343415247 score=3 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=1049048028 count=2 q=257..625 tf=1 pf=1 off=1801.5 cov=0.23251417769376181 score=2 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=2839693101 count=1 q=1302..1302 tf=1 pf=1 off=-920 cov=0.00063011972274732201 score=1 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+match id=3901567083 count=1 q=103..103 tf=1 pf=1 off=152 cov=0.00063011972274732201 score=1 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002
+hungarian-dance.fast.raw ok=1 fingerprints=833 duration=12.8095625
+match id=3901567083 count=1 q=32..32 tf=1 pf=1 off=144 cov=0.010416666666666666 score=1 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002
+solo-trumpet.fast.raw ok=1 fingerprints=44 duration=3.4188125
+match id=439901453 count=4 q=536..604 tf=1 pf=1 off=-361 cov=0.044315992292870907 score=4 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=2839693101 count=2 q=1342..1344 tf=1 pf=1 off=-196 cov=0.0019267822736030828 score=2 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+match id=3901567083 count=1 q=149..149 tf=1 pf=1 off=172 cov=0.00064226075786769424 score=1 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002
+vibe-ace.fast.raw ok=1 fingerprints=458 duration=12.821312499999999
 drese-midi.raw ok=1 fingerprints=1078 duration=20
 vibe-ace.raw ok=1 fingerprints=697 duration=20.001249999999999
 drese-midi.clip.raw ok=1 fingerprints=687 duration=13.333375

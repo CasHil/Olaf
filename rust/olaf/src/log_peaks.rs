@@ -102,16 +102,14 @@ impl LogPeaks {
             }
             let out = &mut self.maxima[row * n..(row + 1) * n];
             out.copy_from_slice(power);
+            // Maxima are only compared, so which zero `max` keeps of 0 and
+            // -0 doesn't matter.
             for k in 1..=self.radius {
                 for i in k..n {
-                    if out[i] < power[i - k] {
-                        out[i] = power[i - k];
-                    }
+                    out[i] = out[i].max(power[i - k]);
                 }
                 for i in 0..n - k {
-                    if out[i] < power[i + k] {
-                        out[i] = power[i + k];
-                    }
+                    out[i] = out[i].max(power[i + k]);
                 }
             }
             return true;

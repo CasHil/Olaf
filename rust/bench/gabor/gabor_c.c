@@ -4,6 +4,8 @@
 //   gabor_c cache PRESET FILE.raw CACHE META
 //   gabor_c store|delete PRESET DBDIR FILE.raw...
 //   gabor_c query PRESET DBDIR FILE.raw [live]
+// OLAF_LOOKUP=0..5 picks the robust lookup, OLAF_CANDIDATES=1 reports
+// candidates before acceptance.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +36,9 @@ int main(int argc, char **argv) {
         .bands = robust ? 36 : 24, .low = 100, .high = 4000, .reference = 440,
         .threshold = 0.05f, .lookup = robust ? OLAF_LOOKUP_ADAPTIVE : OLAF_LOOKUP_BROAD,
         .index_triplets = robust ? 2 : 5, .query_triplets = 5};
+    /* Overrides for the checks: OLAF_LOOKUP=0..5, OLAF_CANDIDATES=1. */
+    if (getenv("OLAF_LOOKUP")) g.lookup = (enum Olaf_Lookup)atoi(getenv("OLAF_LOOKUP"));
+    if (getenv("OLAF_CANDIDATES")) g.candidates = true;
     c->searchRange = 5;
     if (robust) c->filterSizeTime = 32; else c->minMatchCount = 32;
     c->minEventPointMagnitude = robust ? 0.00001f : 0.0001f;

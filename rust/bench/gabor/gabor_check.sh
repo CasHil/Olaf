@@ -47,6 +47,10 @@ for preset in gabor-pair gabor-triplet robust; do
 			"$bin" store $preset "$db" "${files[@]}"
 			"$bin" query $preset "$db" "${queries[@]}"
 			for q in "${queries[@]::6}"; do "$bin" query $preset "$db" "$q" live; done
+			OLAF_CANDIDATES=1 "$bin" query $preset "$db" "${queries[@]::8}"
+			if [ $preset = robust ]; then
+				for l in 0 1 2 3 5; do OLAF_LOOKUP=$l "$bin" query $preset "$db" "${queries[@]}"; done
+			fi
 			"$bin" delete $preset "$db" "${files[@]::8}"
 			"$bin" query $preset "$db" "${queries[@]}"
 		} >"$work/$side.out" 2>&1

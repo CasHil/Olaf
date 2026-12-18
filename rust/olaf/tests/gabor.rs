@@ -29,7 +29,8 @@ use olaf::cfmt::g;
 use olaf::config::Config;
 use olaf::db::Db;
 use olaf::gabor::{self, diagnostics, GaborConfig, Mode, Settings};
-use olaf::geometry::AlignmentResult;
+use olaf::geometry::{AlignmentResult, Lookup};
+use olaf::log_peaks::LogPeaks;
 
 fn rust_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -178,6 +179,20 @@ fn report(out: &mut String, r: &AlignmentResult, path: &[u8], step: f64) {
     .unwrap();
 }
 
+/// How `gabor_c` runs: live, with `OLAF_LOOKUP`, with `OLAF_CANDIDATES`.
+#[derive(Clone, Copy, Default)]
+struct Run {
+    live: bool,
+    lookup: Option<Lookup>,
+    candidates: bool,
+}
+
+const FILE: Run = Run {
+    live: false,
+    lookup: None,
+    candidates: false,
+};
+
 /// One `gabor_c` invocation: run each input, as a file or live.
 fn session(
     out: &mut String,
@@ -185,9 +200,13 @@ fn session(
     preset: &str,
     mode: Mode,
     inputs: &[(&str, &[f32])],
-    live: bool,
+    run: Run,
 ) {
-    let (c, gc) = settings(preset);
+    let (c, mut gc) = settings(preset);
+    if let Some(l) = run.lookup {
+        gc.lookup = l;
+    }
+    gc.candidates = run.candidates;
     let mut db = Db::new(folder, mode == Mode::Query);
     for (name, samples) in inputs {
         let mut found = String::new();
@@ -197,7 +216,7 @@ fn session(
             &gc,
             &c,
             &mut reader(samples),
-            (!live).then_some(*name),
+            (!run.live).then_some(*name),
             name,
             Settings::Index(mode, &mut db),
             Some(&mut cb),
@@ -241,7 +260,7 @@ fn store_query_and_delete_match_c() {
             .iter()
             .map(|(n, x)| (n.as_str(), x.as_slice()))
             .collect();
-        session(&mut out, &folder, preset, Mode::Store, &all, false);
+        session(&mut out, &folder, preset, Mode::Store, &all, FILE);
         for (clip, x, fast, y) in &clips {
             session(
                 &mut out,
@@ -249,7 +268,7 @@ fn store_query_and_delete_match_c() {
                 preset,
                 Mode::Query,
                 &[(clip, x), (fast, y)],
-                false,
+                FILE,
             );
         }
         session(
@@ -258,20 +277,100 @@ fn store_query_and_delete_match_c() {
             preset,
             Mode::Query,
             &[(&clips[0].2, &clips[0].3)],
-            true,
+            Run { live: true, ..FILE },
         );
+        let fast: Vec<(&str, &[f32])> = clips
+            .iter()
+            .map(|(_, _, n, y)| (n.as_str(), y.as_slice()))
+            .collect();
+        let candidates = Run {
+            candidates: true,
+            ..FILE
+        };
+        session(&mut out, &folder, preset, Mode::Query, &fast, candidates);
+        if preset == "robust" {
+            for lookup in [
+                Lookup::Broad,
+                Lookup::AnchorWindow,
+                Lookup::ExactGeometry,
+                Lookup::RatioWindow,
+                Lookup::Bounded,
+            ] {
+                let run = Run {
+                    lookup: Some(lookup),
+                    ..FILE
+                };
+                for (clip, x, fast, y) in &clips {
+                    session(
+                        &mut out,
+                        &folder,
+                        preset,
+                        Mode::Query,
+                        &[(clip, x), (fast, y)],
+                        run,
+                    );
+                }
+            }
+        }
         session(
             &mut out,
             &folder,
             preset,
             Mode::Delete,
             &[all[0], all[3]],
-            false,
+            FILE,
         );
         for (clip, x, ..) in &clips {
-            session(&mut out, &folder, preset, Mode::Query, &[(clip, x)], false);
+            session(&mut out, &folder, preset, Mode::Query, &[(clip, x)], FILE);
         }
         let _ = fs::remove_dir_all(folder.trim_end_matches('/'));
         assert_eq!(out, expected(&format!("{preset}.out")), "{preset}");
     }
+}
+
+/// The spectra `rust/bench/gabor/log_peaks_cases.c` generates.
+#[test]
+fn log_peaks_match_c_on_ties_plateaus_and_zeros() {
+    let configs: [(usize, i32, i32, f32); 9] = [
+        (20, 3, 2, 0.0),
+        (20, 5, 4, 0.25),
+        (40, 9, 6, 0.5),
+        (60, 35, 4, 0.25),
+        (60, 41, 8, 0.0),
+        (33, 33, 3, 0.0),
+        (50, 13, 32, 0.25),
+        (7, 1, 2, 0.0),
+        (64, 63, 5, 0.5),
+    ];
+    let mut out = String::new();
+    for (c, &(bins, width, time, threshold)) in configs.iter().enumerate() {
+        let mut state = 2_463_534_242u32 + u32::try_from(c).unwrap();
+        let mut p = LogPeaks::new(bins, width, time, threshold).unwrap();
+        writeln!(out, "config {c}").unwrap();
+        let mut print = |t: i64, b: i32, v: f32| {
+            writeln!(out, "{t} {b} {:08x}", v.to_bits()).unwrap();
+            true
+        };
+        for t in 0..40 {
+            let power: Vec<f32> = (0..bins)
+                .map(|_| {
+                    state ^= state << 13;
+                    state ^= state >> 17;
+                    state ^= state << 5;
+                    let r = state % 64;
+                    #[expect(clippy::cast_precision_loss, reason = "small integers")]
+                    if r == 63 {
+                        -0.0
+                    } else if r < 48 {
+                        (r % 6) as f32 / 8.0
+                    } else {
+                        (r - 40) as f32
+                    }
+                })
+                .collect();
+            assert!(p.feed(&power, t, &mut print), "config {c}");
+        }
+        assert!(p.flush(&mut print));
+    }
+    assert_eq!(out, expected("log_peaks.txt"));
 }

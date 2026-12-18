@@ -25,7 +25,7 @@ use olaf::cfmt::g;
 use olaf::config::Config;
 use olaf::db::Db;
 use olaf::gabor::{self, diagnostics, GaborConfig, Mode, Settings};
-use olaf::geometry::AlignmentResult;
+use olaf::geometry::{AlignmentResult, Lookup};
 
 /// Reads like `fread(samples, 4, n, file)`: whole floats until full or EOF.
 fn reader(mut r: impl Read) -> impl FnMut(&mut [f32]) -> i32 {
@@ -67,6 +67,17 @@ fn report(r: &AlignmentResult, path: &[u8], step: f64) {
     let _ = writeln!(out, " step={}", g(step, 17));
 }
 
+fn lookup(n: i32) -> Lookup {
+    match n {
+        1 => Lookup::AnchorWindow,
+        2 => Lookup::ExactGeometry,
+        3 => Lookup::RatioWindow,
+        4 => Lookup::Adaptive,
+        5 => Lookup::Bounded,
+        _ => Lookup::Broad,
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
@@ -74,7 +85,11 @@ fn main() {
     }
     let (cmd, preset) = (args[1].as_str(), args[2].as_str());
     let mut c = Config::default_desktop();
-    let gc = GaborConfig::apply_preset(preset, &mut c).expect("a Gabor preset");
+    let mut gc = GaborConfig::apply_preset(preset, &mut c).expect("a Gabor preset");
+    if let Ok(l) = std::env::var("OLAF_LOOKUP") {
+        gc.lookup = lookup(l.parse().expect("a lookup number"));
+    }
+    gc.candidates = std::env::var_os("OLAF_CANDIDATES").is_some();
     let profile = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     if cmd == "diag" {
         let file = File::open(&args[3]).expect("input");
