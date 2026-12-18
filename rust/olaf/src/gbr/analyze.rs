@@ -136,7 +136,7 @@ struct Buffers {
 /// `gbr_rfft_forward`: PFFFT packs the Nyquist bin into `out[1]`; gbr moves
 /// it to `out[n]` and zeroes both imaginary parts.
 fn rfft_forward(f: &mut Setup, input: &[f32], out: &mut [f32]) {
-    let n = f.len();
+    let n = f.size();
     f.transform_ordered(input, out, Direction::Forward);
     let nyquist = out[1];
     out[1] = 0.0;
@@ -146,7 +146,7 @@ fn rfft_forward(f: &mut Setup, input: &[f32], out: &mut [f32]) {
 
 /// `gbr_rfft_inverse`: the reverse repacking, then an unnormalised inverse.
 fn rfft_inverse(f: &mut Setup, input: &[f32], packed: &mut [f32], out: &mut [f32]) {
-    let n = f.len();
+    let n = f.size();
     packed[..n].copy_from_slice(&input[..n]);
     packed[1] = input[n];
     f.transform_ordered(&packed[..n], out, Direction::Backward);

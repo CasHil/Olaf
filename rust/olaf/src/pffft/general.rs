@@ -168,14 +168,8 @@ impl Setup {
 
     /// The transform size.
     #[must_use]
-    pub fn len(&self) -> usize {
+    pub fn size(&self) -> usize {
         self.n
-    }
-
-    /// Whether the size is zero (never, for a valid plan).
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.n == 0
     }
 
     /// Floats in the input and the output: n for real, 2n for complex.
@@ -925,7 +919,7 @@ mod tests {
     }
 
     fn check_real(mut s: Setup) {
-        let n = s.len();
+        let n = s.size();
         let x = signal(n, u32::try_from(n).unwrap());
         let mut y = vec![0.0; n];
         s.transform_ordered(&x, &mut y, Direction::Forward);
@@ -950,7 +944,7 @@ mod tests {
     }
 
     fn check_complex(mut s: Setup) {
-        let n = s.len();
+        let n = s.size();
         let x = signal(2 * n, 7 + u32::try_from(n).unwrap());
         let mut y = vec![0.0; 2 * n];
         s.transform_ordered(&x, &mut y, Direction::Forward);
