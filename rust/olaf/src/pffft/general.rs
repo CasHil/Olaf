@@ -355,7 +355,6 @@ fn cffti1(n: usize, factors: &[usize], cosf: Trig, sinf: Trig) -> Vec<f32> {
         let idot = ido + ido + 2;
         let mut ld = 0;
         for _ in 1..ip {
-            let i1 = i;
             let mut fi = 0;
             wa[i - 1] = 1.0;
             wa[i] = 0.0;
@@ -368,10 +367,6 @@ fn cffti1(n: usize, factors: &[usize], cosf: Trig, sinf: Trig) -> Vec<f32> {
                 wa[i - 1] = cosf(black_box(fi as f32 * argld));
                 wa[i] = sinf(black_box(fi as f32 * argld));
                 ii += 2;
-            }
-            if ip > 5 {
-                wa[i1 - 1] = wa[i - 1];
-                wa[i1] = wa[i];
             }
         }
         l1 = l2;
@@ -487,10 +482,13 @@ fn radb2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32]) {
         wr!(ch, k + l1ido, a - b);
         k += ido;
     }
-    if ido < 2 {
+    // Plans only use factors 2 and 4, with the 2 first, so ido is 1 or an
+    // even number of at least 4 here: C's ido == 2 and odd-ido paths are
+    // unreachable.
+    if ido % 2 == 1 {
         return;
     }
-    if ido != 2 {
+    {
         let mut k = 0;
         while k < l1ido {
             let mut i = 2;
@@ -512,9 +510,6 @@ fn radb2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32]) {
                 i += 2;
             }
             k += ido;
-        }
-        if ido % 2 == 1 {
-            return;
         }
     }
     let mut k = 0;
@@ -556,10 +551,11 @@ fn radb4<L: Lane>(
         c0 += 4 * ido;
         h0 += ido;
     }
-    if ido < 2 {
+    // As in radb2, ido is 1 or an even number of at least 4.
+    if ido % 2 == 1 {
         return;
     }
-    if ido != 2 {
+    {
         let mut k = 0;
         while k < l1ido {
             // pc = cc - 1 + 4k, ph = ch + k + 1.
@@ -609,9 +605,6 @@ fn radb4<L: Lane>(
                 wr!(ch, ph + 3 * l1ido + 1, ci4);
             }
             k += ido;
-        }
-        if ido % 2 == 1 {
-            return;
         }
     }
     let minus_sqrt2 = L::splat(MINUS_SQRT2);
@@ -874,6 +867,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn complex_factors_put_the_two_first() {
+        assert_eq!(decompose_complex(2), [2]);
+        assert_eq!(decompose_complex(8), [2, 4]);
+        assert_eq!(decompose_complex(16), [4, 4]);
+        assert_eq!(decompose_complex(32), [2, 4, 4]);
+        assert_eq!(decompose_complex(120), [2, 5, 3, 4]);
+    }
+
+    #[test]
     fn sizes_follow_c() {
         crate::test_util::time_limited(|| {
             assert!(valid_size(1 << 26, 32));
@@ -973,6 +975,9 @@ mod tests {
         crate::test_util::time_limited(|| {
             for n in [32, 64, 128, 256, 512] {
                 check_real(Setup::new_simd(n, Transform::Real).unwrap());
+                check_real(Setup::new_scalar(n, Transform::Real).unwrap());
+            }
+            for n in [2, 4, 8, 16] {
                 check_real(Setup::new_scalar(n, Transform::Real).unwrap());
             }
         });
