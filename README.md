@@ -1,58 +1,155 @@
-<img align="right" src="docs/olaf.svg" width="100" height="100" alt="Olaf acoustic snowflake logo">
+# olaf-rs
 
-# OLAF - Overly Lightweight Acoustic Fingerprinting
+A Rust port of [Olaf](https://github.com/JorenSix/Olaf) (Overly Lightweight Acoustic Fingerprinting) by Joren Six.
 
-![Olaf build and test status](https://github.com/JorenSix/Olaf/actions/workflows/make.yml/badge.svg) [![JOSS Paper](https://joss.theoj.org/papers/f5b4572fd51939c2ab8363e561bdb2b7/status.svg)](https://joss.theoj.org/papers/f5b4572fd51939c2ab8363e561bdb2b7)
+Olaf identifies recordings from short audio excerpts. This repository is an
+**experiment**. It takes Olaf's C core and its small command line tool
+`olaf_c`, rewrites them in Rust with the help of
+[rust-anything](https://github.com/erkamyaman/rust-anything), and then measures
+what the rewrite changes. The aim is a port that behaves byte for byte like
+the original, plus an honest before/after benchmark.
 
-Olaf identifies recordings from short audio excerpts. The same portable C core runs on desktops, microcontrollers and in browsers.
+For using Olaf as an audio search tool, go to the
+[original project](https://github.com/JorenSix/Olaf). It has the full desktop
+CLI, the browser and ESP32 builds, documentation, releases and a paper.
 
-## Install Olaf on desktop
+## How this differs from Olaf
 
-Olaf is a single executable for macOS, Linux (glibc) and Windows on x86-64 and ARM64.
-It decodes audio and mixes it down to mono internally. No separate codecs or runtime are needed.
+| | Olaf | olaf-rs |
+|---|---|---|
+| Fingerprinting core | C | Rust ([`rust/olaf`](rust/olaf)) |
+| Command line | Zig desktop CLI (`olaf`) that decodes any audio, plus the minimal C tool `olaf_c` | `olaf_rs`, a drop-in for `olaf_c`: raw 16 kHz mono f32 input, same commands, same output |
+| Index | LMDB | The same vendored LMDB (C), compiled from Rust's build script. Index files work with both. |
+| Threads | One | `store`, `query` and `print` use all cores (`--threads N`) |
+| Browser (WASM), ESP32 | Yes | Not ported |
 
-Run this in Bash on macOS or Linux, or in Git Bash on Windows.
+The original C, Zig, WASM and ESP32 code is still in the tree (`src/`,
+`targets/`). The benchmark builds the C tool from it to compare against. The
+original README is kept in [README.upstream.md](README.upstream.md).
+
+## Benchmark
+
+16 recordings (12 min 9 s of audio from [librosa/data](https://github.com/librosa/data)),
+4-core x86-64 VM, 20 runs each, wall time. C is `olaf_c` from `src/`; Rust is
+`olaf_rs`, default release build.
+
+| workload | C | Rust, 1 thread | Rust, 4 threads |
+|---|---:|---:|---:|
+| fingerprint every recording (`print`) | 340 ms | 217 ms (0.64x) | 61 ms (0.18x) |
+| build the index (`store`) | 333 ms | 221 ms (0.66x) | 64 ms (0.19x) |
+| 16 queries of 20 s (`query`) | 109 ms | 72 ms (0.66x) | 21 ms (0.19x) |
+| one query, new process | 11.4 ms | 8.3 ms | |
+| index statistics (`stats`) | 1.8 ms | 2.0 ms | |
+| peak memory | 3.3 MiB | 3.3 to 3.8 MiB | up to 4.9 MiB |
+| binary, stripped | 230 KiB | 592 KiB | |
+
+An opt-in build for AVX2 CPUs with profile-guided optimization
+(`rust/olaf/build_tuned.sh --avx2 --pgo`) is another 5 to 10% faster. Full
+numbers, including standard deviations, are in
+[rust/bench/results](rust/bench/results/summary.md) and
+[rust/bench/results-tuned](rust/bench/results-tuned/summary.md).
+
+### How it got there
+
+1. **Straight port: 1.46x slower than C,** and not byte-identical. The first
+   version used a Rust FFT crate, so the last bits of magnitudes differed.
+2. **PFFFT ported exactly**, including its SSE lane layout. Output became
+   byte-identical, at 1.3x slower.
+3. **Hot loops tuned** (FFT kernels, max filter): on par with C, within 1%.
+4. **Parallel `store`**: about 3.4x faster than C on 4 cores. Workers
+   fingerprint; one thread writes the index in argument order.
+5. **Vectorized peak detection**: a branch-free peak mask and order-free
+   max-filter tables, with a fallback to the original code for NaN and -0.
+   About a third faster than C on one core.
+6. **Parallel `query` and `print`**, fewer copies per frame.
+
+Rust was not faster by itself. A faithful port of well-optimized C landed
+at the same speed. The gains came from changes the port made easier: safe
+multi-threading, and restructuring loops so the compiler can vectorize them.
+Through every step the output stayed byte-identical.
+
+The Rust binary is bigger because it statically links Rust's standard
+library (about 260 KiB, mostly panic backtrace and formatting support). The C
+tool uses the system's shared C library.
+
+### Reproduce
 
 ```bash
-curl -fsSL https://jorensix.github.io/Olaf/install.sh | bash
+cd rust/olaf && cargo build --release && cd ../..
+rust/bench/fetch_corpus.sh     # needs git and ffmpeg
+rust/bench/bench.sh 20         # needs hyperfine; builds olaf_c too
 ```
 
-The [installer](docs/install.sh) puts the latest stable release in `~/.local/bin`.
-Run the `export PATH` command if prompted, then check with `olaf help`.
-You can also [download and extract a release](https://github.com/JorenSix/Olaf/releases/latest).
-In PowerShell, run `.\olaf.exe help` from the extracted folder.
+## How equivalence is checked
 
-## Get started
+- **rust-anything replay.** The C tool was recorded on 63 cases: every
+  command, argument errors, missing and empty files, unicode and long paths,
+  stdin streaming, deletes. `olaf_rs` must reproduce their stdout, stderr and
+  exit codes:
+  `rust-anything app replay . --build "sh rust/olaf_session.sh rust/olaf/target/release/olaf_rs"`
+- **Full recordings.** `rust/bench/bench.sh` refuses to time anything unless
+  `print`, `store`, `query` and `stats` give identical output.
+- **Edge cases.** `rust/bench/edge_check.sh` compares both tools on 24 inputs:
+  silence, -0, noise, huge, overflowing, tiny and denormal levels, NaN and ±Inf
+  samples, very short and odd-length files.
+- **Index compatibility.** An index built by either tool is queried by the
+  other.
 
-In an empty folder, download a recording and a 20-second excerpt from the Panako test dataset.
-Index the full recording with `store`, then identify the excerpt with `query`.
+More detail on the port is in [rust/README.md](rust/README.md).
+
+## Usage
 
 ```bash
-curl -fsSLO https://0110.be/releases/Panako/Panako-test-dataset/reference/1051039.mp3
-curl -fsSLO https://0110.be/releases/Panako/Panako-test-dataset/queries/1051039_34s-54s.mp3
-olaf store 1051039.mp3
-olaf query 1051039_34s-54s.mp3
+cd rust/olaf && cargo build --release
+ffmpeg -i song.mp3 -ac 1 -ar 16000 -f f32le song.raw
+target/release/olaf_rs store song.raw song.mp3
+ffmpeg -i clip.mp3 -ac 1 -ar 16000 -f f32le clip.raw
+target/release/olaf_rs query clip.raw clip.mp3
 ```
 
-The first match should name `1051039.mp3`. Subtract `query_start` from `reference_start`
-to find where the excerpt begins, about **34 seconds** into the recording.
+The index lives in `~/.olaf/db/`. Other commands: `print`, `delete`,
+`stats`, `has`, `name_to_id` and `store_cached`.
 
-For your own collection, run `olaf store music/` once, then `olaf query excerpt.mp3`
-for each clip. Run `olaf` without arguments to browse files interactively.
+## Credits
 
-[Getting started and troubleshooting](docs/source/getting-started.md) · [Command line](docs/source/cli.md) · [Browser demos](https://jorensix.github.io/Olaf/) · [Guides](docs/README.md) · [Build from source](docs/source/build.md) · [C API](https://jorensix.github.io/Olaf/doxygen/)
+**Olaf** was designed and written by [Joren Six](https://github.com/JorenSix)
+at IPEM, Ghent University, with contributions from
+[the Olaf contributors](https://github.com/JorenSix/Olaf/graphs/contributors).
+Every algorithm here is theirs: the spectral front end, peak extraction,
+fingerprint design, matching and index layout. This repository only changes
+the language they are written in. If you use Olaf in research, cite the
+original:
+
+> Joren Six. *Olaf: a lightweight, portable audio search system.*
+> Journal of Open Source Software
+> ([paper](https://joss.theoj.org/papers/f5b4572fd51939c2ab8363e561bdb2b7)).
+
+Citation metadata is in [CITATION.cff](CITATION.cff).
+
+**The Rust port** uses ported or vendored code from:
+
+- [PFFFT](https://github.com/bungee-audio-stretch/pffft) by Julien Pommier and contributors (BSD). Ported line by line to Rust.
+- [C Algorithms](https://github.com/fragglet/c-algorithms) by Simon Howard (ISC). The hash table is ported to Rust.
+- [LMDB](https://symas.com/lmdb/) by Howard Chu and Symas Corporation (OpenLDAP Public License). Vendored as C.
+
+The test clips in `rust/fixtures/` and the benchmark corpus come from
+[librosa/data](https://github.com/librosa/data). Their licenses are listed in
+[rust/fixtures/ATTRIBUTION.md](rust/fixtures/ATTRIBUTION.md).
+
+The original project's other third-party components (FFmpeg, gbr,
+libsamplerate-js) are credited in [README.upstream.md](README.upstream.md).
+
+## License
+
+Like Olaf, olaf-rs is available under the
+[GNU Affero General Public License, version 3 or later](LICENSE). It is a
+modified version of Olaf. The Rust port in `rust/` was added in December 2026.
 
 ## Patent advisory
 
-Please be aware of the patents US7627477 B2 and US6990453 and perhaps others. They describe techniques used in algorithms implemented within Olaf. These patents limit the use of Olaf under various conditions and for several regions. Please make sure to consult your intellectual property rights specialist if you are in doubt about these restrictions. If these restrictions apply, please **respect the patent holders rights**. The main aim of Olaf is to serve as a learning platform on efficient (embedded) acoustic fingerprinting algorithms.
-
-## Authors and licenses
-
-Joren Six developed Olaf at IPEM, Ghent University. Olaf is available under the [GNU Affero General Public License, version 3 or later](LICENSE).
-
-- [FFmpeg 9.1](https://ffmpeg.org/) by Fabrice Bellard and [contributors](https://github.com/FFmpeg/FFmpeg/commits/n9.1/). The [desktop build](targets/cli/vendored/ffmpeg/README.md) uses `libavformat`, `libavcodec`, `libswresample` and `libavutil` for decoding, resampling, metadata and previews. [LGPL 2.1 or later](targets/cli/vendored/ffmpeg/COPYING.LGPLv2.1) · [Upstream notices](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md)
-- [gbr](src/vendored/gbr/UPSTREAM.md), Joren Six’s ANSI C port of Andreas Gustafsson’s C++ [Gaborator](https://gaborator.com/) library. [AGPL 3 only](src/vendored/gbr/NOTICE)
-- [PFFFT](https://github.com/bungee-audio-stretch/pffft/tree/67a4a6a113179ab4ac398298f46fce8dd60498dc), a BSD-licensed FFT library by [Julien Pommier](https://github.com/julienpommier) and contributors. Olaf uses revision `67a4a6a` from [Bungee Audio](https://github.com/bungee-audio-stretch)’s mirror and retains two allocation checks in `pffft_new_setup`.
-- [LMDB](https://symas.com/lmdb/) (Lightning Memory-Mapped Database), a key-value store by Howard Chu. [OpenLDAP Public License](src/vendored/lmdb/LMDB-LICENSE)
-- [C Algorithms](https://github.com/fragglet/c-algorithms) by Simon Howard provides the hash table and double-ended queue. [ISC license](src/vendored/c-algorithms/queue.h)
-- [libsamplerate-js](https://github.com/aolsenjazz/libsamplerate-js) (MIT) provides browser audio resampling through a WebAssembly build of [libsamplerate](http://www.mega-nerd.com/SRC/) (BSD).
+Please be aware of the patents US7627477 B2 and US6990453, and perhaps
+others. They describe techniques used in algorithms implemented within Olaf
+and this port. These patents limit the use of Olaf under various conditions
+and in several regions. If you are in doubt about these restrictions, consult
+your intellectual property rights specialist. If these restrictions apply,
+please **respect the patent holders' rights**.
