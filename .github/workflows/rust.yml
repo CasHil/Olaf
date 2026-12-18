@@ -23,7 +23,10 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # The gbr tests compare with values C computed with glibc 2.39's libm
+    # (erf, exp, sin); glibc on newer images rounds a few of them
+    # differently, like the C side does there. Same image as the C jobs.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
         with:
@@ -308,6 +311,63 @@ jobs:
         env:
           ZIG: python3 -m ziglang
         run: ../bench/wasm_check.sh
+
+  # The Gabor backend: every spectrum, peak, fingerprint, cache file and
+  # query result of the gabor-pair, gabor-triplet and robust presets compared
+  # with the C build over the corpus, and the PFFFT paths gbr uses.
+  gabor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install  # the version pinned in rust-toolchain.toml
+      - run: rustup target add wasm32-wasip1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Zig for the wasm32 PFFFT check
+        run: pip install ziglang==0.17.1 && printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig >/dev/null && sudo chmod +x /usr/local/bin/zig
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/olaf
+      - name: Corpus
+        run: ../bench/fetch_corpus.sh
+      - name: PFFFT against C (SIMD, scalar and wasm32)
+        run: ../bench/gabor/pffft_check.sh
+      - name: Gabor pipeline against C
+        run: ../bench/gabor/gabor_check.sh
+
+  # The offline inspector module: built from rust/wasm-inspector, compared
+  # call for call with upstream's C olaf-inspector.wasm (built here with
+  # zig), plus upstream's own inspector test.
+  wasm-inspector:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/wasm-inspector
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install  # the version and target pinned in rust-toolchain.toml
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Zig for the C module
+        run: pip install ziglang==0.17.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/wasm-inspector
+      - name: Clippy, host and wasm32
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+      - name: Corpus
+        run: ../bench/fetch_corpus.sh
+      - name: Rust inspector against C, and upstream's inspector test
+        env:
+          ZIG: python3 -m ziglang
+        run: ./check.sh
 
   deny:
     runs-on: ubuntu-latest

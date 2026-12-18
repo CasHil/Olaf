@@ -35,6 +35,8 @@ use crate::cfmt::fx;
 use crate::cprint;
 use crate::out;
 
+mod range;
+
 #[allow(non_camel_case_types)]
 mod ffi {
     use std::ffi::{c_char, c_int, c_uint, c_void};

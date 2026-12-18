@@ -29,6 +29,11 @@ exclude_re = [
     "replace Gate::lock with \\(\\)",
     # Dropping a Db aborts it, so an abort that does nothing still aborts.
     "replace Db::abort with \\(\\)",
+    # Key packing ORs disjoint bit fields, so XOR gives the same key.
+    "replace \\| with \\^ in (Triplet::encode|Geometry::consume_anchor|Alignment::(scan_ratios|add)|Sink<'_>::emit)$",
+    # The secant step in erfc_inv stops when it moves less than 1e-6; a step
+    # of exactly 1e-6 doesn't happen, so < and <= stop at the same step.
+    "replace < with <= in erfc_inv$",
     # zig_sort.rs, a port of Zig's pdqsort: mutants that cannot change the
     # result (the order Zig leaves ties in is checked against 4,900 inputs
     # recorded from Zig, and olaf.wasm against C by rust/bench/wasm_check.sh).
@@ -59,4 +64,33 @@ exclude_re = [
     "replace (/ with \\*|- with \\+) in Sorter<'_, T, L>::heap$",
     # Swapping the middle item with itself.
     "replace < with <= in Sorter<'_, T, L>::reverse_range$",
+    # gbr: helpers whose mutants can't change any output. Each helper's doc
+    # comment says why: sign flips that only magnitudes hide (accumulate,
+    # add_tap, alternate_sign), shortcuts and sizes with slack (up_to_nyquist,
+    # tap_reach, ds_buffer_bins, own_zone) and guards from C that valid
+    # scales and real inputs never reach (fft_size_supported, fits_i32,
+    # usable_support, fits_aligned, Grid::has_room_for).
+    "replace \\+= with -= in accumulate$",
+    "replace \\+ with - in add_tap$",
+    "replace == with != in alternate_sign$",
+    "in (up_to_nyquist|tap_reach|ds_buffer_bins|own_zone)$",
+    "replace (ds_buffer_bins -> u32 with [01]|own_zone -> bool with true|up_to_nyquist -> bool with false)$",
+    "in (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for)$",
+    "replace (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for) -> bool with true$",
+    # Db::range: the fingerprint table holds 8-byte keys and values only
+    # (fixed-size duplicates), so the size check guards a corrupt file.
+    "replace \\|\\| with && in Db::range$",
+    # gabor diagnostics: the frontend builds its axis from the same scale and
+    # bounds, so the C guard off_axis never fires on a real run.
+    "in off_axis$",
+    # geometry: see early_reject's doc comment.
+    "in early_reject$",
+    "replace early_reject -> bool with false$",
+    "replace off_axis -> bool with false$",
+    # log_peaks: see dominated's doc comment.
+    "replace < with <= in dominated$",
+    # geometry: see similar_pitch's doc comment. In refine a denominator of
+    # exactly 0 gives a NaN or infinite slope, which the 0.87..=1.13 check
+    # refuses, so > and >= keep the same model.
+    "replace > with >= in (similar_pitch|refine)$",
 ]

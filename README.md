@@ -172,12 +172,17 @@ Citation metadata is in [CITATION.cff](CITATION.cff).
   the OpenLDAP Public License. It is used unchanged as vendored C, with its
   [license](src/vendored/lmdb/LMDB-LICENSE) and
   [copyright](src/vendored/lmdb/LMDB-COPYRIGHT) files.
+- [gbr](src/vendored/gbr/UPSTREAM.md), Joren Six's C port of the
+  [Gaborator](https://gaborator.com/) by Andreas Gustafsson, under the AGPL,
+  version 3 only. `rust/olaf/src/gbr.rs` and `rust/olaf/src/gbr/` translate
+  it and carry its notice ([LICENSE](src/vendored/gbr/LICENSE),
+  [NOTICE](src/vendored/gbr/NOTICE)).
 
 The test clips in `rust/fixtures/` and the benchmark corpus come from
 [librosa/data](https://github.com/librosa/data). Their licenses are listed in
 [rust/fixtures/ATTRIBUTION.md](rust/fixtures/ATTRIBUTION.md).
 
-The original project's other third-party components (FFmpeg, gbr,
+The original project's other third-party components (FFmpeg,
 libsamplerate-js) are credited in [README.upstream.md](README.upstream.md).
 
 ## License
@@ -199,6 +204,7 @@ copyright.
 | Everything derived from Olaf, including the Rust port in `rust/olaf/` | AGPL-3.0-or-later |
 | `rust/olaf/src/pffft.rs`, translated from PFFFT | FFTPACK license (BSD-style), notice kept in the file. As part of the program it is distributed under the AGPL too. |
 | `rust/olaf/src/hash_table.rs`, following C Algorithms | ISC, notice kept in the file. Also distributed under the AGPL as part of the program. |
+| `rust/olaf/src/gbr.rs` and `rust/olaf/src/gbr/`, translated from gbr (the Gaborator) | AGPL-3.0-only, as gbr is. A build with them is distributed under AGPL version 3. |
 | `src/vendored/lmdb/` | OpenLDAP Public License, unchanged |
 | `targets/cli/vendored/ffmpeg/` (FFmpeg n9.1, a submodule), linked into `rust/cli` | LGPL-2.1-or-later, unchanged |
 | Benchmark and test scripts (`rust/bench/*.sh`, `rust/bench/*.py`, `rust/olaf_session.sh`, `rust/cli/cli_session.sh`) | Contain no Olaf code. Available under the [MIT license](rust/bench/LICENSE-MIT) as well as the AGPL. |

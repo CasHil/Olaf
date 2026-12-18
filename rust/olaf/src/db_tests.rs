@@ -493,3 +493,27 @@ fn postings_are_sorted_as_integers() {
         db.destroy();
     });
 }
+
+#[test]
+fn ranges_list_entries_with_their_keys() {
+    time_limited(|| {
+        use crate::geometry::DbHit;
+        let dir = temp_dir("range");
+        let mut db = Db::new(&dir, false);
+        db.store(&[5, 9, 9, 12, 20], &[50, 2, 1, 120, 200]);
+        let mut out = [DbHit { key: 0, value: 0 }; 8];
+        let pairs = |out: &[DbHit]| out.iter().map(|h| (h.key, h.value)).collect::<Vec<_>>();
+        assert_eq!(db.range(9, 9, &mut out), Some(2));
+        assert_eq!(pairs(&out[..2]), [(9, 1), (9, 2)]);
+        assert_eq!(db.range(6, 12, &mut out), Some(3));
+        assert_eq!(pairs(&out[..3]), [(9, 1), (9, 2), (12, 120)]);
+        assert_eq!(db.range(13, 19, &mut out), Some(0));
+        assert_eq!(db.range(21, u64::MAX, &mut out), Some(0));
+        assert_eq!(db.range(12, 9, &mut out), Some(0));
+        // A full buffer reports one more than it holds.
+        assert_eq!(db.range(0, u64::MAX, &mut out[..3]), Some(4));
+        assert_eq!(pairs(&out[..3]), [(5, 50), (9, 1), (9, 2)]);
+        assert_eq!(db.range(0, u64::MAX, &mut out[..5]), Some(5));
+        db.destroy();
+    });
+}

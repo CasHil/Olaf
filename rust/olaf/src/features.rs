@@ -64,6 +64,7 @@ pub struct Features {
 
 impl Features {
     /// A stream for these settings. Queries keep four triplets per anchor.
+    #[must_use]
     pub fn new(c: &Config, query: bool) -> Features {
         Features {
             ep: EpExtractor::new(c),
@@ -121,6 +122,7 @@ impl Features {
     }
 
     /// Current totals.
+    #[must_use]
     pub fn totals(&self) -> &Totals {
         &self.totals
     }
@@ -190,6 +192,7 @@ impl Features {
     }
 
     /// Fingerprints of the last `Ready` batch.
+    #[must_use]
     pub fn fingerprints(&self) -> &[Fingerprint] {
         &self.fp.fingerprints
     }
