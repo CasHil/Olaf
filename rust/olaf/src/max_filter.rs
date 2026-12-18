@@ -181,8 +181,10 @@ impl MaxFilter {
     pub fn apply(&mut self, array: &[f32], count: usize, maxvalues: &mut [f32]) {
         assert!((10..=512).contains(&count));
         let input = &array[..count];
-        let unordered = input.iter().copied().any(order_dependent);
-        if unordered {
+        // Without SIMD (wasm32 has none unless built with simd128) the
+        // doubling tables cost more than the ordered single pass.
+        let scalar = cfg!(all(target_arch = "wasm32", not(target_feature = "simd128")));
+        if scalar || input.iter().copied().any(order_dependent) {
             max_filter_ordered(array, count, maxvalues);
             return;
         }
