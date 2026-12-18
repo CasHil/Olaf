@@ -103,6 +103,10 @@ impl Spectral {
     }
 
     /// The next power spectrum, or `None` when more input (or a flush) is needed.
+    #[expect(
+        clippy::should_implement_trait,
+        reason = "lends a borrow of self, which Iterator can't"
+    )]
     pub fn next(&mut self) -> Option<&[f32; FFT_SIZE / 2]> {
         if self.finished {
             return None;

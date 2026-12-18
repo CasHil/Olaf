@@ -102,6 +102,10 @@ impl Features {
 
     /// Pulls until fingerprints, new peaks or a reader status are available.
     /// The fingerprints of a `Ready` batch are in [`Self::fingerprints`].
+    #[expect(
+        clippy::should_implement_trait,
+        reason = "returns a status every call, not an Option"
+    )]
     pub fn next(&mut self) -> Status {
         self.fp.fingerprints.clear();
         if self.status == Status::Eof || self.status == Status::Error {

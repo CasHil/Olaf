@@ -26,3 +26,11 @@ panic = "abort"
 [profile.profiling]
 inherits = "release"
 debug = true
+
+# Guardrails: default clippy fails CI (`-D warnings`); every unsafe block needs a
+# `// SAFETY:` comment. Pedantic findings are held by rust/ci/clippy_ratchet.py.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
