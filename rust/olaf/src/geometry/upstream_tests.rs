@@ -641,3 +641,104 @@ fn repeats_compare_offsets_mid_span() {
         }
     });
 }
+
+/// One recorded copy of a query whose anchors span more than the history.
+fn long_query(base: u32) -> (usize, AlignmentResult, AlignmentStats) {
+    let mut db = Oracle::default();
+    let key = |i: i32| encode(10 + i * 5, 20 + i * 5, 15 + i * 5, 20, 40);
+    for i in 0..80 {
+        db.index(key(i), 700 + i as u32 * 100);
+    }
+    db.sort();
+    let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+    for i in 0..80 {
+        for _ in 0..2 {
+            assert!(a.add(&mut db, key(i), base + i as u32 * 100));
+        }
+    }
+    let mut out = [AlignmentResult::default()];
+    let n = a.results(&mut out);
+    (n, out[0], a.stats())
+}
+
+#[test]
+fn history_ages_by_hop_distance() {
+    time_limited(|| {
+        for base in [0, 2000] {
+            let (n, r, s) = long_query(base);
+            assert_eq!(n, 1);
+            assert_eq!(
+                (r.id, r.count, r.query_start, r.query_stop),
+                (42, 38, base + 4200, base + 7900)
+            );
+            assert_eq!(
+                (r.offset, r.coverage, r.score),
+                (600.0 - f64::from(base), 1.0, 1.0)
+            );
+            assert_eq!(
+                (s.scans, s.hits, s.suppressed_ranges, s.dropped_hits),
+                (1120, 12_800, 0, 0)
+            );
+        }
+    });
+}
+
+fn bounded_stats(bands: i32, query: u64, rows: &[(u64, u32, u32)]) -> AlignmentStats {
+    let mut db = Oracle::default();
+    for &(key, first, copies) in rows {
+        for i in 0..copies {
+            db.index(key, first + i);
+        }
+    }
+    db.sort();
+    let mut a = Alignment::new(INVARIANT, bands, 5).unwrap();
+    assert!(a.set_lookup(Lookup::Bounded));
+    assert!(a.add(&mut db, query, 0));
+    a.stats()
+}
+
+#[test]
+fn bounded_tolerance_edges_and_budget() {
+    time_limited(|| {
+        let s = |s: AlignmentStats| (s.scans, s.hits, s.suppressed_ranges);
+        let key = encode(30, 42, 35, 20, 40);
+        let saturated = (encode(30, 42, 35, 40, 80), 0, 1025);
+        // A span of 32 is within 13 % + 5 of 40.
+        let near = (encode(30, 42, 35, 16, 32), 9, 1);
+        assert_eq!(
+            s(bounded_stats(24, key, &[saturated, near, (key, 123, 1)])),
+            (14, 2, 1)
+        );
+        // Ratios 0 and 64 have one neighbour.
+        for (q, sat) in [
+            (encode(30, 42, 35, 1, 200), encode(30, 42, 35, 1, 150)),
+            (encode(30, 42, 35, 199, 200), encode(30, 42, 35, 149, 150)),
+        ] {
+            assert_eq!(
+                s(bounded_stats(24, q, &[(sat, 0, 1025), (q, 123, 1)])),
+                (13, 1, 1)
+            );
+        }
+        // 20 bands per octave: nine bands, and a budget of exactly nine left
+        // for the second saturated ratio.
+        let second = (encode(30, 42, 35, 33, 64), 2000, 1025);
+        assert_eq!(
+            s(bounded_stats(20, key, &[saturated, second, (key, 123, 1)])),
+            (21, 1, 2)
+        );
+    });
+}
+
+#[test]
+fn fft_triplet_search_stays_below_the_time_field_end() {
+    time_limited(|| {
+        let q = (5 << 12) | (3 << 6) | 60;
+        for (near, hits) in [(q + 3, 1), (q + 5, 0)] {
+            let mut db = Oracle::default();
+            db.index(near, 50);
+            let mut a = Alignment::new(TRIPLET, 24, 8).unwrap();
+            assert!(a.add(&mut db, q, 0));
+            assert_eq!((a.stats().scans, a.stats().hits), (1, hits));
+        }
+    });
+}

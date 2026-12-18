@@ -953,7 +953,7 @@ impl Alignment {
                 continue;
             }
             for e in e0 - 2..=e0 + 2 {
-                if !(2..=2046).contains(&e) || (d + e) % 2 != 0 {
+                if !(2..=2046).contains(&e) || (d + e) % 2 == 1 {
                     continue;
                 }
                 let prefix = (d as u64) << 37 | (e as u64) << 26;
