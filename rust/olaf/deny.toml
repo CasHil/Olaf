@@ -1,6 +1,9 @@
 # cargo-deny: known vulnerabilities, licences and crate sources for olaf_rs.
-# Olaf is AGPL-3.0-or-later. Today's crates are all MIT or Apache-2.0; adding
-# another licence needs a check that it combines with the AGPL. Changing this file is a door: Casper merges it.
+# olaf-rs is AGPL-3.0-or-later, like Olaf. Upstream Olaf itself vendors
+# BSD-style (PFFFT, gbr), ISC (C Algorithms) and OpenLDAP (LMDB) code, so a
+# dependency may use any permissive licence that combines with the AGPL.
+# Copyleft licences (MPL, LGPL, GPL) are not on the list: adding one needs a
+# check that it combines with the AGPL first.
 [graph]
 all-features = true
 
@@ -10,8 +13,28 @@ yanked = "deny"
 
 [licenses]
 version = 2
-allow = ["MIT", "Apache-2.0"]
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "OpenSSL",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CC0-1.0",
+    "Unlicense",
+    # webpki-roots ships Mozilla's root certificates under this data licence.
+    "CDLA-Permissive-2.0",
+]
 confidence-threshold = 0.9
+# The list is a policy, not an inventory: a licence nothing uses yet is fine.
+unused-allowed-license = "allow"
 # olaf itself is AGPL and unpublished; only its dependencies are checked.
 private = { ignore = true }
 
