@@ -1201,6 +1201,9 @@ impl Alignment {
 }
 
 #[cfg(test)]
+mod upstream_tests;
+
+#[cfg(test)]
 #[allow(clippy::float_cmp, reason = "exact expected values")]
 mod tests {
     use super::*;

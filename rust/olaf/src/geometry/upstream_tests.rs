@@ -1,0 +1,433 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+//! Port of upstream `support/test/olaf_geometry_tests.c`, with the same
+//! brute-force range oracle in place of LMDB.
+
+#![allow(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::cast_lossless,
+    clippy::fn_params_excessive_bools,
+    clippy::decimal_bitwise_operands,
+    reason = "test values mirror the C test"
+)]
+
+use super::*;
+use crate::test_util::time_limited;
+
+/// `struct Olaf_DB` of the C test: unsorted rows and a failure switch.
+#[derive(Default)]
+struct Oracle {
+    rows: Vec<DbHit>,
+    fail: bool,
+}
+
+impl RangeIndex for Oracle {
+    fn range(&mut self, lo: u64, hi: u64, out: &mut [DbHit]) -> Option<usize> {
+        if self.fail {
+            return None;
+        }
+        assert!(lo <= hi);
+        let mut n = 0;
+        for item in self.rows.iter().filter(|h| h.key >= lo && h.key <= hi) {
+            if n == out.len() {
+                return Some(n + 1);
+            }
+            out[n] = *item;
+            n += 1;
+        }
+        Some(n)
+    }
+}
+
+impl Oracle {
+    /// `index_key`: store a key for recording 42.
+    fn index(&mut self, key: u64, time: u32) {
+        assert!(self.rows.len() < 2048);
+        self.rows.push(DbHit {
+            key,
+            value: u64::from(time) << 32 | 42,
+        });
+    }
+
+    fn push(&mut self, key: u64, time: u64, id: u32) {
+        self.rows.push(DbHit {
+            key,
+            value: time << 32 | u64::from(id),
+        });
+    }
+}
+
+fn encode(a: i32, b: i32, c: i32, middle: i32, span: i32) -> u64 {
+    Triplet {
+        a,
+        b,
+        c,
+        middle,
+        span,
+    }
+    .encode()
+    .unwrap()
+}
+
+fn best(a: &mut Alignment) -> Option<AlignmentResult> {
+    let mut out = [AlignmentResult::default()];
+    (a.results(&mut out) == 1).then_some(out[0])
+}
+
+#[test]
+fn packing() {
+    time_limited(|| {
+        let k = encode(30, 42, 35, 15, 40);
+        assert_eq!(k >> 19, encode(33, 45, 38, 12, 32) >> 19);
+        assert_eq!(k, (517 << 37) | (1043 << 26) | (24 << 19) | (30 << 10) | 40);
+        let out = Triplet::decode(k).unwrap();
+        assert_eq!(
+            (out.a, out.b, out.c, out.middle, out.span),
+            (30, 42, 35, 15, 40)
+        );
+        assert!(Triplet::decode(k | 1 << 47).is_none());
+        assert!(Triplet::decode(k ^ 1 << 26).is_none());
+        assert!(Triplet::decode(0).is_none());
+        for bad in [(0, 1, 2, 2, 2), (0, 1, 2, 1, 1024), (0, 1, 512, 1, 2)] {
+            let t = Triplet {
+                a: bad.0,
+                b: bad.1,
+                c: bad.2,
+                middle: bad.3,
+                span: bad.4,
+            };
+            assert!(t.encode().is_none(), "{t:?}");
+        }
+        for span in 2..1024 {
+            for m in 1..span {
+                let out = Triplet::decode(encode(0, 511, 0, m, span)).unwrap();
+                assert!((out.middle - m).abs() <= 8 && out.span == span);
+            }
+        }
+    });
+}
+
+/// Feeds peaks and stores every emitted key with its anchor hop.
+fn store(g: &mut Geometry, db: &mut Oracle, peaks: &[(i64, i32, f32)]) {
+    let mut emit = |key: u64, time: u32, _: &[Point]| {
+        db.index(key, time);
+        true
+    };
+    for &(t, b, p) in peaks {
+        assert!(g.peak(t, b, p, &mut emit));
+    }
+    assert!(g.flush(&mut emit));
+}
+
+#[test]
+fn extraction() {
+    time_limited(|| {
+        for strategy in PAIR..=INVARIANT {
+            let mut db = Oracle::default();
+            let mut g = Geometry::new(strategy, 24).unwrap();
+            let mut peaks = Vec::new();
+            for i in 0..10 {
+                peaks.push((i * 100, 30, 1.0));
+                peaks.push((i * 100, 30, 1.0));
+                peaks.push((i * 100 + 15, 42, 2.0));
+                if strategy != PAIR {
+                    peaks.push((i * 100 + 30, 35, 3.0));
+                }
+            }
+            store(&mut g, &mut db, &peaks);
+            assert_eq!(db.rows.len(), 10, "strategy {strategy}");
+            assert!(!g.peak(1000, 30, 1.0, &mut |_, _, _| true));
+            if strategy == PAIR {
+                assert_eq!(db.rows[0].key, (30 << 20) | (524 << 10) | 15);
+            }
+            if strategy == INVARIANT {
+                assert_eq!(db.rows[0].key, encode(30, 42, 35, 15, 30));
+            }
+            let key = db.rows[0].key;
+            let mut a = Alignment::new(strategy, 24, 5).unwrap();
+            for i in 0..10 {
+                assert!(a.add(&mut db, key, 20 + i * 100));
+            }
+            let r = best(&mut a).unwrap();
+            assert_eq!((r.id, r.count, r.offset), (42, 10, -20.0), "{strategy}");
+            assert!(a.add(&mut db, key, 6000));
+            assert_eq!(best(&mut a).unwrap().count, 1);
+        }
+    });
+}
+
+#[test]
+fn query_fanout() {
+    time_limited(|| {
+        assert!(Geometry::invariant(36, 0).is_none());
+        assert!(Geometry::invariant(36, 11).is_none());
+        let mut ranked = [0u64; 10];
+        for k in (0..=10).rev() {
+            let mut db = Oracle::default();
+            let mut g = if k > 0 {
+                Geometry::invariant(36, k).unwrap()
+            } else {
+                Geometry::new(INVARIANT, 36).unwrap()
+            };
+            let peaks: Vec<_> = (0..10).map(|i| (i * 5, i as i32, 1.0 + i as f32)).collect();
+            store(&mut g, &mut db, &peaks);
+            let mut n = 0;
+            while n < db.rows.len() && db.rows[n].value >> 32 == 0 {
+                assert!(n < 10);
+                if k == 10 {
+                    ranked[n] = db.rows[n].key;
+                } else {
+                    assert_eq!(db.rows[n].key, ranked[n], "fanout {k}, rank {n}");
+                }
+                n += 1;
+            }
+            assert_eq!(n, if k > 0 { k as usize } else { 5 });
+        }
+    });
+}
+
+fn alignment(scale: u32, shift: i32) {
+    let mut db = Oracle::default();
+    let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+    for i in 0..20 {
+        let t = 500 + i * 100;
+        let reference = encode(30, 42, 35, 2 * scale as i32, 4 * scale as i32);
+        db.index(reference, t * scale / 10 - 150);
+        db.push(reference, u64::from(500 + i * 150), 15);
+    }
+    for i in 0..20 {
+        let q = encode(30 + shift, 42 + shift, 35 + shift + (i % 2), 20, 40);
+        for _ in 0..3 {
+            assert!(a.add(&mut db, q, 500 + i as u32 * 100));
+        }
+    }
+    let mut out = [AlignmentResult::default(); 2];
+    assert_eq!(a.results(&mut out), 2);
+    assert_eq!((out[0].count, out[0].id, out[1].id), (20, 42, 15));
+    assert!((out[0].time_factor - f64::from(scale) / 10.0).abs() < 1e-6);
+    assert!((out[0].offset + 150.0).abs() < 1e-6);
+    assert!((24.0 * out[0].pitch_factor.log2() - f64::from(shift)).abs() < 0.5);
+    assert!(out[0].score > 0.5);
+    assert!(a.stats().scans <= 60 * 15);
+}
+
+#[test]
+fn alignment_fits_scale_and_shift() {
+    time_limited(|| {
+        alignment(9, -4);
+        alignment(11, 3);
+        alignment(10, 3);
+        alignment(11, 0);
+    });
+}
+
+/// More than 65,536 plausible hits. Only the first anchors support the
+/// target. A FIFO alone loses every one of them before the final query.
+#[test]
+fn pressure() {
+    time_limited(|| {
+        let mut db = Oracle::default();
+        let k = encode(30, 42, 35, 20, 40);
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        for i in 0..150u32 {
+            db.rows.clear();
+            if i < 15 {
+                db.index(k, 100 + i * 10);
+            }
+            for j in 0..512 {
+                db.push(k, u64::from(i) * 10, 1000 + i * 512 + j);
+            }
+            assert!(a.add(&mut db, k, i * 10));
+        }
+        assert!(a.stats().dropped_hits > 0);
+        let r = best(&mut a).unwrap();
+        assert_eq!((r.id, r.count, r.offset), (42, 15, 100.0));
+    });
+}
+
+#[test]
+fn anchor_window() {
+    time_limited(|| {
+        for band in [0, 511] {
+            let mut db = Oracle::default();
+            let other = if band == 0 { 511 } else { 0 };
+            let near = if band == 0 { 5 } else { 506 };
+            for i in 0..1025 {
+                db.index(encode(other, other, other, 20, 40), i);
+            }
+            db.index(encode(near, near, near, 20, 40), 37);
+            let query = encode(band, band, band, 20, 40);
+            let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+            assert!(a.set_lookup(Lookup::AnchorWindow));
+            assert!(a.add(&mut db, query, 0));
+            assert!(!a.set_lookup(Lookup::AnchorWindow));
+            let stats = a.stats();
+            assert_eq!(
+                (stats.hits, stats.suppressed_ranges, stats.scans),
+                (1, 0, 35),
+                "band {band}"
+            );
+            assert_eq!(best(&mut a).unwrap().offset, 37.0);
+        }
+    });
+}
+
+#[test]
+fn exact_geometry() {
+    time_limited(|| {
+        let mut db = Oracle::default();
+        db.index(encode(30, 42, 35, 22, 44), 60);
+        db.index(encode(30, 42, 36, 22, 44), 61);
+        db.index(encode(30, 42, 35, 23, 44), 62);
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        assert!(a.set_lookup(Lookup::ExactGeometry));
+        assert!(a.add(&mut db, encode(33, 45, 38, 20, 40), 0));
+        let stats = a.stats();
+        assert_eq!((stats.scans, stats.hits), (1, 1));
+        assert!(!a.set_lookup(Lookup::ExactGeometry));
+
+        db.index(encode(30, 42, 35, 21, 44), 63);
+        db.index(encode(30, 42, 35, 24, 44), 64);
+        db.index(encode(27, 39, 32, 22, 44), 65);
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        assert!(a.set_lookup(Lookup::RatioWindow));
+        assert!(a.add(&mut db, encode(33, 45, 38, 20, 40), 0));
+        let stats = a.stats();
+        assert_eq!((stats.scans, stats.hits), (3, 3));
+        assert!(!a.set_lookup(Lookup::Broad));
+        // Ratios 0 and 64 each have only one neighbor.
+        assert!(a.add(&mut db, encode(33, 45, 38, 1, 200), 1));
+        assert!(a.add(&mut db, encode(33, 45, 38, 199, 200), 2));
+        assert_eq!(a.stats().scans, 7);
+    });
+}
+
+#[test]
+fn adaptive() {
+    time_limited(|| {
+        let center = encode(30, 42, 35, 20, 40);
+        let neighbor = encode(30, 42, 36, 20, 40);
+        let mut db = Oracle::default();
+        db.index(neighbor, 1);
+        for n in 0..=1025u64 {
+            if n > 0 {
+                db.index(center, n as u32 + 1);
+            }
+            if ![0, 7, 8, 1025].contains(&n) {
+                continue;
+            }
+            let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+            assert!(a.set_lookup(Lookup::Adaptive));
+            assert!(a.add(&mut db, center, 0));
+            let stats = a.stats();
+            // Sparse shapes include exactly one copy of the center cell.
+            // Suppressed ranges must not trigger extra scans.
+            assert_eq!(stats.scans, if n < 8 { 21 } else { 3 }, "n {n}");
+            assert_eq!(stats.suppressed_ranges, u64::from(n == 1025), "n {n}");
+            let hits = if n == 1025 { 0 } else { n + u64::from(n < 8) };
+            assert_eq!(stats.hits, hits, "n {n}");
+        }
+    });
+}
+
+#[test]
+fn bounded() {
+    time_limited(|| {
+        let mut db = Oracle::default();
+        let key = encode(30, 42, 35, 20, 40);
+        for i in 0..1025 {
+            db.index(encode(30, 42, 35, 40, 80), i);
+        }
+        db.index(key, 123);
+        for b in [24, 48, 96] {
+            let mut a = Alignment::new(INVARIANT, b, 5).unwrap();
+            assert!(a.set_lookup(Lookup::Bounded));
+            assert!(a.add(&mut db, key, 0));
+            let s = a.stats();
+            assert!(s.suppressed_ranges == 1 && s.scans <= 21, "{b}: {s:?}");
+            assert_eq!(s.hits, u64::from(b == 24), "bands {b}");
+            if b == 24 {
+                assert_eq!(best(&mut a).unwrap().offset, 123.0);
+            }
+        }
+    });
+}
+
+#[test]
+fn collisions() {
+    time_limited(|| {
+        let mut db = Oracle::default();
+        let k = encode(30, 42, 35, 20, 40);
+        for i in 0..1500 {
+            db.index(k, i);
+        }
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        assert!(a.add(&mut db, k, 0));
+        assert_eq!(a.stats().suppressed_ranges, 1);
+        assert!(best(&mut a).is_none());
+        db.fail = true;
+        assert!(!a.add(&mut db, k, 1));
+    });
+}
+
+/// Two copies of the same ten query anchors, with distinct shapes per
+/// anchor. Omit middle votes so both support spans still cover the query.
+fn repeated(distance: u32, missing: u32, step: f64, minimum: u32, expected: bool) {
+    let mut db = Oracle::default();
+    let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+    for i in 0..10 {
+        let key = encode(30, 42, 35 + i as i32 * 3, 20, 40);
+        db.index(key, 500 + i * 100);
+        if i < 4 || i >= 4 + missing {
+            db.index(key, 500 + i * 100 + distance);
+        }
+        for _ in 0..3 {
+            assert!(a.add(&mut db, key, i * 100));
+        }
+    }
+    let case = (distance, missing, step, minimum);
+    let mut out = [AlignmentResult::default()];
+    assert_eq!(a.results_timed(&mut out, step, minimum), 1);
+    let r = out[0];
+    assert_eq!((r.id, r.offset, r.count, r.score), (42, 500.0, 10, 1.0));
+    assert_eq!(r.ambiguous, expected, "{case:?}");
+    if expected {
+        assert_eq!(r.alternative_offset, f64::from(500 + distance));
+        assert!((r.alternative_score - f64::from(10 - missing) / 10.0).abs() < 1e-8);
+    }
+    // Checking a different timing policy must not mutate the live history.
+    let r = best(&mut a).unwrap();
+    assert_eq!(r.ambiguous, distance > 16 && missing <= 1, "{case:?}");
+}
+
+#[test]
+fn repeated_material_is_flagged() {
+    time_limited(|| {
+        repeated(1177, 0, 0.008, 6, true);
+        repeated(1177, 1, 0.008, 6, true);
+        repeated(1177, 2, 0.008, 6, false);
+        repeated(1177, 1, 0.008, 10, false);
+        repeated(16, 0, 0.008, 6, false);
+        repeated(17, 0, 0.008, 6, true);
+        repeated(17, 0, 0.004, 6, false);
+    });
+}
