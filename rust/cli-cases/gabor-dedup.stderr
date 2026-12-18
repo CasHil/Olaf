@@ -1,0 +1,26 @@
+01/12 Stored 811 fp's from 20.0s (41 fp/s) in [..]
+02/12 Stored 238 fp's from 5.0s (48 fp/s) in [..]
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+04/12 Stored 177 fp's from 3.0s (59 fp/s) in [..]
+05/12 Stored 259 fp's from 4.0s (65 fp/s) in [..]
+06/12 Stored 1039 fp's from 20.0s (52 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+08/12 Stored 90 fp's from 5.3s (17 fp/s) in [..]
+09/12 Stored 64 fp's from 5.3s (12 fp/s) in [..]
+10/12 Stored 386 fp's from 6.0s (64 fp/s) in [..]
+11/12 Stored 473 fp's from 8.0s (59 fp/s) in [..]
+12/12 Stored 984 fp's from 20.0s (49 fp/s) in [..]
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+Open DB at in readonly mode 1 folder '/WORK/home/.olaf/db/'
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326)
+error: Failed to process /WORK/cwd/vibe-ace.mp3: error.ExtractionProfileMismatch
+Open DB at in readonly mode 1 folder '/WORK/home/.olaf/db/'
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326)
+error: Failed to process /WORK/cwd/vibe-ace.ogg: error.ExtractionProfileMismatch

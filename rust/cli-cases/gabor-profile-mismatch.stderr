@@ -1,0 +1,10 @@
+1/1 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+Olaf extraction profile mismatch (expected aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326, stored bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673)
+error: ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326, stored bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673)
+error: Failed to process /WORK/cwd/drese-midi.ogg: error.ExtractionProfileMismatch
+Open DB at in readonly mode 1 folder '/WORK/home/.olaf/db/'
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673)
+error: Failed to process /WORK/cwd/drese-midi.ogg: error.ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673)
+error: ExtractionProfileMismatch

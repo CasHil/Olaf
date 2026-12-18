@@ -1,0 +1,11 @@
+$ olaf store vibe-ace.ogg drese-midi.ogg
+[exit 0]
+$ olaf query --fragmented vibe-ace-cut.opus drese-midi.ogg
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 107 ,0.040 ,5.456, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.040, 9.456
+2 ,2 ,/WORK/cwd/drese-midi.ogg, 0.000, 382 ,0.144 ,19.792, /WORK/cwd/drese-midi.ogg, 2593350605, 0.144, 19.792
+[exit 0]
+$ olaf has --fragmented vibe-ace-cut.opus
+'--fragmented' is not an option of 'olaf has'.
+olaf has [--threshold n] [--threads n] [--format <json|text>] [audio_file...] |
+         --with-ids [[audio_file audio_identifier]...]
+[exit 2]

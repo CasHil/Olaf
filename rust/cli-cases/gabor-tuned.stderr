@@ -1,0 +1,8 @@
+1/2 Stored 685 fp's from 8.0s (86 fp/s) in [..]
+2/2 Stored 1171 fp's from 20.0s (59 fp/s) in [..]
+Olaf extraction profile mismatch (expected aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326, stored 5f883c1539035a86e44510949364526c87743cc248f5e8da801f5dea1658810e)
+error: ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected b9b377810507ebf07755fd48de9de4bf5f1fb2dc1486b087606c6b0b530a96e0, stored 5f883c1539035a86e44510949364526c87743cc248f5e8da801f5dea1658810e)
+error: ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected da8950521f5a0b1c02454dcedb4c4609090a7bd48e2cfb8359a4a7058e1c1232, stored 5f883c1539035a86e44510949364526c87743cc248f5e8da801f5dea1658810e)
+error: ExtractionProfileMismatch

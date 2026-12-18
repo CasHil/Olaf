@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=robust", "store", "vibe-ace.ogg", "drese-midi.ogg", "--", "config=robust", "query", "--fragmented", "vibe-ace-cut.opus", "drese-midi.ogg", "--", "config=robust", "has", "--fragmented", "vibe-ace-cut.opus"]
+fs.sandbox = true

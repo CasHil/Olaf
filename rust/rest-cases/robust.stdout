@@ -1,0 +1,361 @@
+$ olaf rest serve --listen 18920 &
+> POST /api/store?identifier=vibe < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "vibe",
+        "internal_id": 301953804,
+        "fingerprints": 473,
+        "audio_seconds": 8.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 59.2,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 7.989875,
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "local",
+    "action": "store",
+    "audio_identifier": "vibe",
+    "internal_id": 301953804
+  }
+}
+> POST /api/store?identifier=drese < drese-midi.ogg
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "drese",
+        "internal_id": 235820012,
+        "fingerprints": 811,
+        "audio_seconds": 20.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 40.6,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 20.000000,
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "local",
+    "action": "store",
+    "audio_identifier": "drese",
+    "internal_id": 235820012
+  }
+}
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 2,
+        "total_duration_seconds": 27.990,
+        "total_fingerprints": 1284,
+        "avg_fingerprints_per_second": 45.874,
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "song_count": 2,
+    "total_duration_seconds": 27.990,
+    "total_fingerprints": 1284,
+    "avg_fingerprints_per_second": 45.874
+  }
+}
+> POST /api/query < vibe-ace-cut.opus
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 871,
+            "query_duration_seconds": 6.000,
+            "fingerprints_per_second": 145.167,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 68,
+                "query_start": 0.024,
+                "query_stop": 3.704,
+                "path": "vibe",
+                "match_identifier": 301953804,
+                "reference_start": 4.024,
+                "reference_stop": 7.704,
+                "score": 0.3555120760053497,
+                "time_factor": 1,
+                "pitch_factor": 1,
+                "reference_offset": 4,
+                "coverage": 0.6315068493150685,
+                "pitch_cents": 0.000,
+                "inlier_count": 68
+              }
+            ],
+            "query_duration_seconds_exact": 6.000000
+          }
+        ],
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "match_count": 1,
+    "matches": [
+      {
+        "endpoint": "local",
+        "query_offset": 0.000,
+        "match_count": 68,
+        "query_start": 0.024,
+        "query_stop": 3.704,
+        "path": "vibe",
+        "match_identifier": 301953804,
+        "reference_start": 4.024,
+        "reference_stop": 7.704,
+        "score": 0.3555120760053497,
+        "time_factor": 1,
+        "pitch_factor": 1,
+        "reference_offset": 4,
+        "coverage": 0.6315068493150685,
+        "pitch_cents": 0.000,
+        "inlier_count": 68
+      }
+    ]
+  }
+}
+> POST /api/query?identifier=vibe&no_identity_match=true < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "vibe",
+            "query_offset": 0.000,
+            "query_fingerprints": 1032,
+            "query_duration_seconds": 7.990,
+            "fingerprints_per_second": 129.163,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [],
+            "query_duration_seconds_exact": 7.989875
+          }
+        ],
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "match_count": 0,
+    "matches": []
+  }
+}
+> POST /api/query?fragmented < drese-midi.wav
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 559,
+            "query_duration_seconds": 5.000,
+            "fingerprints_per_second": 111.800,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 103,
+                "query_start": 0.144,
+                "query_stop": 4.592,
+                "path": "drese",
+                "match_identifier": 235820012,
+                "reference_start": 0.144,
+                "reference_stop": 4.592,
+                "score": 0.9654762632335381,
+                "time_factor": 1,
+                "pitch_factor": 1,
+                "reference_offset": 0,
+                "coverage": 0.9686956521739131,
+                "pitch_cents": 0.000,
+                "inlier_count": 103
+              }
+            ],
+            "query_duration_seconds_exact": 5.000000
+          }
+        ],
+        "extraction_profile": "aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326",
+        "preset": "robust",
+        "score_version": "alignment-v1"
+      }
+    }
+  ],
+  "summary": {
+    "match_count": 1,
+    "matches": [
+      {
+        "endpoint": "local",
+        "query_offset": 0.000,
+        "match_count": 103,
+        "query_start": 0.144,
+        "query_stop": 4.592,
+        "path": "drese",
+        "match_identifier": 235820012,
+        "reference_start": 0.144,
+        "reference_stop": 4.592,
+        "score": 0.9654762632335381,
+        "time_factor": 1,
+        "pitch_factor": 1,
+        "reference_offset": 0,
+        "coverage": 0.9686956521739131,
+        "pitch_cents": 0.000,
+        "inlier_count": 103
+      }
+    ]
+  }
+}
+$ olaf rest query http://127.0.0.1:18920 vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 68 ,0.024 ,3.704, vibe, 301953804, 4.024, 7.704
+[exit 0]
+$ olaf rest query --format json http://127.0.0.1:18920 vibe-ace-cut.opus
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/vibe-ace-cut.opus",
+  "query_offset": 0.000,
+  "query_fingerprints": 871,
+  "query_duration_seconds": 6.000,
+  "fingerprints_per_second": 145.167,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 68,
+      "query_start": 0.024,
+      "query_stop": 3.704,
+      "path": "vibe",
+      "match_identifier": 301953804,
+      "reference_start": 4.024,
+      "reference_stop": 7.704,
+      "score": 0.3555120760053497,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 4,
+      "coverage": 0.6315068493150685,
+      "pitch_cents": 0.000,
+      "inlier_count": 68
+    }
+  ]
+}
+[exit 0]
+$ olaf rest store --format json http://127.0.0.1:18920 hungarian-dance.flac
+[exit 0]
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): POST /api/store identifier=vibe 95 KB -> 200 in [..] ms: stored on local (internal_id 301953804)
+info(olaf_rest): POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on local (internal_id 235820012)
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 2 songs
+info(olaf_rest): POST /api/query 50 KB -> 200 in [..] ms: 1 match, best vibe (match_count 68)
+info(olaf_rest): POST /api/query identifier=vibe 95 KB -> 200 in [..] ms: 0 matches
+info(olaf_rest): POST /api/query 108 KB -> 200 in [..] ms: 1 match, best drese (match_count 103)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 1 match, best vibe (match_count 68)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 1 match, best vibe (match_count 68)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/hungarian-dance.flac 215 KB -> 200 in [..] ms: stored on local (internal_id 739432414)

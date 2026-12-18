@@ -7,7 +7,7 @@
 #   sh rust/cli/cli_session.sh <olaf binary> <step> [-- <step>]...
 #
 # The working folder, /tmp/olaf-cli-session, holds the clips of
-# rust/fixtures and rust/fixtures/cli. HOME, TMPDIR and the executable's
+# rust/fixtures and rust/fixtures/cli; ../clips holds rust/fixtures/cli-short. HOME, TMPDIR and the executable's
 # date in `olaf help` are private and fixed. Step prefixes:
 #   config=<name>     use rust/cli-cases/configs/<name>.json as
 #                     ~/.olaf/olaf_config.json from this step on
@@ -31,6 +31,9 @@ mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/home" "$work/tmp" "$work/cwd"
 cp "$rust"/fixtures/*.ogg "$rust"/fixtures/cli/* "$work/cwd/"
+# Clips outside the working folder, so folder commands do not see them.
+mkdir -p "$work/clips"
+cp "$rust"/fixtures/cli-short/* "$work/clips/"
 : > "$work/launcher"
 touch -d 2026-01-02T12:00:00Z "$work/launcher"
 

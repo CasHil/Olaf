@@ -102,6 +102,45 @@ record stdin-raw to_raw drese-midi.ogg -- store --with-ids --stdin-format f32le 
 	query --format json - stdin=vibe-ace.mp3 -- store --with-ids - 5 stdin=vibe-ace.mp3 -- stats --files
 record print print drese-midi.ogg
 
+# --- print -------------------------------------------------------------------
+record print-presets config=lite print drese-midi.ogg -- config=gabor-pair print drese-midi.ogg -- \
+	config=gabor-triplet print drese-midi.ogg -- config=robust print drese-midi.ogg -- \
+	config=robust-tuned print drese-midi.ogg -- config=gabor-custom print drese-midi.ogg
+record print-verbose print --verbose ../clips/drese-midi-short.wav -- config=gabor-triplet print --verbose ../clips/drese-midi-short.wav -- \
+	config=robust print --verbose ../clips/drese-midi-short.wav -- config=gabor-custom print --verbose ../clips/drese-midi-short.wav
+record print-inputs print - stdin=drese-midi.wav -- to_raw drese-midi.ogg -- print --stdin-format f32le - stdin=drese-midi.raw -- \
+	config=robust print - stdin=vibe-ace.mp3 -- print vibe-ace.mp3 hungarian-dance.flac -- print missing.ogg -- \
+	print not-audio.mp3 -- print empty.wav -- config=robust print empty.wav -- print -- config=bounds print drese-midi.ogg
+
+# --- Gabor presets -------------------------------------------------------------
+for p in gabor-pair gabor-triplet robust; do
+	record "preset-$p" config=$p store vibe-ace.mp3 hungarian-dance.flac drese-midi.ogg -- config=$p stats --verbose -- \
+		config=$p query vibe-ace-cut.opus hungarian-dance-24.wav solo-trumpet.m4a -- \
+		config=$p query --format json vibe-ace-cut.opus drese-midi.wav -- config=$p query --no-identity-match vibe-ace.mp3 -- \
+		config=$p has vibe-ace-cut.opus solo-trumpet.m4a -- config=$p delete drese-midi.ogg -- config=$p stats --files -- \
+		config=$p query drese-midi.wav
+done
+record gabor-lookups config=robust store vibe-ace.mp3 hungarian-dance.flac drese-midi.ogg -- \
+	config=robust-broad query vibe-ace-cut.opus hungarian-dance-24.wav -- config=robust-anchor query vibe-ace-cut.opus hungarian-dance-24.wav -- \
+	config=robust-candidates query vibe-ace-cut.opus solo-trumpet.m4a -- config=robust-candidates query --format json vibe-ace-cut.opus
+record gabor-tuned config=robust-tuned store vibe-ace.mp3 drese-midi.ogg -- config=robust-tuned query vibe-ace-cut.opus drese-midi.wav -- \
+	config=robust-tuned stats --db -- config=robust store vibe-ace.mp3 -- config=robust-ratio store vibe-ace.mp3 -- \
+	config=gabor-custom store vibe-ace.mp3
+record gabor-cache config=robust cache drese-midi.ogg vibe-ace.mp3 -- config=robust store_cached -- config=robust stats -- \
+	config=robust query vibe-ace-cut.opus -- config=gabor-pair cache drese-midi.ogg -- config=gabor-pair store_cached -- \
+	config=gabor-pair stats
+record gabor-dedup config=robust dedup . -- config=robust dedup --format json --skip-store . -- \
+	config=gabor-pair dedup --fragmented --skip-store vibe-ace.mp3 vibe-ace.ogg
+record gabor-stdin config=robust store --with-ids - 7 stdin=vibe-ace.mp3 -- config=robust query - stdin=vibe-ace-cut.opus -- \
+	config=robust query --format json - stdin=vibe-ace-cut.opus -- config=gabor-triplet store --with-ids - 8 stdin=drese-midi.ogg -- \
+	to_raw drese-midi.ogg -- config=gabor-triplet query --stdin-format f32le - stdin=drese-midi.raw
+record gabor-threads sort config=robust store --threads 3 vibe-ace.mp3 hungarian-dance.flac drese-midi.ogg solo-trumpet.m4a -- \
+	sort config=robust query --threads 2 vibe-ace-cut.opus hungarian-dance-24.wav drese-midi.wav
+record gabor-fragmented config=robust store vibe-ace.ogg drese-midi.ogg -- config=robust query --fragmented vibe-ace-cut.opus drese-midi.ogg -- \
+	config=robust has --fragmented vibe-ace-cut.opus
+record gabor-profile-mismatch store drese-midi.ogg -- config=robust store vibe-ace.mp3 -- config=robust query drese-midi.ogg -- \
+	config=gabor-pair query drese-midi.ogg -- stats
+
 # --- has ---------------------------------------------------------------------
 record has store vibe-ace.mp3 hungarian-dance.flac -- has vibe-ace-cut.opus drese-midi.ogg -- has --format text vibe-ace-cut.opus drese-midi.ogg -- \
 	has --threshold 300 vibe-ace-cut.opus -- has --threshold 0 --format text hungarian-dance-24.wav -- sort has --threads 2 vibe-ace.mp3 hungarian-dance.flac solo-trumpet.m4a -- \

@@ -1,0 +1,10 @@
+$ olaf store drese-midi.ogg
+[exit 0]
+$ olaf store vibe-ace.mp3
+[exit 1]
+$ olaf query drese-midi.ogg
+[exit 1]
+$ olaf query drese-midi.ogg
+[exit 1]
+$ olaf stats
+[exit 1]

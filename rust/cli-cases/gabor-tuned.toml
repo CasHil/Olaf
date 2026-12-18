@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=robust-tuned", "store", "vibe-ace.mp3", "drese-midi.ogg", "--", "config=robust-tuned", "query", "vibe-ace-cut.opus", "drese-midi.wav", "--", "config=robust-tuned", "stats", "--db", "--", "config=robust", "store", "vibe-ace.mp3", "--", "config=robust-ratio", "store", "vibe-ace.mp3", "--", "config=gabor-custom", "store", "vibe-ace.mp3"]
+fs.sandbox = true

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["sort", "config=robust", "store", "--threads", "3", "vibe-ace.mp3", "hungarian-dance.flac", "drese-midi.ogg", "solo-trumpet.m4a", "--", "sort", "config=robust", "query", "--threads", "2", "vibe-ace-cut.opus", "hungarian-dance-24.wav", "drese-midi.wav"]
+fs.sandbox = true

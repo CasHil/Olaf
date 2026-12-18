@@ -1,0 +1,27 @@
+$ olaf store vibe-ace.mp3 drese-midi.ogg
+[exit 0]
+$ olaf query vibe-ace-cut.opus drese-midi.wav
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 72 ,0.024 ,3.704, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.024, 7.704
+2 ,2 ,/WORK/cwd/drese-midi.wav, 0.000, 104 ,0.144 ,4.696, /WORK/cwd/drese-midi.ogg, 2593350605, 0.144, 4.696
+[exit 0]
+$ olaf stats --db
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           2
+  Audio duration       0:00:28.0
+  Fingerprints         1,856
+  Fingerprints/second  66.31
+  Database size        152.00 KiB
+  Storage per hour     19.09 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        1,856
+[exit 0]
+$ olaf store vibe-ace.mp3
+[exit 1]
+$ olaf store vibe-ace.mp3
+[exit 1]
+$ olaf store vibe-ace.mp3
+[exit 1]

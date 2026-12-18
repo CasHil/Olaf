@@ -34,3 +34,10 @@ same sources and licenses apply.
 
 `not-audio.mp3` (random bytes) and `empty.wav` (no bytes) test the errors
 for files that do not decode.
+
+## `cli-short/`
+
+`drese-midi-short.wav` is 1.00–1.25 s of `cli/drese-midi.wav`, cut with
+Python's `wave` module (WAV, 16-bit, 11.025 kHz mono), so the recorded
+`print --verbose` cases stay small. The session copies it outside the
+working folder, where folder commands do not see it.

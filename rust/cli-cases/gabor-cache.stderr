@@ -1,0 +1,5 @@
+error: Failed to process /WORK/cwd/drese-midi.ogg: error.ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326)
+error: ExtractionProfileMismatch
+Olaf extraction profile mismatch (expected ec6d4cdced242df1cdd382e6e6756f1e48922253b6bb6b0ccbda4b5d466b3ffc, stored aad6c129b7ed0da9597872ee769511a859383ac4d3d89a6211192356e8a38326)
+error: ExtractionProfileMismatch

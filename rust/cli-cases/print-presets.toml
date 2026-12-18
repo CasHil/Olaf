@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=lite", "print", "drese-midi.ogg", "--", "config=gabor-pair", "print", "drese-midi.ogg", "--", "config=gabor-triplet", "print", "drese-midi.ogg", "--", "config=robust", "print", "drese-midi.ogg", "--", "config=robust-tuned", "print", "drese-midi.ogg", "--", "config=gabor-custom", "print", "drese-midi.ogg"]
+fs.sandbox = true

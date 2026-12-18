@@ -25,18 +25,8 @@
 #[path = "../../olaf/tests/common/mod.rs"]
 mod common;
 
-/// Cases this build does not cover yet: `olaf print` needs the diagnostics
-/// stream of the spectral backends (PARITY.md, phase 4).
-const PENDING: &[&str] = &["print"];
-
 #[test]
 fn every_recorded_case_matches_upstream() {
     let script = common::rust_dir().join("cli").join("cli_session.sh");
-    common::replay_with(
-        &script,
-        "cli-cases",
-        env!("CARGO_BIN_EXE_olaf"),
-        60,
-        PENDING,
-    );
+    common::replay_with(&script, "cli-cases", env!("CARGO_BIN_EXE_olaf"), 60, &[]);
 }

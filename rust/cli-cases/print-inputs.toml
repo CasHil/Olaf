@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["print", "-", "stdin=drese-midi.wav", "--", "to_raw", "drese-midi.ogg", "--", "print", "--stdin-format", "f32le", "-", "stdin=drese-midi.raw", "--", "config=robust", "print", "-", "stdin=vibe-ace.mp3", "--", "print", "vibe-ace.mp3", "hungarian-dance.flac", "--", "print", "missing.ogg", "--", "print", "not-audio.mp3", "--", "print", "empty.wav", "--", "config=robust", "print", "empty.wav", "--", "print", "--", "config=bounds", "print", "drese-midi.ogg"]
+fs.sandbox = true

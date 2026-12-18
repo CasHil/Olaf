@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=gabor-pair", "store", "vibe-ace.mp3", "hungarian-dance.flac", "drese-midi.ogg", "--", "config=gabor-pair", "stats", "--verbose", "--", "config=gabor-pair", "query", "vibe-ace-cut.opus", "hungarian-dance-24.wav", "solo-trumpet.m4a", "--", "config=gabor-pair", "query", "--format", "json", "vibe-ace-cut.opus", "drese-midi.wav", "--", "config=gabor-pair", "query", "--no-identity-match", "vibe-ace.mp3", "--", "config=gabor-pair", "has", "vibe-ace-cut.opus", "solo-trumpet.m4a", "--", "config=gabor-pair", "delete", "drese-midi.ogg", "--", "config=gabor-pair", "stats", "--files", "--", "config=gabor-pair", "query", "drese-midi.wav"]
+fs.sandbox = true

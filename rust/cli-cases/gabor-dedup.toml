@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=robust", "dedup", ".", "--", "config=robust", "dedup", "--format", "json", "--skip-store", ".", "--", "config=gabor-pair", "dedup", "--fragmented", "--skip-store", "vibe-ace.mp3", "vibe-ace.ogg"]
+fs.sandbox = true
