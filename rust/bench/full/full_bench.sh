@@ -9,21 +9,21 @@
 # Upstream's desktop CLI is the Zig build of targets/cli:
 #   zig build -Doptimize=ReleaseFast -Dcpu=baseline
 # Run rust/bench/fetch_corpus.sh first. Needs hyperfine, ffmpeg, node,
-# cargo, make, gcc and zig 0.17 (ZIG="python3 -m ziglang" works) for the
-# C browser module.
+# cargo, make, gcc and zig 0.17 for the C browser module and the CLI's
+# FFmpeg (ZIG and OLAF_ZIG="python3 -m ziglang" work too).
 #
 # Parts (each skipped when PARTS doesn't name it; default all):
 #   core     olaf_c vs olaf_rs on the corpus (rust/bench/bench.sh)
 #   scaling  store and query as the index grows to about 4 hours of audio
 #   cli      the desktop CLI on the corpus's Ogg files: store, query, stats
-#   cli-clang  the same CLI with its C parts built by clang instead of gcc
+#   cli-gcc  the same CLI with FFmpeg built by gcc instead of Zig's clang
 #   gabor    the Gabor presets (gabor-pair, gabor-triplet, robust), library
 #            drivers, since the CLI doesn't wire them yet
 #   wasm     the browser module in node, fed like an AudioWorklet
 set -euo pipefail
 zig_olaf=$(realpath "${1:?usage: full_bench.sh <upstream olaf binary> [runs]}")
 runs=${2:-10}
-parts=${PARTS:-core scaling cli cli-clang gabor wasm}
+parts=${PARTS:-core scaling cli cli-gcc gabor wasm}
 here=$(cd "$(dirname "$0")" && pwd)
 bench=$(dirname "$here")
 root=$(cd "$bench/../.." && pwd)
@@ -128,7 +128,7 @@ cli_home() { # program config-preset
 }
 cli_files=()
 cli_queries=()
-if has cli || has cli-clang; then
+if has cli || has cli-gcc; then
 	# The corpus's 16 tracks under plain names (hyperfine splits commands on
 	# spaces and quotes).
 	mkdir -p "$work/cli-audio"
@@ -197,21 +197,21 @@ if has cli; then
 		-n Rust "$RCLI help"
 fi
 
-# The Rust CLI built with clang for its C parts (FFmpeg, LMDB), the compiler
-# Zig uses, to show how much of the CLI gap is the C compiler.
-if has cli-clang; then
-	echo "== cli built with clang"
-	(cd "$root/rust/cli" && CC=clang CARGO_TARGET_DIR="$work/cli-clang" cargo build --release --quiet)
+# The Rust CLI with its FFmpeg built by gcc instead of Zig's clang, to show
+# what the compiler is worth (rust/cli/build.rs picks Zig when it can).
+if has cli-gcc; then
+	echo "== cli with FFmpeg built by gcc"
+	(cd "$root/rust/cli" && CC=gcc CARGO_TARGET_DIR="$work/cli-gcc" cargo build --release --quiet)
 	saved=$RCLI
-	RCLI="$work/cli-clang/release/olaf"
+	RCLI="$work/cli-gcc/release/olaf"
 	cli_compare olaf
+	RCLI=$saved
 	hz=$(cli_home zig olaf); hr=$(cli_home rust olaf)
-	hf cli-clang-store-t1 "$runs" \
+	hf cli-gcc-store-t1 "$runs" \
 		--prepare "rm -rf $hz/.olaf/db $hr/.olaf/db" \
 		-n Zig "env HOME=$hz $zig_olaf store --threads 1 ${cli_files[*]}" \
-		-n "Rust (gcc)" "env HOME=$hr $saved store --threads 1 ${cli_files[*]}" \
-		-n "Rust (clang)" "env HOME=$hr $RCLI store --threads 1 ${cli_files[*]}"
-	RCLI=$saved
+		-n "Rust (gcc)" "env HOME=$hr $work/cli-gcc/release/olaf store --threads 1 ${cli_files[*]}" \
+		-n Rust "env HOME=$hr $RCLI store --threads 1 ${cli_files[*]}"
 fi
 
 # --- gabor: the constant-Q backend, C library against the Rust one -----------

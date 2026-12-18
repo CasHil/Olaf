@@ -183,9 +183,10 @@ faster = sum(1 for r in all_rows if r[1] < 0.98)
 slower = sum(1 for r in all_rows if r[1] > 1.02)
 eng = dict((r[0], r) for r in rows_by_group[0][1])
 fp = eng["Fingerprint 12 min of audio"][1]
-slow = [r[1] for _, rows in rows_by_group[1:] for r in rows if r[1] > 1.02]
-title1 = (f"On one core, the Rust engine takes {fp:.2f}× C's time; the paths around it take "
-          f"{min(slow):.2f}–{max(slow):.2f}×" if slow else f"On one core, the Rust engine takes {fp:.2f}× C's time")
+cli1 = dict((r[0], r) for r in rows_by_group[1][1])["Decode and index 16 tracks"][1]
+rest = [r[1] for _, rows in rows_by_group[2:] for r in rows]
+title1 = (f"On one core, the Rust engine takes {fp:.2f}× C's time and the CLI {cli1:.2f}× upstream's; "
+          f"Gabor and the browser module take up to {max(rest):.2f}×")
 sub1 = (f"Rust's time as a multiple of the original's, same machine, same inputs, same output. "
         f"Shorter is faster. Rust is faster in {faster} of {len(all_rows)} workloads, slower in {slower}.")
 LW, X0, BW = 250, 262, 430
@@ -312,12 +313,12 @@ if scal.exists():
 
 # --- 4. where Rust is slower, and why ------------------------------------------------
 explain = []
-z, g, c = wall("cli-clang-store-t1", "Zig"), wall("cli-clang-store-t1", "Rust (gcc)"), wall("cli-clang-store-t1", "Rust (clang)")
+z, g, c = wall("cli-gcc-store-t1", "Zig"), wall("cli-gcc-store-t1", "Rust (gcc)"), wall("cli-gcc-store-t1", "Rust")
 if z and g and c:
     explain.append(("Desktop CLI: decode and index 16 Ogg tracks, 1 thread", [
-        ("Zig (FFmpeg built by clang)", z, GREY),
+        ("Zig (FFmpeg built by Zig's clang)", z, GREY),
         ("Rust, FFmpeg built by gcc", g, ACCENT_SOFT),
-        ("Rust, FFmpeg built by clang", c, ACCENT)]))
+        ("Rust, FFmpeg built by Zig's clang", c, ACCENT)]))
 before = json.loads((RES / "wasm-before.json").read_text()) if (RES / "wasm-before.json").exists() else None
 if wasm and before:
     explain.append(("Browser module: match 12 min of audio in node", [
@@ -326,8 +327,9 @@ if wasm and before:
         ("Rust, after the fix", median(wasm["times"]["Rust"]), ACCENT)]))
 if explain:
     title4 = "The two big gaps were not Rust: a C compiler and a missing SIMD unit"
-    sub4 = ("The CLI decodes audio with the same FFmpeg C code; gcc compiles it slower than clang. "
-            "The browser lost a vectorised max filter; this branch switches it back to C's single pass.")
+    sub4 = ("The CLI decodes audio with the same FFmpeg C code, which gcc compiles slower than Zig's clang; the build "
+            "now uses Zig like upstream. The browser module ran a max filter made for SIMD without SIMD; it now uses "
+            "C's single pass.")
     s = Svg(X0 + BW + 110, 0, title4, sub4)
     y = s.top - 6
     for name, bars in explain:
@@ -395,17 +397,17 @@ cli_t4 = wall("cli-olaf-store-t4", "Zig") / wall("cli-olaf-store-t4", "Rust")
 intro = [
     "Olaf in Rust against the original",
     f"The Rust port of Olaf gives the same answers as upstream's C and Zig, byte for byte. Its fingerprinting engine "
-    f"needs {1 - fp:.0%} less time than C on one core and indexes {eng4:.1f}× faster on four. Around the engine, "
-    f"the picture is mixed: the desktop CLI is {cli_t1 - 1:.0%} slower on one thread but {cli_t4:.1f}× faster on four, "
-    f"and the Gabor presets are a few percent slower.",
+    f"needs {1 - fp:.0%} less time than C on one core and indexes {eng4:.1f}× faster on four. The desktop CLI, "
+    f"which spends most of its time in FFmpeg, takes {cli_t1:.2f}× upstream's time on one thread and indexes "
+    f"{cli_t4:.1f}× faster on four. The Gabor presets are a few percent slower.",
     "Before every timing, both programs ran on the same input and their output was compared: query results, index "
     "statistics, fingerprints and every browser match. No run differed, so every number below compares two programs "
     "that do exactly the same work.",
 ]
 outro = [
     "What to do next",
-    f"Build the CLI's FFmpeg with clang when it's available: that alone turns the CLI's {cli_t1 - 1:.0%} single-thread "
-    "gap into a small lead (figure 4). The Gabor gap and the bigger small binaries are the open costs of the port.",
+    "The Gabor presets' few percent and the bigger small binaries are the open costs of the port. Both fixes in "
+    "figure 4 came from this benchmark, so run it again after changes that touch speed.",
 ]
 secs = int(env["corpus_seconds"])
 setup = (f"{env['cpu']}, {env['cores']} cores. {env['cc']}; {env['rustc']}; zig {env['zig']}; node {env['node']}. "

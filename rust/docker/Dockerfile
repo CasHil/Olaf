@@ -16,6 +16,10 @@ COPY rust/cli/ rust/cli/
 # Upstream builds for the baseline CPU; so does the musl target by default.
 # RUSTUP_TOOLCHAIN skips the clippy and rustfmt the toolchain file asks for.
 ENV RUSTUP_TOOLCHAIN=1.97.0
+# FFmpeg is compiled by Zig's clang, as upstream does (rust/cli/build.rs).
+RUN apk add --no-cache python3 py3-pip && \
+    pip install --no-cache-dir --break-system-packages ziglang==0.17.1
+ENV OLAF_ZIG="python3 -m ziglang"
 RUN cd rust/cli && cargo build --release --locked && \
     strip target/release/olaf && \
     ! ldd target/release/olaf 2>/dev/null | grep -q '=>'
