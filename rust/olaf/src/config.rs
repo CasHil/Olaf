@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! Default settings and the configuration checks (`olaf_config.c`,
 //! `olaf_config_internal.h`).
 
@@ -47,6 +64,7 @@ impl Config {
     /// Desktop settings (`olaf_config_default`). The database lives in
     /// `$HOME/.olaf/db/`, or `db` when `HOME` is unset. Without the `std`
     /// feature there is no `HOME`, as on an ESP32, so it is always `db`.
+    #[must_use]
     pub fn default_desktop() -> Config {
         #[cfg(feature = "std")]
         let home = std::env::var_os("HOME");
@@ -100,6 +118,7 @@ impl Config {
     }
 
     /// Embedded settings (`olaf_config_esp_32`).
+    #[must_use]
     pub fn esp_32() -> Config {
         let mut c = Config::default_desktop();
         c.verbose = false;
@@ -126,6 +145,7 @@ impl Config {
 
     /// In-memory index settings (`olaf_config_mem`): the embedded settings,
     /// but more results and no streaming (results after the whole file).
+    #[must_use]
     pub fn mem() -> Config {
         let mut c = Config::esp_32();
         c.max_results = 10;
@@ -136,6 +156,7 @@ impl Config {
     }
 
     /// Converts seconds to analysis hops (`olaf_config_duration_blocks`).
+    #[must_use]
     pub fn duration_blocks(&self, seconds: f32) -> i32 {
         (seconds as f64 * self.audio_sample_rate as f64 / self.audio_step_size as f64) as i32
     }
@@ -260,6 +281,7 @@ impl Config {
     }
 
     /// The first problem with these settings, as `olaf_config_error` reports it.
+    #[must_use]
     pub fn error(&self) -> Option<&'static str> {
         self.ep_error()
             .or_else(|| self.fp_error())
@@ -287,5 +309,7 @@ fn no_home_message() {
 
 #[cfg(not(feature = "std"))]
 fn no_home_message() {
-    crate::diag::emit_raw(format_args!("No home directory found, will use './db' as db folder"));
+    crate::diag::emit_raw(format_args!(
+        "No home directory found, will use './db' as db folder"
+    ));
 }

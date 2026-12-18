@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! Streaming FFT front end (`olaf_spectral_frontend.c`, FFT grid only).
 //!
 //! Samples are fed one hop at a time. Each frame is the power spectrum of the
@@ -88,6 +105,10 @@ impl Spectral {
     }
 
     /// The next power spectrum, or `None` when more input (or a flush) is needed.
+    #[expect(
+        clippy::should_implement_trait,
+        reason = "lends a borrow of self, which Iterator can't"
+    )]
     pub fn next(&mut self) -> Option<&[f32; FFT_SIZE / 2]> {
         if self.finished {
             return None;

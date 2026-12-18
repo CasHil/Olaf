@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["nohome", "store", "@solo-trumpet", "trumpet"]
+status.code = 0

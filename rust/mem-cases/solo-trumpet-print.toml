@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["print", "@solo-trumpet", "solo-trumpet"]
+status.code = 0

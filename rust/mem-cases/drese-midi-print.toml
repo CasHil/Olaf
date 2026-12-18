@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["print", "@drese-midi", "drese-midi"]
+status.code = 0

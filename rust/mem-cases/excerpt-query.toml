@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["query", "@drese-midi:2:8", "drese-excerpt"]
+status.code = 0

@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["store", "@drese-midi", "drese-midi"]
+status.code = 0

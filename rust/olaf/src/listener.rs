@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! Live matching on a microcontroller: the audio loop of upstream's ESP32
 //! sketch (`targets/ESP32/esp32_inmp441_olaf/esp32_inmp441_olaf.ino`).
 //!
@@ -24,9 +41,14 @@ const BLOCK: usize = 1024;
 
 /// Converts one microphone sample as the sketch does: amplify with integer
 /// wrap-around to 16 bits, then scale to `[-1, 1)`.
+#[must_use]
 pub fn i16_sample(sample: i16, gain: u16) -> f32 {
-    let amplified = (gain as i32 * sample as i32) as i16;
-    amplified as f32 / 32768.0
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "C stores the product in an int16_t"
+    )]
+    let amplified = (i32::from(gain) * i32::from(sample)) as i16;
+    f32::from(amplified) / 32768.0
 }
 
 /// Matches a live stream against an index (the sketch's `process_audio_block`
@@ -42,6 +64,7 @@ pub struct Listener<'a, I: Index, F: FnMut(&Match<'_>)> {
     features: Features,
     matcher: Matcher<'a, F>,
     db: I,
+    hop: usize,
     failed: bool,
 }
 
@@ -49,10 +72,10 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
     /// A listener with these settings (normally [`Config::esp_32`]) on `db`.
     /// Returns `None` for invalid settings or a block size other than 1024.
     pub fn new(config: &'a Config, db: I, on_result: F) -> Option<Self> {
-        if config.error().is_some() || config.audio_block_size as usize != BLOCK {
+        if config.error().is_some() || usize::try_from(config.audio_block_size) != Ok(BLOCK) {
             return None;
         }
-        let hop = config.audio_step_size as usize;
+        let hop = usize::try_from(config.audio_step_size).ok()?;
         if hop == 0 || hop > BLOCK {
             return None;
         }
@@ -67,6 +90,7 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
             features: Features::new(config, true),
             matcher: Matcher::new(config, on_result),
             db,
+            hop,
             failed: false,
         })
     }
@@ -88,7 +112,7 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
 
     /// Adds samples (mono, at the configured rate, in `[-1, 1)`).
     pub fn push(&mut self, samples: &[f32]) {
-        let hop = self.config.audio_step_size as usize;
+        let hop = self.hop;
         for &s in samples {
             if self.failed {
                 return;
@@ -104,14 +128,21 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
     }
 
     fn process_block(&mut self) {
-        for ((x, &s), &w) in self.fft_in.iter_mut().zip(&self.block).zip(HAMMING_1024.iter()) {
+        for ((x, &s), &w) in self
+            .fft_in
+            .iter_mut()
+            .zip(&self.block)
+            .zip(HAMMING_1024.iter())
+        {
             *x = s * w;
         }
         self.fft.forward(&self.fft_in, &mut self.fft_out);
         for (p, c) in self.power.iter_mut().zip(self.fft_out.chunks_exact(2)) {
             let power = c[0] * c[0] + c[1] * c[1];
             *p = if self.config.sqrt_magnitude {
-                crate::math::sqrt(power as f64) as f32
+                #[expect(clippy::cast_possible_truncation, reason = "C's (float) sqrt(power)")]
+                let root = crate::math::sqrt(f64::from(power)) as f32;
+                root
             } else {
                 power
             };

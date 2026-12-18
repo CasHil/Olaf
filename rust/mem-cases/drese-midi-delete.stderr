@@ -1,0 +1,4 @@
+Info: using the mem configuration
+Mem DB for '1051039', 20.036s duration, 510 fingerprints, 1051039 identifier
+FFT capacity reached: 0 dropped peaks, 370 fingerprint overflows
+Deleted 420 fp's from 20.0s (21 fp/s) in [..]

@@ -1,0 +1,51 @@
+$ olaf store @solo-trumpet solo-trumpet
+/**@file olaf_fp_ref_mem.h 
+ * @brief The in-memory 'database' of fingerprints used to match queries against in the 'memory' configuration. 
+ */
+#include <stdint.h>
+
+/**The array with fingerprints.*/
+const uint64_t olaf_db_mem_fps[] = {
+16928800827,
+215571038377,
+311121805385,
+314343030798,
+597811069059,
+867320135828,
+1410645753884,
+1422444724281,
+1877711257753,
+1958240911447,
+2221320634375,
+2490829701188,
+2490830291003,
+2510144667676,
+2510145126473,
+2763560845459,
+3059900154019,
+3071711641838,
+3588193583251,
+3865219039268,
+3865219104896,
+3896344969273,
+3896345559097,
+3928557158437,
+4171223793795,
+4613604638898,
+4613605228713,
+5533814292508,
+7988387577892,
+};
+
+/** The length of the fingerprint array */
+const size_t olaf_db_mem_fp_length      = 29;
+
+/** The single audio identifier: only one item can be stored in the memory store. */
+const uint32_t olaf_db_mem_audio_id     = 3729454753;
+
+/** The path of the original audio file. */
+const char* olaf_db_mem_audio_path      = "solo-trumpet";
+
+/** The duration, in seconds, of the original audio file. */
+const double olaf_db_mem_audio_duration = 5.333375;
+[exit 0]

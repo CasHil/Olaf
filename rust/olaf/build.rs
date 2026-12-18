@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! Two build steps:
 //!
 //! * With the `lmdb` feature, builds the vendored LMDB 1.0.4 that the C
@@ -8,6 +25,7 @@
 //!   compile in) into Rust constants, so the Rust builds compile in the same
 //!   reference. Set `OLAF_FP_REF_MEM` to the path of another header to use
 //!   that one instead.
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 fn main() {
@@ -106,26 +124,36 @@ fn reference_header(root: &Path) {
         .expect("duration");
 
     let mut out = String::new();
-    out.push_str(&format!(
+    write!(
+        out,
         "/// Packed fingerprints, sorted.\npub static FPS: [u64; {}] = [",
         fps.len()
-    ));
+    )
+    .expect("write to a String");
     for v in &fps {
-        out.push_str(&format!("{v},"));
+        write!(out, "{v},").expect("write to a String");
     }
     out.push_str("];\n");
-    out.push_str(&format!(
+    write!(
+        out,
         "/// `olaf_db_mem_fp_length`.\npub const LENGTH: usize = {length};\n"
-    ));
-    out.push_str(&format!(
+    )
+    .expect("write to a String");
+    write!(
+        out,
         "/// `olaf_db_mem_audio_id`.\npub const AUDIO_ID: u32 = {id};\n"
-    ));
-    out.push_str(&format!(
+    )
+    .expect("write to a String");
+    write!(
+        out,
         "/// `olaf_db_mem_audio_path`.\npub const AUDIO_PATH: &[u8] = &{audio_path:?};\n"
-    ));
-    out.push_str(&format!(
+    )
+    .expect("write to a String");
+    write!(
+        out,
         "/// `olaf_db_mem_audio_duration`.\npub const AUDIO_DURATION: f64 = {duration:?};\n"
-    ));
+    )
+    .expect("write to a String");
     let dest =
         PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("olaf_fp_ref_mem.rs");
     std::fs::write(dest, out).expect("write reference");

@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! In-memory index for embedded and browser builds (`olaf_db_mem.c`,
 //! `olaf_fp_db_writer_mem.c`, `olaf_db_mem_pack.h`).
 //!
@@ -17,21 +34,25 @@ use crate::fp_extractor::{hash, Fingerprint};
 use crate::index::{Index, Store};
 use crate::meta::Metadata;
 
+#[allow(clippy::unreadable_literal, reason = "generated from the C header")]
 mod compiled {
     include!(concat!(env!("OUT_DIR"), "/olaf_fp_ref_mem.rs"));
 }
 
 /// Packs a 48-bit hash and a 16-bit hop index (`olaf_db_mem_try_pack`).
+#[must_use]
 pub fn try_pack(hash: u64, t: u32) -> Option<u64> {
-    if hash > (u64::MAX >> 16) || t > u16::MAX as u32 {
+    if hash > (u64::MAX >> 16) || t > u32::from(u16::MAX) {
         return None;
     }
-    Some((hash << 16) | t as u64)
+    Some((hash << 16) | u64::from(t))
 }
 
 /// Splits a packed record into hash and hop (`olaf_db_mem_unpack`).
+#[must_use]
+#[expect(clippy::cast_possible_truncation, reason = "C keeps the low bits")]
 pub fn unpack(packed: u64) -> (u64, u32) {
-    (packed >> 16, packed as u16 as u32)
+    (packed >> 16, u32::from(packed as u16))
 }
 
 /// A reference recording: what a reference header defines.
@@ -49,6 +70,7 @@ pub struct Reference<'a> {
 
 /// The reference compiled into this build (by default from
 /// `src/olaf_fp_ref_mem.h`; see `build.rs`).
+#[must_use]
 pub fn reference() -> Reference<'static> {
     let n = compiled::LENGTH.min(compiled::FPS.len());
     Reference {
@@ -86,14 +108,15 @@ pub struct MemDb<'a> {
 fn bsearch(array: &[u64], key: u64) -> Option<usize> {
     let (mut l, mut u) = (0usize, array.len());
     while l < u {
+        // Not `midpoint`: this is glibc's probe order, and slices are far below
+        // usize::MAX / 2.
+        #[allow(clippy::manual_midpoint, reason = "glibc's arithmetic")]
         let idx = (l + u) / 2;
         let (a, b) = (key >> 16, array[idx] >> 16);
-        if a < b {
-            u = idx;
-        } else if a > b {
-            l = idx + 1;
-        } else {
-            return Some(idx);
+        match a.cmp(&b) {
+            core::cmp::Ordering::Less => u = idx,
+            core::cmp::Ordering::Greater => l = idx + 1,
+            core::cmp::Ordering::Equal => return Some(idx),
         }
     }
     None
@@ -101,6 +124,8 @@ fn bsearch(array: &[u64], key: u64) -> Option<usize> {
 
 impl<'a> MemDb<'a> {
     /// Opens the index on `reference`, printing the line `olaf_db_new` prints.
+    #[must_use]
+    #[expect(clippy::cast_possible_wrap, reason = "C prints the id with %d")]
     pub fn new(reference: Reference<'a>) -> MemDb<'a> {
         let (duration, n, id) = (
             fx(reference.audio_duration, 3),
@@ -131,12 +156,14 @@ impl<'a> MemDb<'a> {
     }
 
     /// The reference this index searches.
+    #[must_use]
     pub fn reference(&self) -> &Reference<'a> {
         &self.reference
     }
 
     /// Whether any fingerprint hash lies in `start..=stop`
     /// (`olaf_db_find_single`).
+    #[must_use]
     pub fn find_single(&self, start: u64, stop: u64) -> bool {
         for &packed in self.reference.fps {
             let (h, _) = unpack(packed);
@@ -149,6 +176,10 @@ impl<'a> MemDb<'a> {
     }
 
     /// Writes the statistics line of `olaf_db_stats`.
+    ///
+    /// # Errors
+    ///
+    /// When `w` fails.
     pub fn write_stats(&self, w: &mut impl Write) -> fmt::Result {
         writeln!(
             w,
@@ -161,7 +192,7 @@ impl<'a> MemDb<'a> {
 impl Index for MemDb<'_> {
     fn find(&mut self, start: u64, stop: u64, results: &mut [u64]) -> usize {
         let fps = self.reference.fps;
-        let id = self.reference.audio_id as u64;
+        let id = u64::from(self.reference.audio_id);
         let mut found = None;
         let mut key = start;
         while key <= stop {
@@ -182,7 +213,7 @@ impl Index for MemDb<'_> {
                 return false;
             }
             if *n < results.len() {
-                results[*n] = ((t as u64) << 32) + id;
+                results[*n] = (u64::from(t) << 32) + id;
                 *n += 1;
             } else {
                 crate::ceprintln!(
@@ -206,6 +237,11 @@ impl Index for MemDb<'_> {
         n
     }
 
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        reason = "C stores the duration as float and the count as long"
+    )]
     fn find_meta_data(&mut self, id: u32) -> Option<Metadata> {
         let r = &self.reference;
         (id == r.audio_id)
@@ -216,6 +252,7 @@ impl Index for MemDb<'_> {
 /// Writes the metadata part of a reference header to `out`, as
 /// `olaf_db_store_meta_data` of the memory index prints it. The path is
 /// written byte for byte.
+#[expect(clippy::cast_sign_loss, reason = "C prints the count with %zu")]
 pub fn write_meta_data(out: &mut dyn FnMut(&[u8]), id: u32, meta: &Metadata) {
     let head = alloc::format!(
         "\n/** The length of the fingerprint array */\n\
@@ -253,6 +290,7 @@ impl Default for MemWriter {
 
 impl MemWriter {
     /// A writer with room for 100,000 fingerprints, as in C.
+    #[must_use]
     pub fn new() -> MemWriter {
         MemWriter {
             hashes: Vec::new(),
@@ -262,6 +300,10 @@ impl MemWriter {
     }
 
     /// Adds a batch. On overflow it stops and later writes nothing.
+    #[expect(
+        clippy::cast_sign_loss,
+        reason = "a negative hop fails try_pack, as in C"
+    )]
     pub fn store(&mut self, fingerprints: &[Fingerprint]) {
         for f in fingerprints {
             if self.failed {
@@ -282,6 +324,7 @@ impl MemWriter {
     }
 
     /// Whether storing failed.
+    #[must_use]
     pub fn failed(&self) -> bool {
         self.failed
     }
@@ -358,9 +401,9 @@ mod tests {
         let mut out = [0u64; 8];
         let n = db.find(11, 11, &mut out);
         let mut hops: Vec<u64> = out[..n].iter().map(|v| v >> 32).collect();
-        hops.sort();
+        hops.sort_unstable();
         assert_eq!(hops, [2, 3, 4]);
-        assert!(out[..n].iter().all(|v| *v as u32 == 9));
+        assert!(out[..n].iter().all(|v| v & 0xFFFF_FFFF == 9));
         assert_eq!(db.find(13, 20, &mut out), 0);
         assert!(db.find_single(12, 12));
         assert!(!db.find_single(13, 14));

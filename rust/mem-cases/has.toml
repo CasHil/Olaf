@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["has", "a.mp3", "1051039", ""]
+status.code = 0

@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! Spectral peak detection on the linear FFT grid (`olaf_ep_extractor.c`).
 
 use alloc::{vec, vec::Vec};
@@ -86,6 +103,10 @@ impl EpExtractor {
             // A bin is a peak when it is loud enough and equals its
             // neighbourhood maximum. Built 8 bins at a time without branches.
             let (first, min) = (self.first, self.min_magnitude);
+            #[expect(
+                clippy::needless_range_loop,
+                reason = "byte indexes mask, latest and row together"
+            )]
             for byte in first / 8..=max_bin / 8 {
                 let base = byte * 8;
                 let values: &[f32; 8] = self.latest[base..base + 8].try_into().expect("8 bins"); // INFALLIBLE: max_bin < BINS

@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! LMDB-backed fingerprint index (`olaf_db.c`, `olaf_db_id.c`).
 //!
 //! The index uses the LMDB 1.0.4 sources vendored in `src/vendored/lmdb`,
@@ -225,6 +242,8 @@ pub struct SharedEnv {
 // environment is opened with MDB_NOTLS, so each thread can hold its own read
 // transaction. The owning `Db` outlives every view (scoped threads).
 unsafe impl Send for SharedEnv {}
+// SAFETY: as for Send: the handle is only read, and every thread opens its own
+// read transaction on it.
 unsafe impl Sync for SharedEnv {}
 
 impl SharedEnv {
@@ -607,12 +626,12 @@ impl Db {
     }
 
     pub fn destroy(self) {
-        self.finish(true)
+        self.finish(true);
     }
 
     /// Discards changes and closes the index.
     pub fn abort(self) {
-        self.finish(false)
+        self.finish(false);
     }
 
     fn finish(mut self, commit: bool) {
@@ -665,11 +684,11 @@ impl crate::index::Index for Db {
 
 impl crate::index::Store for Db {
     fn store(&mut self, keys: &[u64], values: &[u64]) {
-        Db::store(self, keys, values)
+        Db::store(self, keys, values);
     }
 
     fn store_meta_data(&mut self, id: u32, meta: &Metadata) {
-        Db::store_meta_data(self, id, meta)
+        Db::store_meta_data(self, id, meta);
     }
 }
 

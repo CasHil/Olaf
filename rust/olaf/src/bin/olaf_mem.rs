@@ -1,3 +1,20 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 //! `olaf_mem`: the Rust port of `olaf_c` built with the in-memory index
 //! (`make mem`, `src/olaf.c` compiled with `-Dmem`).
 //!
@@ -84,7 +101,7 @@ fn main() {
         b"delete" => Mode::Delete,
         b"print" => Mode::Print,
         b"name_to_id" => {
-            let name = args.get(2).map(|a| a.as_bytes()).unwrap_or(b"");
+            let name = args.get(2).map_or(b"".as_slice(), |a| a.as_bytes());
             cprint!("{}\n", identifier_id(name));
             out::exit(0)
         }
