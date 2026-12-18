@@ -204,7 +204,7 @@ mod tests {
         assert!(Frontend::new(16000, 128, 24.0, 400.0, 300.0, 440.0, false).is_none());
         assert!(Frontend::new(16000, 128, 24.0, 100.0, 8000.0, 440.0, false).is_none());
         assert!(
-            Frontend::new(16000, 128, 24.0, 100.0, 101.0, 440.0, false).is_none(),
+            Frontend::new(16000, 128, 24.0, 101.0, 102.0, 440.0, false).is_none(),
             "no band in range"
         );
     }
