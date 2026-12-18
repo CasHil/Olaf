@@ -462,7 +462,7 @@ mod tests {
     use super::*;
     use alloc::vec::Vec;
 
-    /// Cases recorded from Zig 0.17.1 (rust/zig-sort-cases/record.zig): a
+    /// Cases recorded from Zig 0.17.1 (rust/zig-sort-cases/record_cases.zig): a
     /// line `pdq|heap keys...`, then the line `pdq|heap indexes...` with the
     /// original positions in the order Zig left them.
     const CASES: &str = include_str!("../../zig-sort-cases/cases.txt");
@@ -502,10 +502,76 @@ mod tests {
         });
     }
 
+    const GENERATED: &str = include_str!("../../zig-sort-cases/generated.txt");
+
+    fn next(x: &mut u64) -> u64 {
+        *x ^= *x << 13;
+        *x ^= *x >> 7;
+        *x ^= *x << 17;
+        *x
+    }
+
+    /// The inputs of rust/zig-sort-cases/record_generated.zig.
+    fn keys(pattern: u64, n: u64, seed: u64) -> Vec<i64> {
+        let mut x = 0x9E37_79B9_7F4A_7C15 ^ (seed * 1_000_003 + n * 31 + pattern);
+        (0..n)
+            .map(|i| {
+                let r = next(&mut x);
+                let v = match pattern {
+                    0 => r % 4,
+                    1 => r % (4 * n + 1),
+                    2 => i,
+                    3 => n - i,
+                    4 => (n - i) / 3,
+                    5 => i % 8,
+                    6 => i.min(n - i),
+                    7 => {
+                        if r % 16 == 0 {
+                            r % (n + 1)
+                        } else {
+                            i
+                        }
+                    }
+                    8 => 7,
+                    _ => {
+                        if i % 2 == 0 {
+                            i
+                        } else {
+                            n + i
+                        }
+                    }
+                };
+                i64::try_from(v).expect("small")
+            })
+            .collect()
+    }
+
     #[test]
-    fn sorts() {
-        let mut v: Vec<u32> = (0..500).map(|i| (i * 7919) % 211).collect();
-        sort(&mut v, |a, b| a < b);
-        assert!(v.windows(2).all(|w| w[0] <= w[1]));
+    fn orders_generated_inputs_as_zig_does() {
+        crate::test_util::time_limited(|| {
+            let mut checked = 0;
+            for line in GENERATED.lines() {
+                let f: Vec<&str> = line.split(' ').collect();
+                let (pattern, n, seed) = (
+                    f[0].parse().expect("pattern"),
+                    f[1].parse().expect("n"),
+                    f[2].parse().expect("seed"),
+                );
+                let expected = u32::from_str_radix(f[3], 16).expect("hash");
+                let mut items: Vec<(i64, u32)> =
+                    keys(pattern, n, seed).into_iter().zip(0..).collect();
+                sort(&mut items, |a, b| a.0 < b.0);
+                assert!(items.windows(2).all(|w| w[0].0 <= w[1].0), "{line}");
+                let mut h: u32 = 0x811c_9dc5;
+                for (_, i) in &items {
+                    for b in i.to_le_bytes() {
+                        h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
+                    }
+                }
+                assert_eq!(h, expected, "pattern {pattern}, {n} items, seed {seed}");
+                checked += 1;
+            }
+            assert_eq!(checked, 1580);
+        });
     }
 }
