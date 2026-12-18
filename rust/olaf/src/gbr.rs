@@ -307,7 +307,7 @@ mod tests {
             }
             assert!(erfc_inv(1.5) < 0.0);
             // gbr_erfc_inv(1.0), printed by C.
-            assert_eq!(erfc_inv(1.0), -0x1.dde6de8p-54_f64);
+            assert_eq!(erfc_inv(1.0).to_bits(), 0xbc9d_de6d_e800_0000);
         });
     }
 

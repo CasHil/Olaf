@@ -40,7 +40,7 @@ pub fn sort<T>(items: &mut [T], mut less: impl FnMut(&T, &T) -> bool) {
         less: &mut less,
     };
     let len = s.items.len();
-    s.pdq(0, len);
+    s.pdq(len);
 }
 
 struct Sorter<'s, T, L: FnMut(&T, &T) -> bool> {
@@ -76,8 +76,9 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
         self.items.swap(a, b);
     }
 
-    fn pdq(&mut self, a: usize, b: usize) {
-        let max_limit = if b > a { (b - a).ilog2() as usize } else { 0 };
+    /// `pdqContext(0, b, context)`: libc's `qsort` sorts whole arrays.
+    fn pdq(&mut self, b: usize) {
+        let max_limit = if b > 0 { b.ilog2() as usize } else { 0 };
         let mut stack = [Range {
             a: 0,
             b: 0,
@@ -87,7 +88,7 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
             partitioned: false,
         }; usize::BITS as usize];
         let mut range = Range {
-            a,
+            a: 0,
             b,
             limit: max_limit,
             leftmost: true,
@@ -128,7 +129,7 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
                 {
                     break;
                 }
-                if range.a > a && !self.lt(range.a - 1, pivot) {
+                if range.a > 0 && !self.lt(range.a - 1, pivot) {
                     range.a = self.partition_equal(range.a, range.b, pivot);
                     continue;
                 }
@@ -462,8 +463,8 @@ mod tests {
     use super::*;
     use alloc::vec::Vec;
 
-    /// Cases recorded from Zig 0.17.1 (rust/zig-sort-cases/record.zig): a
-    /// line `pdq|heap keys...`, then the line `pdq|heap indexes...` with the
+    /// Cases recorded from Zig 0.17.1 (rust/zig-sort-cases/record_cases.zig): a
+    /// line `pdq|heap|heap3 keys...`, then the line `pdq|heap|heap3 indexes...` with the
     /// original positions in the order Zig left them.
     const CASES: &str = include_str!("../../zig-sort-cases/cases.txt");
 
@@ -483,14 +484,15 @@ mod tests {
                 let (_, expected) = numbers(pair[1]);
                 let mut items: Vec<(i64, i64)> = keys.iter().copied().zip(0..).collect();
                 let less = |a: &(i64, i64), b: &(i64, i64)| a.0 < b.0;
-                if kind == "heap" {
+                if kind.starts_with("heap") {
                     let mut less = less;
                     let len = items.len();
+                    let from = if kind == "heap3" { 3 } else { 0 };
                     Sorter {
                         items: &mut items,
                         less: &mut less,
                     }
-                    .heap(0, len);
+                    .heap(from, len);
                 } else {
                     sort(&mut items, less);
                 }
@@ -498,14 +500,103 @@ mod tests {
                 assert_eq!(order, expected, "{kind} {} keys", keys.len());
                 checked += 1;
             }
-            assert_eq!(checked, 193);
+            assert_eq!(checked, 205);
         });
     }
 
+    const GENERATED: &str = include_str!("../../zig-sort-cases/generated.txt");
+
+    fn next(x: &mut u64) -> u64 {
+        *x ^= *x << 13;
+        *x ^= *x >> 7;
+        *x ^= *x << 17;
+        *x
+    }
+
+    /// The inputs of rust/zig-sort-cases/record_generated.zig.
+    fn keys(pattern: u64, n: u64, seed: u64) -> Vec<i64> {
+        let mut x = 0x9E37_79B9_7F4A_7C15 ^ (seed * 1_000_003 + n * 31 + pattern);
+        (0..n)
+            .map(|i| {
+                let r = next(&mut x);
+                let v = match pattern {
+                    0 => r % 4,
+                    1 => r % (4 * n + 1),
+                    2 => i,
+                    3 => n - i,
+                    4 => (n - i) / 3,
+                    5 => i % 8,
+                    6 => i.min(n - i),
+                    7 => {
+                        if r.is_multiple_of(16) {
+                            r % (n + 1)
+                        } else {
+                            i
+                        }
+                    }
+                    8 => 7,
+                    9 => {
+                        if i % 2 == 0 {
+                            i
+                        } else {
+                            n + i
+                        }
+                    }
+                    10 => {
+                        if i % 7 == 3 {
+                            n - i + 1
+                        } else {
+                            n - i
+                        }
+                    }
+                    11 => r % 2,
+                    12 => {
+                        if r.is_multiple_of(3) {
+                            0
+                        } else {
+                            i
+                        }
+                    }
+                    13 => (n - i) / 2,
+                    _ => {
+                        if i % 5 == 0 {
+                            n
+                        } else {
+                            n - i
+                        }
+                    }
+                };
+                i64::try_from(v).expect("small")
+            })
+            .collect()
+    }
+
     #[test]
-    fn sorts() {
-        let mut v: Vec<u32> = (0..500).map(|i| (i * 7919) % 211).collect();
-        sort(&mut v, |a, b| a < b);
-        assert!(v.windows(2).all(|w| w[0] <= w[1]));
+    fn orders_generated_inputs_as_zig_does() {
+        crate::test_util::time_limited(|| {
+            let mut checked = 0;
+            for line in GENERATED.lines() {
+                let f: Vec<&str> = line.split(' ').collect();
+                let (pattern, n, seed) = (
+                    f[0].parse().expect("pattern"),
+                    f[1].parse().expect("n"),
+                    f[2].parse().expect("seed"),
+                );
+                let expected = u32::from_str_radix(f[3], 16).expect("hash");
+                let mut items: Vec<(i64, u32)> =
+                    keys(pattern, n, seed).into_iter().zip(0..).collect();
+                sort(&mut items, |a, b| a.0 < b.0);
+                assert!(items.windows(2).all(|w| w[0].0 <= w[1].0), "{line}");
+                let mut h: u32 = 0x811c_9dc5;
+                for (_, i) in &items {
+                    for b in i.to_le_bytes() {
+                        h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
+                    }
+                }
+                assert_eq!(h, expected, "pattern {pattern}, {n} items, seed {seed}");
+                checked += 1;
+            }
+            assert_eq!(checked, 4740);
+        });
     }
 }

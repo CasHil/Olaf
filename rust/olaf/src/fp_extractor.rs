@@ -181,7 +181,8 @@ fn compact_zig(points: &mut Vec<EventPoint>, slots: usize, keep: impl Fn(&EventP
     // olaf_ep_compare_event_points(a, b) < 0
     crate::zig_sort::sort(points, |a, b| {
         if a.usages < 0 || b.usages < 0 {
-            a.usages >= 0 && b.usages < 0
+            // (a inactive) - (b inactive) < 0: only a active, b inactive.
+            a.usages >= 0
         } else {
             a.time_index < b.time_index
         }
