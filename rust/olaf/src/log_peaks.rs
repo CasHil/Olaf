@@ -186,7 +186,9 @@ impl LogPeaks {
         if self.past < self.before {
             self.past += 1;
         } else {
-            self.first = (self.first + 1) % self.length;
+            // C keeps `first` below `length`; every read here reduces it
+            // modulo `length`, so it just counts on.
+            self.first += 1;
         }
         true
     }
@@ -352,6 +354,15 @@ mod tests {
                 assert!(got.contains(&(10, 59, 4.0)), "{width}");
                 assert_eq!(got.contains(&(6, 42, 1.5)), width < 5, "{width}");
             }
+        });
+    }
+
+    #[test]
+    fn peaks_must_exceed_the_threshold() {
+        crate::test_util::time_limited(|| {
+            // run() uses a threshold of 0.5.
+            let f = frames(8, 20, &[(3, 5, 0.5), (3, 14, 0.75)]);
+            assert_eq!(run(3, 4, &f), vec![(3, 14, 0.75)]);
         });
     }
 

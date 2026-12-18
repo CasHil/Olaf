@@ -3,7 +3,7 @@ name = "olaf"
 version = "0.1.0"
 edition = "2021"
 description = "Rust port of Olaf: the C core, its raw-audio CLIs (olaf_c, olaf_mem) and a no_std core for microcontrollers"
-license = "AGPL-3.0-or-later"
+license = "AGPL-3.0-or-later AND AGPL-3.0-only"
 publish = false
 build = "build.rs"
 
