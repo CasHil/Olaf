@@ -770,7 +770,8 @@ mod tests {
     }
 
     /// Prints `pffft_tables.rs` from this platform's `cosf` and `sinf`:
-    /// `cargo test --release --lib print_tables -- --ignored --nocapture`.
+    /// `cargo test --release --lib print_tables -- --ignored --nocapture`,
+    /// then `rustfmt` the file.
     #[test]
     #[ignore = "prints the tables; run by hand"]
     fn print_tables() {

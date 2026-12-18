@@ -47,7 +47,12 @@ jobs:
   # The in-memory index, the no_std core and the ESP32 sketch's audio path,
   # each compared byte for byte with the C build.
   embedded:
-    runs-on: ubuntu-latest
+    # The C side is built here too. Ubuntu 24.04 (gcc 13, glibc 2.39) is
+    # where the byte-for-byte comparison was established. On 26.04 the C
+    # build alone prints some magnitudes one digit apart in the sixth
+    # decimal (its toolchain's float math; not traced yet), while the Rust
+    # build still matches the cases recorded from C on 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
