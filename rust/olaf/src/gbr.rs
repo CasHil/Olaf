@@ -152,13 +152,11 @@ pub fn norm_gaussian(sd: f64, x: f64) -> f64 {
 /// `gbr_gaussian_edge`: a step convolved with a Gaussian.
 #[must_use]
 pub fn gaussian_edge(sd: f64, x: f64) -> f64 {
+    // C returns 0 below -7 and 1 above 7 before calling erf. Both libm erf
+    // implementations (glibc, and musl's in the `libm` crate) already return
+    // exactly -1 and 1 past |x| = 6, so the formula gives the same 0 and 1
+    // and the shortcuts are left out.
     let erf_arg = x / (sd * SQRT_2);
-    if erf_arg < -7.0 {
-        return 0.0;
-    }
-    if erf_arg > 7.0 {
-        return 1.0;
-    }
     (m::erf(erf_arg) + 1.0) * 0.5
 }
 
@@ -308,6 +306,8 @@ mod tests {
                 assert!((m::erfc(x) - y).abs() < 1e-6 * y.max(1e-3), "{y}");
             }
             assert!(erfc_inv(1.5) < 0.0);
+            // gbr_erfc_inv(1.0), printed by C.
+            assert_eq!(erfc_inv(1.0), -0x1.dde6de8p-54_f64);
         });
     }
 
@@ -317,6 +317,10 @@ mod tests {
             assert_eq!(gaussian_edge(1.0, -20.0), 0.0);
             assert_eq!(gaussian_edge(1.0, 20.0), 1.0);
             assert_eq!(gaussian_edge(1.0, 0.0), 0.5);
+            for x in [6.0, 7.0, 7.5, 1e3, f64::INFINITY] {
+                assert_eq!(gaussian_edge(core::f64::consts::FRAC_1_SQRT_2, x), 1.0);
+                assert_eq!(gaussian_edge(core::f64::consts::FRAC_1_SQRT_2, -x), 0.0);
+            }
             assert!(gaussian_edge(1.0, 3.0) < 1.0 && gaussian_edge(1.0, 3.0) > 0.998);
             assert!(gaussian_edge(1.0, -3.0) > 0.0 && gaussian_edge(1.0, -3.0) < 0.002);
         });
