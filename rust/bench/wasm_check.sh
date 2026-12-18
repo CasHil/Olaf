@@ -19,7 +19,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 corpus="$here/corpus/raw"
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+[ -n "${KEEP:-}" ] && echo "work: $work" || trap 'rm -rf "$work"' EXIT
 fail=0
 
 [ -x "$root/bin/olaf_mem" ] || (cd "$root" && make -s mem > /dev/null 2>&1) || { echo "make mem failed"; exit 2; }

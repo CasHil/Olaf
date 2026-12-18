@@ -63,6 +63,7 @@ async function trace(wasm, samples, piece, visualize) {
 let cases = 0;
 let failed = 0;
 let calls = 0;
+let found = 0;
 for (const input of inputs) {
 	const raw = readFileSync(input);
 	const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength - raw.byteLength % 4));
@@ -75,6 +76,7 @@ for (const input of inputs) {
 		const rust = await trace(modules.rust, samples, make(), visualize);
 		cases++;
 		calls += c.length;
+		found += c.filter((line) => line.startsWith("match ") && !line.startsWith("match 0 ")).length;
 		const at = c.findIndex((line, i) => line !== rust[i]);
 		if (at !== -1 || c.length !== rust.length) {
 			failed++;
@@ -84,6 +86,6 @@ for (const input of inputs) {
 	}
 }
 console.log(failed === 0
-	? `wasm: all ${cases} cases identical (${calls} calls compared)`
+	? `wasm: all ${cases} cases identical (${calls} calls compared, ${found} of them non-empty matches)`
 	: `wasm: ${failed} of ${cases} cases differ`);
 process.exit(failed === 0 ? 0 : 1);
