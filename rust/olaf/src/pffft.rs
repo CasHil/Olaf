@@ -1,3 +1,75 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// This file is a translation of PFFFT, which carries this notice:
+//
+// Copyright (c) 2013  Julien Pommier ( pommier@modartt.com )
+//
+// Based on original fortran 77 code from FFTPACKv4 from NETLIB
+// (http://www.netlib.org/fftpack), authored by Dr Paul Swarztrauber
+// of NCAR, in 1985.
+//
+// As confirmed by the NCAR fftpack software curators, the following
+// FFTPACKv5 license applies to FFTPACKv4 sources. My changes are
+// released under the same terms.
+//
+// FFTPACK license:
+//
+// http://www.cisl.ucar.edu/css/software/fftpack5/ftpk.html
+//
+// Copyright (c) 2004 the University Corporation for Atmospheric
+// Research ("UCAR"). All rights reserved. Developed by NCAR's
+// Computational and Information Systems Laboratory, UCAR,
+// www.cisl.ucar.edu.
+//
+// Redistribution and use of the Software in source and binary forms,
+// with or without modification, is permitted provided that the
+// following conditions are met:
+//
+// - Neither the names of NCAR's Computational and Information Systems
+// Laboratory, the University Corporation for Atmospheric Research,
+// nor the names of its sponsors or contributors may be used to
+// endorse or promote products derived from this Software without
+// specific prior written permission.
+//
+// - Redistributions of source code must retain the above copyright
+// notices, this list of conditions, and the disclaimer below.
+//
+// - Redistributions in binary form must reproduce the above copyright
+// notice, this list of conditions, and the disclaimer below in the
+// documentation and/or other materials provided with the
+// distribution.
+//
+// THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+// EXPRESS OR IMPLIED, INCLUDING, BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+// NONINFRINGEMENT. IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT
+// HOLDERS BE LIABLE FOR ANY CLAIM, INDIRECT, INCIDENTAL, SPECIAL,
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+// ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+// CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
+// SOFTWARE.
+//
+//
+// PFFFT : a Pretty Fast FFT.
+//
+// This file is largerly based on the original FFTPACK implementation, modified in
+// order to take advantage of SIMD instructions of modern CPUs.
+
 //! Forward real FFT, ported from PFFFT (`src/vendored/pffft/pffft.c`).
 //!
 //! The C build runs PFFFT's SSE code path, which treats the signal as four
