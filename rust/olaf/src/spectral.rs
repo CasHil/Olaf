@@ -112,9 +112,8 @@ impl Spectral {
         self.fft.forward(&self.input, &mut self.output);
         // The ordered output packs the Nyquist real part next to DC, so bin 0
         // holds DC² + Nyquist². Bins below 9 are never used for peaks.
-        for i in 0..FFT_SIZE / 2 {
-            let (re, im) = (self.output[2 * i], self.output[2 * i + 1]);
-            self.power[i] = re * re + im * im;
+        for (p, c) in self.power.iter_mut().zip(self.output.chunks_exact(2)) {
+            *p = c[0] * c[0] + c[1] * c[1];
         }
         if self.amplitude {
             for p in self.power.iter_mut() {
