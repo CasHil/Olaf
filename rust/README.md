@@ -202,6 +202,9 @@ request that touches `rust/`, on the Rust version pinned in
 - `cargo test`, which includes `tests/golden.rs`: all 63 cases recorded from the
   C binary, byte for byte. Needs `ffmpeg`.
 - `cargo deny check` (`deny.toml`): known vulnerabilities, licences, sources.
+  Dependencies may use any permissive licence that combines with the AGPL
+  (MIT, Apache-2.0, BSD, ISC, Zlib, OpenSSL, Unicode and similar), as
+  upstream Olaf's own vendored code does. Copyleft licences need a check first.
 - `cargo mutants --in-diff` on the lines the pull request changes: every
   mutant on a changed line must make a test fail. The mutants are split over
   12 parallel jobs. Mutants that earlier runs caught are skipped while the
