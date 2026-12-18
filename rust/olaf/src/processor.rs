@@ -178,15 +178,18 @@ pub struct Summary {
     pub fingerprints: usize,
 }
 
+#[cfg(unix)]
 fn cpu_clock() -> f64 {
     // Process CPU time, as C's clock() measures it.
     clock(libc::CLOCK_PROCESS_CPUTIME_ID)
 }
 
+#[cfg(unix)]
 fn thread_cpu_clock() -> f64 {
     clock(libc::CLOCK_THREAD_CPUTIME_ID)
 }
 
+#[cfg(unix)]
 fn clock(id: libc::clockid_t) -> f64 {
     let mut ts = libc::timespec {
         tv_sec: 0,
@@ -195,6 +198,21 @@ fn clock(id: libc::clockid_t) -> f64 {
     // SAFETY: ts is a valid out pointer.
     unsafe { libc::clock_gettime(id, &mut ts) };
     ts.tv_sec as f64 + (ts.tv_nsec / 1000) as f64 / 1e6
+}
+
+/// C's clock() on Windows: time since the process started, in ms.
+#[cfg(windows)]
+fn cpu_clock() -> f64 {
+    extern "C" {
+        fn clock() -> core::ffi::c_long;
+    }
+    // SAFETY: clock takes no arguments.
+    f64::from(unsafe { clock() }) / 1000.0
+}
+
+#[cfg(windows)]
+fn thread_cpu_clock() -> f64 {
+    cpu_clock()
 }
 
 /// Feeds audio from `reader` through the front end and feature extractor and

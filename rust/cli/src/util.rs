@@ -105,6 +105,7 @@ pub fn join(a: &str, b: &str) -> String {
 
 /// Zig's `std.fs.path.resolve` for POSIX paths: `.` and `..` folded,
 /// separators collapsed, without touching the file system.
+#[cfg_attr(windows, allow(dead_code))]
 pub fn resolve(base: &str, path: &str) -> String {
     let full = if path.starts_with('/') {
         path.to_owned()
@@ -127,12 +128,36 @@ pub fn resolve(base: &str, path: &str) -> String {
 /// The path with symlinks resolved when it exists, else the absolute path
 /// (`canonicalPath`).
 pub fn canonical_path(path: &str) -> Result<String> {
-    if let Ok(p) = std::fs::canonicalize(path) {
-        return Ok(p.to_string_lossy().into_owned());
+    if let Some(p) = realpath(path) {
+        return Ok(p);
     }
     absolute_path(path)
 }
 
+/// `std.fs.realpath`: the path with symlinks resolved, if it exists. On
+/// Windows without the `\\?\` prefix Rust adds (as Zig gives it).
+pub fn realpath(path: &str) -> Option<String> {
+    let p = std::fs::canonicalize(path).ok()?;
+    let p = p.to_string_lossy();
+    if cfg!(windows) {
+        if let Some(unc) = p.strip_prefix(r"\\?\UNC\") {
+            return Some(format!(r"\\{unc}"));
+        }
+        if let Some(local) = p.strip_prefix(r"\\?\") {
+            return Some(local.to_owned());
+        }
+    }
+    Some(p.into_owned())
+}
+
+/// The absolute form of `path` without touching the file system
+/// (`std.fs.path.resolve` against the working folder).
+#[cfg(windows)]
+pub fn absolute_path(path: &str) -> Result<String> {
+    Ok(std::path::absolute(path)?.to_string_lossy().into_owned())
+}
+
+#[cfg(not(windows))]
 pub fn absolute_path(path: &str) -> Result<String> {
     if path.starts_with('/') {
         return Ok(resolve("/", path));
@@ -414,6 +439,42 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
     let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
     (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// Fills `out` from the operating system's random source; false when it
+/// is not available.
+#[cfg(unix)]
+pub fn random_bytes(out: &mut [u8]) -> bool {
+    // In every libc this runs on (glibc, musl, macOS and the BSDs), though
+    // the libc crate leaves it out for musl.
+    extern "C" {
+        fn getentropy(buf: *mut core::ffi::c_void, len: usize) -> core::ffi::c_int;
+    }
+    // SAFETY: out is a valid buffer of its length (at most 256 bytes).
+    out.len() <= 256 && unsafe { getentropy(out.as_mut_ptr().cast(), out.len()) } == 0
+}
+
+/// Fills `out` from the operating system's random source; false when it
+/// is not available.
+#[cfg(windows)]
+pub fn random_bytes(out: &mut [u8]) -> bool {
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(alg: *mut core::ffi::c_void, buf: *mut u8, len: u32, flags: u32) -> i32;
+    }
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 2;
+    let Ok(len) = u32::try_from(out.len()) else {
+        return false;
+    };
+    // SAFETY: out is a valid buffer of len bytes.
+    unsafe {
+        BCryptGenRandom(
+            core::ptr::null_mut(),
+            out.as_mut_ptr(),
+            len,
+            BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+        ) == 0
+    }
 }
 
 #[cfg(test)]

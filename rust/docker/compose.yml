@@ -1,0 +1,13 @@
+name: olaf-rs
+services:
+  olaf:
+    image: ${OLAF_IMAGE:-olaf-rs:latest}
+    build:
+      context: ../..
+      dockerfile: rust/docker/Dockerfile
+    volumes:
+      - olaf-data:/data
+      - ${OLAF_MUSIC_DIR:-../..}:/music:ro
+    working_dir: /music
+volumes:
+  olaf-data:
