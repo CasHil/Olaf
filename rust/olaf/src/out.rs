@@ -42,3 +42,36 @@ pub fn write_bytes(bytes: &[u8]) {
     let mut out = stdout().lock().unwrap_or_else(|e| e.into_inner());
     let _ = out.write_all(bytes);
 }
+
+thread_local! {
+    static CAPTURE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Write one line to standard error, or to this thread's capture buffer while
+/// [`capture_stderr`] is active. Worker threads use this so the main thread
+/// can print their messages in input order.
+pub fn eprint_line(args: std::fmt::Arguments<'_>) {
+    CAPTURE.with(|c| match c.borrow_mut().as_mut() {
+        Some(buf) => {
+            use std::fmt::Write as _;
+            let _ = buf.write_fmt(args);
+            buf.push('\n');
+        }
+        None => eprintln!("{args}"),
+    })
+}
+
+/// Run `f` with this thread's [`ceprintln!`] output captured. Returns the
+/// result and everything it would have written to standard error.
+pub fn capture_stderr<T>(f: impl FnOnce() -> T) -> (T, String) {
+    let previous = CAPTURE.with(|c| c.borrow_mut().replace(String::new()));
+    let result = f();
+    let captured = CAPTURE.with(|c| std::mem::replace(&mut *c.borrow_mut(), previous));
+    (result, captured.unwrap_or_default())
+}
+
+/// `eprintln!` that can be captured per thread (see [`capture_stderr`]).
+#[macro_export]
+macro_rules! ceprintln {
+    ($($arg:tt)*) => { $crate::out::eprint_line(format_args!($($arg)*)) };
+}

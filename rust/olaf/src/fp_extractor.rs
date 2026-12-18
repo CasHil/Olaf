@@ -122,7 +122,7 @@ impl FpExtractor {
 
     fn warn_overflow(&mut self, slot: usize) {
         if self.overflows != 0 && self.warn {
-            eprintln!(
+            crate::ceprintln!(
                 "Warning: Fingerprint maximum index {slot} reached, fingerprints are ignored."
             );
             self.warn = false;
@@ -227,7 +227,7 @@ impl FpExtractor {
                     if self.fingerprints.len() == self.max_fingerprints {
                         self.overflows += 1;
                         if self.warn {
-                            eprintln!("Warning: Fingerprint maximum index {} reached, fingerprints are ignored, consider increasing config->maxFingerprints if you see this often. ", self.fingerprints.len());
+                            crate::ceprintln!("Warning: Fingerprint maximum index {} reached, fingerprints are ignored, consider increasing config->maxFingerprints if you see this often. ", self.fingerprints.len());
                             self.warn = false;
                         }
                     } else {

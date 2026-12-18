@@ -13,6 +13,13 @@ target/release/olaf_rs store audio.raw audio.mp3
 target/release/olaf_rs query excerpt.raw excerpt.mp3
 ```
 
+`store` is the one addition to the C interface. It fingerprints several
+recordings in parallel, on all cores by default, and `--threads N` sets the
+number of workers (`--threads 1` behaves exactly like `olaf_c`). The main thread
+still writes every recording to the index in argument order. So the index,
+the messages and the error handling are the same as the sequential run. Only
+the reported CPU times differ.
+
 Like `olaf_c`, `olaf_rs` reads raw audio: 32-bit float, little endian, mono,
 16 kHz. The index lives in `~/.olaf/db/`.
 
