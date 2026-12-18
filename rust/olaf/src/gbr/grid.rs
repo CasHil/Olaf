@@ -13,6 +13,9 @@ use alloc::{vec, vec::Vec};
 use super::analyze::Coefs;
 use super::{Analyzer, Scale};
 
+#[cfg(test)]
+mod cases;
+
 /// `GRID_CORE`: input samples analysed together. The output does not
 /// depend on it.
 const GRID_CORE: i64 = 1 << 14;

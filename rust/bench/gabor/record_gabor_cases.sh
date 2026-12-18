@@ -125,4 +125,14 @@ for c in cases:
     for b in c.encode():
         h = ((h ^ b) * 0x100000001b3) & 0xffffffffffffffff
     print("%016x %s" % (h, c.split("\n")[0]))' >"$out/geometry.txt"
+gcc -O2 -std=gnu11 -I"$V/gbr/src" -I"$V/pffft" "$here/grid_cases.c" "$V"/gbr/src/*.c "$V/pffft/pffft.c" \
+	-lm -o grc
+./grc 120 | python3 -I -c '
+import sys
+for c in sys.stdin.read().split("case ")[1:]:
+    c = "case " + c
+    h = 0xcbf29ce484222325
+    for b in c.encode():
+        h = ((h ^ b) * 0x100000001b3) & 0xffffffffffffffff
+    print("%016x %s" % (h, c.split("\n")[0]))' >"$out/grid.txt"
 echo "recorded in $out"
