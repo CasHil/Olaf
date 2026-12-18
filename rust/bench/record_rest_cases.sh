@@ -149,6 +149,13 @@ record tls config=base serve=$S rest serve --listen $S -- \
 	req=18930 GET /api/stats
 
 # --- web page -------------------------------------------------------------------
+record robust config=robust serve=$S rest serve --listen $S -- \
+	req=$S POST "/api/store?identifier=vibe" vibe-ace.mp3 -- req=$S POST "/api/store?identifier=drese" drese-midi.ogg -- \
+	req=$S GET /api/stats -- req=$S POST /api/query vibe-ace-cut.opus -- \
+	req=$S POST "/api/query?identifier=vibe&no_identity_match=true" vibe-ace.mp3 -- \
+	req=$S POST "/api/query?fragmented" drese-midi.wav -- \
+	rest query $U vibe-ace-cut.opus -- rest query --format json $U vibe-ace-cut.opus -- rest store --format json $U hungarian-dance.flac
+
 record ui config=ui store vibe-ace.mp3 drese-midi.ogg -- store --with-ids hungarian-dance.flac hd -- \
 	to_raw vibe-ace-cut.opus hungarian-dance.flac -- serve=$S rest serve --listen $S -- \
 	req=$S GET /ui -- req=$S HEAD /ui/ -- req=$S PUT /ui - -- req=$S GET "/ui?x=1" -- \

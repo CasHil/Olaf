@@ -1,0 +1,392 @@
+$ olaf dedup .
+[exit 1]
+$ olaf dedup --format json --skip-store .
+{
+  "query_index": 1,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/drese-midi.ogg",
+  "query_offset": 0.000,
+  "query_fingerprints": 1836,
+  "query_duration_seconds": 20.000,
+  "fingerprints_per_second": 91.800,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 105,
+      "query_start": 0.144,
+      "query_stop": 4.736,
+      "path": "/WORK/cwd/drese-midi.wav",
+      "match_identifier": 2521852025,
+      "reference_start": 0.144,
+      "reference_stop": 4.736,
+      "score": 0.13297110575686355,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 0,
+      "coverage": 0.23402523402523404,
+      "pitch_cents": 0.000,
+      "inlier_count": 105
+    }
+  ]
+}
+{
+  "query_index": 2,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/drese-midi.wav",
+  "query_offset": 0.000,
+  "query_fingerprints": 559,
+  "query_duration_seconds": 5.000,
+  "fingerprints_per_second": 111.800,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 103,
+      "query_start": 0.144,
+      "query_stop": 4.592,
+      "path": "/WORK/cwd/drese-midi.ogg",
+      "match_identifier": 2593350605,
+      "reference_start": 0.144,
+      "reference_stop": 4.592,
+      "score": 0.9654762632335381,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 0,
+      "coverage": 0.9686956521739131,
+      "pitch_cents": 0.000,
+      "inlier_count": 103
+    }
+  ]
+}
+{
+  "query_index": 4,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/hungarian-dance-24.wav",
+  "query_offset": 0.000,
+  "query_fingerprints": 405,
+  "query_duration_seconds": 3.000,
+  "fingerprints_per_second": 135.000,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 74,
+      "query_start": 0.032,
+      "query_stop": 2.712,
+      "path": "/WORK/cwd/hungarian-dance.ogg",
+      "match_identifier": 3914107360,
+      "reference_start": 2.016,
+      "reference_stop": 4.696,
+      "score": 0.9445107530487563,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 1.984,
+      "coverage": 0.9911504424778761,
+      "pitch_cents": 0.000,
+      "inlier_count": 74
+    },
+    {
+      "match_count": 44,
+      "query_start": 0.032,
+      "query_stop": 1.616,
+      "path": "/WORK/cwd/hungarian-dance.flac",
+      "match_identifier": 2886553029,
+      "reference_start": 2.016,
+      "reference_stop": 3.600,
+      "score": 0.43220000035010014,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 1.984,
+      "coverage": 0.5870206489675516,
+      "pitch_cents": 0.000,
+      "inlier_count": 44
+    }
+  ]
+}
+{
+  "query_index": 5,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/hungarian-dance.flac",
+  "query_offset": 0.000,
+  "query_fingerprints": 603,
+  "query_duration_seconds": 4.000,
+  "fingerprints_per_second": 150.750,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 111,
+      "query_start": 0.008,
+      "query_stop": 3.600,
+      "path": "/WORK/cwd/hungarian-dance.ogg",
+      "match_identifier": 3914107360,
+      "reference_start": 0.008,
+      "reference_stop": 3.600,
+      "score": 0.9332906124617791,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 0,
+      "coverage": 0.967741935483871,
+      "pitch_cents": 0.000,
+      "inlier_count": 111
+    },
+    {
+      "match_count": 41,
+      "query_start": 2.016,
+      "query_stop": 3.600,
+      "path": "/WORK/cwd/hungarian-dance-24.wav",
+      "match_identifier": 2294570602,
+      "reference_start": 0.032,
+      "reference_stop": 1.616,
+      "score": 0.22924404171419677,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": -1.984,
+      "coverage": 0.42795698924731185,
+      "pitch_cents": 0.000,
+      "inlier_count": 41
+    }
+  ]
+}
+{
+  "query_index": 6,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/hungarian-dance.ogg",
+  "query_offset": 0.000,
+  "query_fingerprints": 2374,
+  "query_duration_seconds": 19.983,
+  "fingerprints_per_second": 118.801,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 114,
+      "query_start": 0.008,
+      "query_stop": 3.600,
+      "path": "/WORK/cwd/hungarian-dance.flac",
+      "match_identifier": 2886553029,
+      "reference_start": 0.008,
+      "reference_stop": 3.600,
+      "score": 0.10843823576265656,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 0,
+      "coverage": 0.18159806295399517,
+      "pitch_cents": 0.000,
+      "inlier_count": 114
+    },
+    {
+      "match_count": 74,
+      "query_start": 2.016,
+      "query_stop": 4.696,
+      "path": "/WORK/cwd/hungarian-dance-24.wav",
+      "match_identifier": 2294570602,
+      "reference_start": 0.032,
+      "reference_stop": 2.712,
+      "score": 0.06082368011113922,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": -1.984,
+      "coverage": 0.13559322033898305,
+      "pitch_cents": 0.000,
+      "inlier_count": 74
+    }
+  ]
+}
+{
+  "query_index": 8,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/solo-trumpet.m4a",
+  "query_offset": 0.000,
+  "query_fingerprints": 167,
+  "query_duration_seconds": 5.333,
+  "fingerprints_per_second": 31.314,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 17,
+      "query_start": 0.592,
+      "query_stop": 2.080,
+      "path": "/WORK/cwd/solo-trumpet.ogg",
+      "match_identifier": 2054313420,
+      "reference_start": 0.592,
+      "reference_stop": 2.082,
+      "score": 0.3201203167501899,
+      "time_factor": 1.0014010521098315,
+      "pitch_factor": 1,
+      "reference_offset": -0.0005520999900852874,
+      "coverage": 0.5467836257309941,
+      "pitch_cents": 0.000,
+      "inlier_count": 17
+    }
+  ]
+}
+{
+  "query_index": 9,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/solo-trumpet.ogg",
+  "query_offset": 0.000,
+  "query_fingerprints": 125,
+  "query_duration_seconds": 5.333,
+  "fingerprints_per_second": 23.437,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 15,
+      "query_start": 0.600,
+      "query_stop": 2.080,
+      "path": "/WORK/cwd/solo-trumpet.m4a",
+      "match_identifier": 2356667062,
+      "reference_start": 0.600,
+      "reference_stop": 2.082,
+      "score": 0.4494985644342033,
+      "time_factor": 1.0013600524524444,
+      "pitch_factor": 1,
+      "reference_offset": -0.0011110079910379108,
+      "coverage": 0.6241610738255033,
+      "pitch_cents": 0.000,
+      "inlier_count": 15
+    }
+  ]
+}
+{
+  "query_index": 10,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/vibe-ace-cut.opus",
+  "query_offset": 0.000,
+  "query_fingerprints": 871,
+  "query_duration_seconds": 6.000,
+  "fingerprints_per_second": 145.167,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 107,
+      "query_start": 0.040,
+      "query_stop": 5.456,
+      "path": "/WORK/cwd/vibe-ace.ogg",
+      "match_identifier": 3601056326,
+      "reference_start": 4.040,
+      "reference_stop": 9.456,
+      "score": 0.6784121333054274,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 4,
+      "coverage": 0.9287671232876712,
+      "pitch_cents": 0.000,
+      "inlier_count": 107
+    },
+    {
+      "match_count": 68,
+      "query_start": 0.024,
+      "query_stop": 3.704,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 2343541452,
+      "reference_start": 4.024,
+      "reference_stop": 7.704,
+      "score": 0.3555120760053497,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 4,
+      "coverage": 0.6315068493150685,
+      "pitch_cents": 0.000,
+      "inlier_count": 68
+    }
+  ]
+}
+{
+  "query_index": 11,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/vibe-ace.mp3",
+  "query_offset": 0.000,
+  "query_fingerprints": 1032,
+  "query_duration_seconds": 7.990,
+  "fingerprints_per_second": 129.163,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 178,
+      "query_start": 0.032,
+      "query_stop": 7.704,
+      "path": "/WORK/cwd/vibe-ace.ogg",
+      "match_identifier": 3601056326,
+      "reference_start": 0.032,
+      "reference_stop": 7.704,
+      "score": 0.954411006967518,
+      "time_factor": 1.0000132470918337,
+      "pitch_factor": 1,
+      "reference_offset": -0.00009735266049080571,
+      "coverage": 0.986639260020555,
+      "pitch_cents": 0.000,
+      "inlier_count": 178
+    },
+    {
+      "match_count": 67,
+      "query_start": 4.048,
+      "query_stop": 7.680,
+      "path": "/WORK/cwd/vibe-ace-cut.opus",
+      "match_identifier": 172860851,
+      "reference_start": 0.048,
+      "reference_stop": 3.680,
+      "score": 0.24765799492558802,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": -4,
+      "coverage": 0.4676258992805755,
+      "pitch_cents": 0.000,
+      "inlier_count": 67
+    }
+  ]
+}
+{
+  "query_index": 12,
+  "total_queries": 12,
+  "query_path": "/WORK/cwd/vibe-ace.ogg",
+  "query_offset": 0.000,
+  "query_fingerprints": 2163,
+  "query_duration_seconds": 20.001,
+  "fingerprints_per_second": 108.143,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 176,
+      "query_start": 0.032,
+      "query_stop": 7.704,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 2343541452,
+      "reference_start": 0.032,
+      "reference_stop": 7.704,
+      "score": 0.27171372888607354,
+      "time_factor": 0.9999861002771951,
+      "pitch_factor": 1,
+      "reference_offset": 0.00010083025773083431,
+      "coverage": 0.3900853311661926,
+      "pitch_cents": 0.000,
+      "inlier_count": 176
+    },
+    {
+      "match_count": 106,
+      "query_start": 4.048,
+      "query_stop": 9.456,
+      "path": "/WORK/cwd/vibe-ace-cut.opus",
+      "match_identifier": 172860851,
+      "reference_start": 0.048,
+      "reference_stop": 5.456,
+      "score": 0.13761412961648067,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": -4,
+      "coverage": 0.27509142624949207,
+      "pitch_cents": 0.000,
+      "inlier_count": 106
+    }
+  ]
+}
+[exit 1]
+$ olaf dedup --fragmented --skip-store vibe-ace.mp3 vibe-ace.ogg
+[exit 1]

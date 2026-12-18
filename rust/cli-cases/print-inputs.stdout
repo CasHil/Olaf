@@ -1,0 +1,25 @@
+$ olaf print - stdin=drese-midi.wav
+[exit 2]
+$ olaf to_raw drese-midi.ogg
+1/1,/WORK/cwd/drese-midi.ogg,olaf_audio_drese-midi.raw
+[exit 0]
+$ olaf print --stdin-format f32le - stdin=drese-midi.raw
+[exit 2]
+$ olaf print - stdin=vibe-ace.mp3
+[exit 2]
+$ olaf print vibe-ace.mp3 hungarian-dance.flac
+[exit 2]
+$ olaf print missing.ogg
+[exit 1]
+$ olaf print not-audio.mp3
+[exit 1]
+$ olaf print empty.wav
+[exit 1]
+$ olaf print empty.wav
+[exit 1]
+$ olaf print
+This command needs audio files, none are found.
+olaf print [--stdin-format f32le] [--verbose] audio_file
+[exit 2]
+$ olaf print drese-midi.ogg
+[exit 1]

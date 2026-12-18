@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=robust", "store", "vibe-ace.mp3", "hungarian-dance.flac", "drese-midi.ogg", "--", "config=robust-broad", "query", "vibe-ace-cut.opus", "hungarian-dance-24.wav", "--", "config=robust-anchor", "query", "vibe-ace-cut.opus", "hungarian-dance-24.wav", "--", "config=robust-candidates", "query", "vibe-ace-cut.opus", "solo-trumpet.m4a", "--", "config=robust-candidates", "query", "--format", "json", "vibe-ace-cut.opus"]
+fs.sandbox = true

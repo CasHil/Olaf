@@ -15,18 +15,47 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! `olaf print`: JSON Lines diagnostics for one input. The diagnostics
-//! module of the core is ported separately; until it lands this command
-//! reports that it is unavailable.
+//! `olaf print` (`olaf_cli_cmd_print.zig`): JSON Lines diagnostics for one
+//! input with the configured preset, written by the core's
+//! `olaf::gabor::diagnostics::print_index`.
 
+use std::io::Write as _;
+
+use crate::audio::Stream;
 use crate::config::Config;
 use crate::error::{Error, Result};
+use crate::session;
 use crate::util::AudioFile;
 
-pub fn run(config: &Config, _file: &AudioFile, _verbose: bool) -> Result<()> {
-    crate::log::err(format_args!(
-        "Failed to extract diagnostics for preset '{}': not part of this build yet",
-        config.preset
-    ));
-    Err(Error::ProcessingFailed)
+pub fn run(config: &Config, file: &AudioFile, verbose: bool) -> Result<()> {
+    let core = session::core_config(config)?;
+    let mut stream = Stream::open(file, config)?;
+    let mut read = stream.pcm();
+    let profile = session::extraction_profile(config);
+    let int = |v: u32| i32::try_from(v).unwrap_or(i32::MAX);
+    let stdout = std::io::stdout();
+    let mut out = std::io::BufWriter::with_capacity(1 << 16, stdout.lock());
+    let ok = olaf::gabor::diagnostics::print_index(
+        &core,
+        &mut *read,
+        &config.preset,
+        &profile,
+        int(config.bands_per_octave),
+        int(config.minimum_frequency),
+        int(config.maximum_frequency),
+        int(config.reference_frequency),
+        int(config.robust_index_triplets),
+        verbose,
+        &mut out,
+    );
+    let flushed = out.flush().is_ok();
+    drop(out);
+    if !(ok && flushed) {
+        crate::log::err(format_args!(
+            "Failed to extract diagnostics for preset '{}'",
+            config.preset
+        ));
+        return Err(Error::ProcessingFailed);
+    }
+    Ok(())
 }

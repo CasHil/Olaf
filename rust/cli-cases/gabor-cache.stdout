@@ -1,0 +1,28 @@
+$ olaf cache drese-midi.ogg vibe-ace.mp3
+1/2, /WORK/cwd/drese-midi.ogg, /WORK/home/.olaf/cache/2593350605.tdb
+2/2, /WORK/cwd/vibe-ace.mp3, /WORK/home/.olaf/cache/2343541452.tdb
+[exit 0]
+$ olaf store_cached
+1/2, /WORK/cwd/vibe-ace.mp3, stored from cache
+2/2, /WORK/cwd/drese-midi.ogg, stored from cache
+Stored 2 cache file(s), skipped 0 already indexed, 0 failed, 0 warning(s)
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           2
+  Audio duration       0:00:28.0
+  Fingerprints         1,284
+  Fingerprints/second  45.87
+  Database size        116.00 KiB
+  Storage per hour     14.57 MiB
+[exit 0]
+$ olaf query vibe-ace-cut.opus
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 68 ,0.024 ,3.704, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.024, 7.704
+[exit 0]
+$ olaf cache drese-midi.ogg
+[exit 1]
+$ olaf store_cached
+[exit 1]
+$ olaf stats
+[exit 1]

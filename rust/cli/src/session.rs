@@ -23,6 +23,8 @@ use std::fs::File;
 use std::io::{BufWriter, Read as _, Write as _};
 
 use olaf::db::Db;
+use olaf::gabor::{self, GaborConfig};
+use olaf::geometry::{AlignmentResult, Lookup};
 use olaf::meta::{identifier_id, Metadata};
 use olaf::processor::{self, Mode, RunOptions, Runner};
 use olaf::reader::Reader;
@@ -161,7 +163,10 @@ pub struct Options<'a> {
     /// Cache mode: the fingerprint and metadata files.
     pub cache_files: Option<(&'a mut dyn std::io::Write, &'a mut dyn std::io::Write)>,
     /// Receives every result the matcher reports.
-    pub on_result: Option<&'a mut dyn FnMut(&olaf::matcher::Match<'_>)>,
+    pub on_result: Option<&'a mut dyn FnMut(&Match)>,
+    /// A live stream (CSV queries of standard input): Gabor reports matches
+    /// as they come instead of once at the end.
+    pub live: bool,
     /// Printed before every block of results.
     pub header: Option<&'a [u8]>,
     pub suppress_summary: bool,
@@ -171,22 +176,71 @@ pub struct Options<'a> {
 pub struct Session {
     pub profile: String,
     pub core: olaf::config::Config,
+    /// The Gabor settings, for the Gabor presets.
+    pub gabor: Option<GaborConfig>,
+}
+
+/// The Gabor settings of a CLI config (`Session.init`).
+fn gabor_config(cfg: &Config) -> GaborConfig {
+    let i = |v: u32| v as i32;
+    GaborConfig {
+        strategy: strategy(cfg) as i32,
+        bands: i(cfg.bands_per_octave),
+        index_triplets: i(cfg.robust_index_triplets),
+        query_triplets: i(cfg.robust_query_triplets),
+        low: i(cfg.minimum_frequency),
+        high: i(cfg.maximum_frequency),
+        reference: i(cfg.reference_frequency),
+        threshold: f64::from(cfg.min_score),
+        candidates: cfg.diagnostic_candidates,
+        lookup: match cfg.robust_lookup.as_str() {
+            "bounded" => Lookup::Bounded,
+            "adaptive" => Lookup::Adaptive,
+            "ratio_window" => Lookup::RatioWindow,
+            "exact_geometry" => Lookup::ExactGeometry,
+            "anchor_window" => Lookup::AnchorWindow,
+            _ => Lookup::Broad,
+        },
+    }
+}
+
+/// A Gabor alignment as a row (`aligned`): times in seconds, from hops of
+/// `step` seconds.
+fn aligned(r: &AlignmentResult, path: &[u8], step: f64) -> Match {
+    let q0 = step * f64::from(r.query_start);
+    let q1 = step * f64::from(r.query_stop);
+    Match {
+        match_count: r.count as i32,
+        query_start: q0 as f32,
+        query_stop: q1 as f32,
+        path: path.to_vec(),
+        match_identifier: r.id,
+        reference_start: (r.offset * step + r.time_factor * q0) as f32,
+        reference_stop: (r.offset * step + r.time_factor * q1) as f32,
+        extended: Some(output::Alignment {
+            score: r.score,
+            time_factor: r.time_factor,
+            pitch_factor: r.pitch_factor,
+            reference_offset: r.offset * step,
+            coverage: r.coverage,
+            ambiguous: r.ambiguous,
+            alternative_reference_offset: r.alternative_offset * step,
+            alternative_score: r.alternative_score,
+        }),
+    }
 }
 
 impl Session {
     pub fn new(cfg: &Config) -> Result<Session> {
-        if strategy(cfg) != 0 {
-            // The Gabor backend is not part of this build yet (as upstream
-            // built with -Dgabor=false).
-            return Err(Error::GaborDisabled);
-        }
+        let gabor = (strategy(cfg) != 0).then(|| gabor_config(cfg));
         let mut core = core_config(cfg)?;
-        if cfg.diagnostic_candidates {
+        if gabor.is_none() && cfg.diagnostic_candidates {
             core.min_match_count = 1;
         }
         Ok(Session {
             profile: extraction_profile(cfg),
             core,
+            gabor,
         })
     }
 
@@ -210,6 +264,7 @@ impl Session {
         let Options {
             mut cache_files,
             on_result,
+            live,
             header,
             suppress_summary,
         } = opts;
@@ -226,12 +281,33 @@ impl Session {
                 return Err(Error::CacheWriteFailed);
             }
         }
+        if let Some(g) = self.gabor {
+            return self.run_gabor(
+                &g,
+                runner,
+                mode,
+                stream,
+                identifier,
+                cache_files,
+                on_result,
+                live,
+            );
+        }
         let reader = Reader::from_pcm(self.core.audio_step_size as usize, stream.pcm());
+        let mut forward =
+            on_result.map(|cb| move |m: &olaf::matcher::Match<'_>| cb(&Match::from_core(m)));
         let options = RunOptions {
             header,
             suppress_summary,
-            on_result,
-            cache: cache_files,
+            on_result: forward
+                .as_mut()
+                .map(|f| f as &mut dyn FnMut(&olaf::matcher::Match<'_>)),
+            cache: cache_files.map(|(fp, meta)| {
+                (
+                    fp as &mut dyn std::io::Write,
+                    meta as &mut dyn std::io::Write,
+                )
+            }),
         };
         match processor::run(&mut runner, reader, identifier.as_bytes(), options) {
             Some(summary) => {
@@ -245,6 +321,61 @@ impl Session {
             None => {
                 runner.abort();
                 Err(Error::FftProcessingFailed)
+            }
+        }
+    }
+
+    /// The Gabor branch of [`Session::run`] (`olaf_gabor_run`).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the parts of run's options it needs"
+    )]
+    fn run_gabor(
+        &self,
+        g: &GaborConfig,
+        mut runner: Runner<Db>,
+        mode: Mode,
+        stream: &mut Stream,
+        identifier: &str,
+        cache_files: Option<(&mut dyn std::io::Write, &mut dyn std::io::Write)>,
+        on_result: Option<&mut dyn FnMut(&Match)>,
+        live: bool,
+    ) -> Result<RunStats> {
+        let mut read = stream.pcm();
+        let mut report = on_result.map(|cb| {
+            move |r: &AlignmentResult, path: &[u8], step: f64| cb(&aligned(r, path, step))
+        });
+        let report = report.as_mut().map(|f| f as &mut gabor::Report<'_>);
+        let settings = match (cache_files, runner.db.as_mut()) {
+            (Some((fp, meta)), _) => gabor::Settings::Cache(fp, meta),
+            (None, Some(db)) => gabor::Settings::Index(
+                match mode {
+                    Mode::Store => gabor::Mode::Store,
+                    Mode::Delete => gabor::Mode::Delete,
+                    _ => gabor::Mode::Query,
+                },
+                db,
+            ),
+            (None, None) => {
+                runner.destroy();
+                return Err(Error::GaborProcessingFailed);
+            }
+        };
+        let path = if live { None } else { Some("") };
+        match gabor::run(
+            g, &self.core, &mut *read, path, identifier, settings, report,
+        ) {
+            Some(stats) => {
+                runner.destroy();
+                Ok(RunStats {
+                    audio_seconds: stats.duration,
+                    cpu_seconds: stats.cpu,
+                    fingerprints: stats.fingerprints,
+                })
+            }
+            None => {
+                runner.abort();
+                Err(Error::GaborProcessingFailed)
             }
         }
     }
@@ -394,11 +525,14 @@ pub fn query(
                 apply_live_defaults(&mut session.core);
             }
             let mut printed = false;
-            let mut on_result = |m: &olaf::matcher::Match<'_>| {
-                if exclude != 0 && m.match_count > 0 && m.match_identifier == exclude {
+            let gabor = session.gabor.is_some();
+            let mut on_result = |m: &Match| {
+                // Gabor only reports matches; the FFT matcher's "no results"
+                // row has no identifier.
+                if exclude != 0 && (gabor || m.match_count > 0) && m.match_identifier == exclude {
                     return;
                 }
-                output::write_match_row(info, &Match::from_core(m));
+                output::write_match_row(info, m);
                 printed = true;
             };
             session.run(
@@ -407,6 +541,7 @@ pub fn query(
                 identifier,
                 Options {
                     on_result: Some(&mut on_result),
+                    live,
                     header: Some(output::QUERY_CSV_HEADER.as_bytes()),
                     ..Options::default()
                 },
@@ -438,12 +573,13 @@ fn collect(
     exclude: u32,
 ) -> Result<(Vec<Match>, RunStats)> {
     let mut list = Vec::new();
-    let mut on_result = |m: &olaf::matcher::Match<'_>| {
-        if exclude != 0 && m.match_count > 0 && m.match_identifier == exclude {
+    let gabor = session.gabor.is_some();
+    let mut on_result = |m: &Match| {
+        if exclude != 0 && (gabor || m.match_count > 0) && m.match_identifier == exclude {
             return;
         }
         if m.match_count != 0 {
-            list.push(Match::from_core(m));
+            list.push(m.clone());
         }
     };
     let stats = session.run(

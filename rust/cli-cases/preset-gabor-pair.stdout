@@ -1,0 +1,118 @@
+$ olaf store vibe-ace.mp3 hungarian-dance.flac drese-midi.ogg
+[exit 0]
+$ olaf stats --verbose
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           224   28.04  /WORK/cwd/vibe-ace.mp3
+2593350605  0:00:20.0         1,078   53.90  /WORK/cwd/drese-midi.ogg
+2886553029  0:00:04.0           580  145.00  /WORK/cwd/hungarian-dance.flac
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           3
+  Audio duration       0:00:32.0
+  Fingerprints         1,882
+  Fingerprints/second  58.83
+  Database size        160.00 KiB
+  Storage per hour     17.58 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        1,882
+[exit 0]
+$ olaf query vibe-ace-cut.opus hungarian-dance-24.wav solo-trumpet.m4a
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 39 ,0.024 ,3.808, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.025, 7.809
+2 ,3 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 59 ,0.016 ,1.920, /WORK/cwd/hungarian-dance.flac, 2886553029, 2.000, 3.904
+3 ,3 ,/WORK/cwd/solo-trumpet.m4a, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 0]
+$ olaf query --format json vibe-ace-cut.opus drese-midi.wav
+{
+  "query_index": 1,
+  "total_queries": 2,
+  "query_path": "/WORK/cwd/vibe-ace-cut.opus",
+  "query_offset": 0.000,
+  "query_fingerprints": 252,
+  "query_duration_seconds": 6.000,
+  "fingerprints_per_second": 42.000,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 39,
+      "query_start": 0.024,
+      "query_stop": 3.808,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 2343541452,
+      "reference_start": 4.025,
+      "reference_stop": 7.809,
+      "score": 39,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 4.000749005276913,
+      "coverage": 0.6431478968792401,
+      "pitch_cents": 0.000,
+      "inlier_count": 39
+    }
+  ]
+}
+{
+  "query_index": 2,
+  "total_queries": 2,
+  "query_path": "/WORK/cwd/drese-midi.wav",
+  "query_offset": 0.000,
+  "query_fingerprints": 305,
+  "query_duration_seconds": 5.000,
+  "fingerprints_per_second": 61.000,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 94,
+      "query_start": 0.128,
+      "query_stop": 4.624,
+      "path": "/WORK/cwd/drese-midi.ogg",
+      "match_identifier": 2593350605,
+      "reference_start": 0.128,
+      "reference_stop": 4.624,
+      "score": 94,
+      "time_factor": 1,
+      "pitch_factor": 1,
+      "reference_offset": 0,
+      "coverage": 1,
+      "pitch_cents": 0.000,
+      "inlier_count": 94
+    }
+  ]
+}
+[exit 0]
+$ olaf query --no-identity-match vibe-ace.mp3
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 0]
+$ olaf has vibe-ace-cut.opus solo-trumpet.m4a
+{"query_path":"/WORK/cwd/vibe-ace-cut.opus","match":true,"match_count":39,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":2343541452,"query_offset":0.000,"reference_start":4.025,"reference_stop":7.809,"tags":{"title":"Vibe Ace","artist":"Kevin MacLeod","encoder":"Lavf60.16.100"}}}
+{"query_path":"/WORK/cwd/solo-trumpet.m4a","match":false,"match_count":0,"threshold":20,"fragments_matched":0,"fragments_total":1,"reference":null}
+[exit 0]
+$ olaf delete drese-midi.ogg
+[exit 0]
+$ olaf stats --files
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           224   28.04  /WORK/cwd/vibe-ace.mp3
+2886553029  0:00:04.0           580  145.00  /WORK/cwd/hungarian-dance.flac
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           2
+  Audio duration       0:00:12.0
+  Fingerprints         804
+  Fingerprints/second  67.06
+  Database size        208.00 KiB
+  Storage per hour     60.99 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        804
+[exit 0]
+$ olaf query drese-midi.wav
+1 ,1 ,/WORK/cwd/drese-midi.wav, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 0]

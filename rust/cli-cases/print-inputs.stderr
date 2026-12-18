@@ -1,0 +1,11 @@
+error: olaf print expects exactly one audio file
+error(olaf_cli): Could not find: /WORK/cwd/missing.ogg
+error: FileNotFound
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: AudioOpenFailed
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: AudioOpenFailed
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: AudioOpenFailed
+error: config: 'audio_block_size' = 1000 is out of range (1024..1024)

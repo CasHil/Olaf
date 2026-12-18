@@ -1,0 +1,13 @@
+$ olaf store --with-ids - 7 stdin=vibe-ace.mp3
+[exit 2]
+$ olaf query - stdin=vibe-ace-cut.opus
+[exit 2]
+$ olaf query --format json - stdin=vibe-ace-cut.opus
+[exit 2]
+$ olaf store --with-ids - 8 stdin=drese-midi.ogg
+[exit 2]
+$ olaf to_raw drese-midi.ogg
+1/1,/WORK/cwd/drese-midi.ogg,olaf_audio_drese-midi.raw
+[exit 0]
+$ olaf query --stdin-format f32le - stdin=drese-midi.raw
+[exit 2]

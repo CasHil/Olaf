@@ -1,0 +1,1 @@
+{"preset": "robust", "robust_lookup": "bounded", "robust_index_triplets": 3, "robust_query_triplets": 4, "min_score": 0.02}
