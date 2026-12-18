@@ -312,7 +312,10 @@ fn session(
 }
 
 #[test]
-#[allow(clippy::too_many_lines, reason = "the session list of record_gabor_cases.sh")]
+#[allow(
+    clippy::too_many_lines,
+    reason = "the session list of record_gabor_cases.sh"
+)]
 fn store_query_and_delete_match_c() {
     let audio: Vec<(String, Vec<f32>)> = FIXTURES
         .iter()

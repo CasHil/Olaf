@@ -12,6 +12,9 @@
 # candidates, and for robust with every lookup policy), deletes two
 # fixtures and queries again.
 #
+# reports.txt: per case of reports_cases.c (the runner's report bookkeeping),
+# an FNV-1a 64 hash of its output and its first line.
+#
 # diag-edges.txt: diagnostics hashes for edge settings (see the loop below).
 #
 # log_peaks.txt: the peaks of log_peaks_cases.c's generated spectra.
@@ -97,6 +100,18 @@ for preset in olaf gabor-pair gabor-triplet robust; do
 		done
 	done
 done
+gcc -O2 -std=gnu11 -DOLAF_GABOR -I"$S" -I"$V/gbr/src" -I"$V/pffft" -I"$V/c-algorithms" -I"$V/lmdb" \
+	"$here/reports_cases.c" "$S"/olaf_{config,db,db_id,diagnostics,ep_extractor,features,fp_extractor,geometry,log_peaks,max_filter_perceptual_van_herk,spectral_frontend}.c \
+	"$V"/gbr/src/*.c "$V/pffft/pffft.c" "$V/c-algorithms/hash-table.c" "$V/lmdb/mdb.c" "$V/lmdb/midl.c" \
+	-lm -lpthread -o rc
+./rc 200 | python3 -I -c '
+import sys
+for c in sys.stdin.read().split("case ")[1:]:
+    c = "case " + c
+    h = 0xcbf29ce484222325
+    for b in c.encode():
+        h = ((h ^ b) * 0x100000001b3) & 0xffffffffffffffff
+    print("%016x %s" % (h, c.split("\n")[0]))' >"$out/reports.txt"
 gcc -O2 -std=gnu11 -I"$S" "$here/log_peaks_cases.c" "$S/olaf_log_peaks.c" -lm -o lp
 ./lp >"$out/log_peaks.txt"
 gcc -O2 -std=gnu11 -DOLAF_INSPECTOR -I"$S" -I"$V/c-algorithms" "$here/geometry_cases.c" \

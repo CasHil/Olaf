@@ -417,3 +417,116 @@ pub fn run(
     }
     Some(stats)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fmt::Write as _;
+
+    struct Rng(u32);
+
+    impl Rng {
+        fn below(&mut self, n: u32) -> u32 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 17;
+            self.0 ^= self.0 << 5;
+            self.0 % n
+        }
+
+        fn result(&mut self) -> AlignmentResult {
+            let id = 1 + self.below(6);
+            let count = 1 + self.below(5);
+            let score = [0.5, 0.6, 0.7][self.below(3) as usize];
+            let query_start = self.below(100);
+            let query_stop = query_start + self.below(100);
+            let offset = f64::from(self.below(400)) - 200.0;
+            let time_factor = [1.0, 1.01, 1.02, 1.03, 0.98][self.below(5) as usize];
+            let pitch_factor =
+                [1.0, 1.05, 1.059_463_094_359_295_3, 1.06, 0.95][self.below(5) as usize];
+            AlignmentResult {
+                id,
+                count,
+                query_start,
+                query_stop,
+                time_factor,
+                pitch_factor,
+                offset,
+                score,
+                ..AlignmentResult::default()
+            }
+        }
+    }
+
+    /// One case of `rust/bench/gabor/reports_cases.c`.
+    fn case(c: u32) -> String {
+        let mut rng = Rng(0x2545_f491 ^ c.wrapping_mul(2_654_435_761));
+        let cap = 1 + rng.below(5) as usize;
+        let mut reports = Reports {
+            window: Vec::new(),
+            kept: Vec::new(),
+        };
+        let mut out = format!("case {c} cap={cap}\n");
+        for _ in 0..25 {
+            let x = rng.result();
+            let y = rng.result();
+            let _ = write!(out, " better={}", u8::from(better(&x, &y)));
+            reports.remember(cap, x);
+            for r in &reports.kept {
+                let _ = write!(out, " {}:{}", r.id, r.count);
+            }
+            out.push('\n');
+        }
+        out.push_str(" continuing");
+        for _ in 0..40 {
+            let current = rng.result();
+            let step = if rng.below(2) == 0 { 0.008 } else { 0.016 };
+            let _ = write!(out, " {}", u8::from(reports.continuing(&current, step)));
+        }
+        out.push('\n');
+        out
+    }
+
+    fn fnv(data: &[u8]) -> u64 {
+        data.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
+    }
+
+    #[test]
+    fn report_bookkeeping_matches_c() {
+        crate::test_util::time_limited(|| {
+            let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../gabor-cases/reports.txt");
+            let expected = std::fs::read_to_string(path).unwrap();
+            let mut cases = 0;
+            for (c, line) in expected.lines().enumerate() {
+                let text = case(u32::try_from(c).unwrap());
+                let (hash, header) = line.split_once(' ').unwrap();
+                assert_eq!(text.lines().next().unwrap(), header);
+                assert_eq!(
+                    format!("{:016x}", fnv(text.as_bytes())),
+                    hash,
+                    "case {c}:\n{text}"
+                );
+                cases += 1;
+            }
+            assert_eq!(cases, 200);
+        });
+    }
+
+    /// The process CPU clock counts this thread's work in seconds.
+    #[test]
+    fn cpu_clock_measures_work() {
+        crate::test_util::time_limited(|| {
+            let start = cpu_clock();
+            let mut x = 0u64;
+            while cpu_clock() - start < 0.05 {
+                for i in 0..10_000u64 {
+                    x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(i);
+                }
+            }
+            let spent = cpu_clock() - start;
+            assert!((0.05..1.0).contains(&spent), "{spent} {x}");
+            assert!(start > 0.0 && start < 1e6);
+        });
+    }
+}
