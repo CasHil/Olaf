@@ -1,0 +1,350 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+//! `olaf_diagnostics.c`: JSON Lines with the frequency axis, spectra, peaks
+//! and fingerprints of one recording, for either backend, without an index.
+
+use std::fmt::Write as _;
+use std::io::Write;
+
+use super::{Frontend, Source};
+use crate::cfmt::g;
+use crate::config::Config;
+use crate::features::{Features, Status};
+use crate::fp_extractor::hash;
+use crate::gbr::{Analyzer, Scale};
+use crate::geometry::{Geometry, Point, INVARIANT, PAIR, TRIPLET};
+use crate::log_peaks::LogPeaks;
+use crate::spectral::Spectral;
+
+/// The sampling interval of each band, in samples, recomputed from the
+/// analysis plan: the grid exposes a uniform grid only.
+#[expect(clippy::float_cmp, reason = "C requires the same frequencies")]
+fn band_steps(
+    front: &Frontend,
+    sample_rate: f64,
+    bands: f64,
+    low: f64,
+    high: f64,
+    reference: f64,
+) -> Option<Vec<u64>> {
+    let scale = Scale::new(bands, low / sample_rate, reference / sample_rate)?;
+    let a = Analyzer::new(&scale)?;
+    let axis = front.frequencies();
+    let mut steps = Vec::with_capacity(axis.len());
+    for band in (0..a.n_bandpass_bands()).rev() {
+        let hz = scale.bandpass_band_ff(f64::from(band)) * sample_rate;
+        if hz < low || hz > high {
+            continue;
+        }
+        let shift = a.band_step_log2(band);
+        if steps.len() >= axis.len() || hz != axis[steps.len()] || !(0..63).contains(&shift) {
+            return None;
+        }
+        steps.push(1u64 << shift);
+    }
+    (steps.len() == axis.len()).then_some(steps)
+}
+
+fn fingerprint(out: &mut dyn Write, key: u64, frame: u32) -> bool {
+    writeln!(
+        out,
+        "{{\"type\":\"fingerprint\",\"frame\":{frame},\"hash\":{key}}}"
+    )
+    .is_ok()
+}
+
+fn peak(out: &mut dyn Write, frame: i64, bin: i32, value: f32) -> bool {
+    value.is_finite()
+        && writeln!(
+            out,
+            "{{\"type\":\"peak\",\"frame\":{frame},\"bin\":{bin},\"value\":{}}}",
+            g(value, 9)
+        )
+        .is_ok()
+}
+
+fn spectrum(out: &mut dyn Write, power: &[f32], frame: i64, sample: i64) -> bool {
+    if !power.iter().all(|p| p.is_finite()) {
+        return false;
+    }
+    let mut line =
+        format!("{{\"type\":\"spectrum\",\"frame\":{frame},\"sample\":{sample},\"values\":[");
+    for (i, p) in power.iter().enumerate() {
+        let _ = write!(line, "{}{}", if i == 0 { "" } else { "," }, g(*p, 9));
+    }
+    line.push_str("]}\n");
+    out.write_all(line.as_bytes()).is_ok()
+}
+
+/// Drains the feature stream after one spectrum, or after the end of input.
+fn print_features(
+    out: &mut dyn Write,
+    features: &mut Features,
+    power: Option<&[f32; crate::ep_extractor::BINS]>,
+) -> bool {
+    match power {
+        Some(p) => features.push(p),
+        None => features.close(),
+    }
+    let status = loop {
+        let status = features.next();
+        if status != Status::Ready {
+            break status;
+        }
+        for p in features.peaks() {
+            if !peak(out, i64::from(p.time_index), p.frequency_bin, p.magnitude) {
+                return false;
+            }
+        }
+        for f in features.fingerprints() {
+            #[expect(clippy::cast_sign_loss, reason = "C passes the int as uint32_t")]
+            let frame = f.time_index1 as u32;
+            if !fingerprint(out, hash(f), frame) {
+                return false;
+            }
+        }
+    };
+    status
+        == if power.is_some() {
+            Status::NeedInput
+        } else {
+            Status::Eof
+        }
+}
+
+#[expect(clippy::large_enum_variant, reason = "one per call")]
+enum Pipeline {
+    Fft(Spectral, Box<Features>),
+    Gabor(Frontend, LogPeaks, Geometry),
+}
+
+/// `olaf_diagnostics_print_index`: writes JSON Lines for the PCM from
+/// `read` to `out`. `profile` must start with 64 hexadecimal digits.
+/// `preset` is `olaf`, `olaf-lite`, `gabor-pair`, `gabor-triplet` or
+/// `robust`; frequencies are in Hz. With `spectra`, every frame is written
+/// too. Returns false on invalid input, extraction failure or an output error.
+#[expect(clippy::too_many_arguments, reason = "mirrors the C function")]
+#[expect(clippy::too_many_lines, reason = "mirrors the C function")]
+pub fn print_index(
+    config: &Config,
+    read: &mut Source<'_>,
+    preset: &str,
+    profile: &str,
+    bands: i32,
+    low: i32,
+    high: i32,
+    reference: i32,
+    index_triplets: i32,
+    spectra: bool,
+    out: &mut dyn Write,
+) -> bool {
+    let Some(profile) = profile
+        .get(..64)
+        .filter(|p| p.bytes().all(|b| b.is_ascii_hexdigit()))
+    else {
+        return false;
+    };
+    let gabor = preset != "olaf" && preset != "olaf-lite";
+    if gabor && !["gabor-pair", "gabor-triplet", "robust"].contains(&preset) {
+        return false;
+    }
+    let amplitude = !gabor && config.sqrt_magnitude;
+    let (sr, hop) = (config.audio_sample_rate, config.audio_step_size);
+    let (bands_f, low_f, high_f, ref_f) = (
+        f64::from(bands),
+        f64::from(low),
+        f64::from(high),
+        f64::from(reference),
+    );
+    let mut steps = Vec::new();
+    let mut pipeline = if gabor {
+        let Some(front) = (if sr > 0 && hop > 0 {
+            Frontend::new(sr, hop, bands_f, low_f, high_f, ref_f, false)
+        } else {
+            None
+        }) else {
+            return false;
+        };
+        if front.bin_count() > 512 {
+            return false;
+        }
+        let Some(s) = band_steps(&front, f64::from(sr), bands_f, low_f, high_f, ref_f) else {
+            return false;
+        };
+        steps = s;
+        let strategy = match preset {
+            "robust" => INVARIANT,
+            "gabor-pair" => PAIR,
+            _ => TRIPLET,
+        };
+        let peaks = LogPeaks::new(
+            front.bin_count(),
+            config.filter_size_frequency,
+            config.filter_size_time,
+            config.min_event_point_magnitude,
+        );
+        let geometry = if strategy == INVARIANT {
+            Geometry::invariant(bands, index_triplets)
+        } else {
+            Geometry::new(strategy, bands)
+        };
+        let (Some(peaks), Some(geometry)) = (peaks, geometry) else {
+            return false;
+        };
+        Pipeline::Gabor(front, peaks, geometry)
+    } else {
+        let Some(s) = (if sr > 0 {
+            usize::try_from(hop)
+                .ok()
+                .and_then(|h| Spectral::new(h, amplitude))
+        } else {
+            None
+        }) else {
+            return false;
+        };
+        Pipeline::Fft(s, Box::new(Features::new(config, false)))
+    };
+    let mut head = format!("{{\"type\":\"axis\",\"preset\":\"{preset}\",\"profile\":\"{profile}\",\"sample_rate\":{sr},\"hop\":{hop},\"bands_per_octave\":");
+    let (axis, latency, block): (Vec<f64>, i64, i64) = match &pipeline {
+        Pipeline::Gabor(f, ..) => {
+            let _ = write!(head, "{}", g(bands_f, 9));
+            (
+                f.frequencies().to_vec(),
+                f.latency_samples(),
+                f.block_samples(),
+            )
+        }
+        Pipeline::Fft(..) => {
+            head.push('0');
+            (
+                (0..512u32)
+                    .map(|i| f64::from(i) * f64::from(sr) / 1024.0)
+                    .collect(),
+                i64::from(hop),
+                i64::from(hop),
+            )
+        }
+    };
+    let _ = write!(
+        head,
+        ",\"unit\":\"{}\",\"latency_samples\":{latency},\"block_samples\":{block},\"hz\":[",
+        if amplitude { "amplitude" } else { "power" }
+    );
+    for (i, hz) in axis.iter().enumerate() {
+        let _ = write!(head, "{}{}", if i == 0 { "" } else { "," }, g(*hz, 17));
+    }
+    if gabor {
+        head.push_str("],\"native_step_samples\":[");
+        for (i, s) in steps.iter().enumerate() {
+            let _ = write!(head, "{}{s}", if i == 0 { "" } else { "," });
+        }
+    }
+    head.push_str("]}\n");
+    if out.write_all(head.as_bytes()).is_err() {
+        return false;
+    }
+    let mut sample_count: u64 = 0;
+    let mut fft_index: i64 = 0;
+    let mut samples = [0.0f32; 1024];
+    loop {
+        let n = read(&mut samples);
+        let Some(count) = usize::try_from(n).ok().filter(|&n| n <= 1024) else {
+            return false;
+        };
+        let fed = match &mut pipeline {
+            Pipeline::Gabor(f, ..) => f.feed(&samples[..count]),
+            Pipeline::Fft(s, _) => s.feed(&samples[..count]),
+        };
+        if !fed {
+            return false;
+        }
+        sample_count += count as u64;
+        let done = count < 1024;
+        match &mut pipeline {
+            Pipeline::Gabor(front, peaks, geometry) => {
+                if done && !front.flush() {
+                    return false;
+                }
+                while let Some(f) = front.next() {
+                    if spectra && !spectrum(out, f.power, f.frame_index, f.sample_time) {
+                        return false;
+                    }
+                    let ok = peaks.feed(f.power, f.frame_index, &mut |t, b, v| {
+                        peak(out, t, b, v)
+                            && geometry
+                                .peak(t, b, v, &mut |k, fr, _: &[Point]| fingerprint(out, k, fr))
+                    });
+                    if !ok {
+                        return false;
+                    }
+                }
+                if front.failed() {
+                    return false;
+                }
+            }
+            Pipeline::Fft(s, features) => {
+                if done {
+                    s.flush();
+                }
+                while let Some(power) = s.next() {
+                    if spectra && !spectrum(out, power, fft_index, fft_index * i64::from(hop)) {
+                        return false;
+                    }
+                    fft_index += 1;
+                    if !print_features(out, features, Some(power)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        if done {
+            break;
+        }
+    }
+    let ok = match &mut pipeline {
+        Pipeline::Gabor(_, peaks, geometry) => {
+            peaks.flush(&mut |t, b, v| {
+                peak(out, t, b, v)
+                    && geometry.peak(t, b, v, &mut |k, fr, _: &[Point]| fingerprint(out, k, fr))
+            }) && geometry.flush(&mut |k, fr, _: &[Point]| fingerprint(out, k, fr))
+        }
+        Pipeline::Fft(_, features) => print_features(out, features, None),
+    };
+    ok && writeln!(out, "{{\"type\":\"end\",\"samples\":{sample_count}}}").is_ok()
+        && out.flush().is_ok()
+}
+
+/// `olaf_diagnostics_print`: [`print_index`] with five invariant
+/// combinations per anchor.
+#[expect(clippy::too_many_arguments, reason = "mirrors the C function")]
+pub fn print(
+    config: &Config,
+    read: &mut Source<'_>,
+    preset: &str,
+    profile: &str,
+    bands: i32,
+    low: i32,
+    high: i32,
+    reference: i32,
+    spectra: bool,
+    out: &mut dyn Write,
+) -> bool {
+    print_index(
+        config, read, preset, profile, bands, low, high, reference, 5, spectra, out,
+    )
+}

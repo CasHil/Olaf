@@ -1,0 +1,277 @@
+// olaf-rs: a Rust port of Olaf, Overly Lightweight Acoustic Fingerprinting
+// Olaf: Copyright (C) 2019-2025  Joren Six
+// Rust port: Copyright (C) 2026  the olaf-rs contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+//! The Gabor pipeline against output recorded from the C build
+//! (`rust/bench/gabor/record_gabor_cases.sh`, cases in `rust/gabor-cases`).
+//! `rust/bench/gabor/gabor_check.sh` runs the same comparison over the
+//! whole benchmark corpus.
+
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use olaf::cfmt::g;
+use olaf::config::Config;
+use olaf::db::Db;
+use olaf::gabor::{self, diagnostics, GaborConfig, Mode, Settings};
+use olaf::geometry::AlignmentResult;
+
+fn rust_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+const FIXTURES: [&str; 4] = ["drese-midi", "hungarian-dance", "solo-trumpet", "vibe-ace"];
+const PRESETS: [&str; 3] = ["gabor-pair", "gabor-triplet", "robust"];
+const PROFILE: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+fn fixture(name: &str) -> Vec<f32> {
+    let ogg = rust_dir().join("fixtures").join(format!("{name}.ogg"));
+    let out = Command::new("ffmpeg")
+        .args(["-nostdin", "-loglevel", "error", "-i"])
+        .arg(&ogg)
+        .args(["-ac", "1", "-ar", "16000", "-f", "f32le", "-"])
+        .output()
+        .expect("run ffmpeg");
+    assert!(out.status.success(), "ffmpeg failed on {name}");
+    out.stdout
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .collect()
+}
+
+/// The excerpt and the 4 % faster excerpt `make_queries.py` cuts.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "as Python computes them"
+)]
+fn queries(x: &[f32]) -> (Vec<f32>, Vec<f32>) {
+    let start = 160_000.min(x.len() / 3);
+    let clip = x[start..(start + 15 * 16000).min(x.len())].to_vec();
+    let mut fast = Vec::new();
+    let mut pos = 0.0f64;
+    while pos + 1.0 < clip.len() as f64 {
+        let i = pos as usize;
+        let f = pos - i as f64;
+        fast.push((f64::from(clip[i]) * (1.0 - f) + f64::from(clip[i + 1]) * f) as f32);
+        pos += 1.04;
+    }
+    (clip, fast)
+}
+
+/// Reads like `fread`: as many samples as fit, until the end.
+fn reader(samples: &[f32]) -> impl FnMut(&mut [f32]) -> i32 + '_ {
+    let mut at = 0;
+    move |out: &mut [f32]| {
+        let n = out.len().min(samples.len() - at);
+        out[..n].copy_from_slice(&samples[at..at + n]);
+        at += n;
+        i32::try_from(n).unwrap()
+    }
+}
+
+fn fnv(bytes: &[u8]) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in bytes {
+        h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{h:016x} {}", bytes.len())
+}
+
+fn settings(preset: &str) -> (Config, GaborConfig) {
+    let mut c = Config::default_desktop();
+    let g = GaborConfig::apply_preset(preset, &mut c).unwrap();
+    (c, g)
+}
+
+fn expected(name: &str) -> String {
+    fs::read_to_string(rust_dir().join("gabor-cases").join(name)).unwrap()
+}
+
+#[test]
+fn diagnostics_and_cache_match_c() {
+    let audio: Vec<Vec<f32>> = FIXTURES.iter().map(|f| fixture(f)).collect();
+    let (mut diag, mut cache) = (String::new(), String::new());
+    for preset in PRESETS {
+        let (c, gc) = settings(preset);
+        for (name, samples) in FIXTURES.iter().zip(&audio) {
+            for spectra in [false, true] {
+                let mut out = Vec::new();
+                let ok = diagnostics::print_index(
+                    &c,
+                    &mut reader(samples),
+                    preset,
+                    PROFILE,
+                    gc.bands,
+                    gc.low,
+                    gc.high,
+                    gc.reference,
+                    gc.index_triplets,
+                    spectra,
+                    &mut out,
+                );
+                out.extend_from_slice(format!("ok={}\n", u8::from(ok)).as_bytes());
+                writeln!(diag, "{preset} {name} {} {}", u8::from(spectra), fnv(&out)).unwrap();
+            }
+            let path = format!("{name}.raw");
+            let (mut fps, mut meta) = (Vec::new(), Vec::new());
+            let stats = gabor::run(
+                &gc,
+                &c,
+                &mut reader(samples),
+                Some(&path),
+                &path,
+                Settings::Cache(&mut fps, &mut meta),
+                None,
+            )
+            .unwrap();
+            let mut all = format!(
+                "ok=1 fingerprints={} duration={}\n",
+                stats.fingerprints,
+                g(stats.duration, 17)
+            )
+            .into_bytes();
+            all.extend(fps);
+            all.extend(meta);
+            writeln!(cache, "{preset} {name} {}", fnv(&all)).unwrap();
+        }
+    }
+    assert_eq!(diag, expected("diag.txt"));
+    assert_eq!(cache, expected("cache.txt"));
+}
+
+fn report(out: &mut String, r: &AlignmentResult, path: &[u8], step: f64) {
+    writeln!(
+        out,
+        "match id={} count={} q={}..{} tf={} pf={} off={} cov={} score={} amb={} alt={},{} path={} step={}",
+        r.id,
+        r.count,
+        r.query_start,
+        r.query_stop,
+        g(r.time_factor, 17),
+        g(r.pitch_factor, 17),
+        g(r.offset, 17),
+        g(r.coverage, 17),
+        g(r.score, 17),
+        u8::from(r.ambiguous),
+        g(r.alternative_offset, 17),
+        g(r.alternative_score, 17),
+        String::from_utf8_lossy(path),
+        g(step, 17)
+    )
+    .unwrap();
+}
+
+/// One `gabor_c` invocation: run each input, as a file or live.
+fn session(
+    out: &mut String,
+    folder: &str,
+    preset: &str,
+    mode: Mode,
+    inputs: &[(&str, &[f32])],
+    live: bool,
+) {
+    let (c, gc) = settings(preset);
+    let mut db = Db::new(folder, mode == Mode::Query);
+    for (name, samples) in inputs {
+        let mut found = String::new();
+        let mut cb =
+            |r: &AlignmentResult, path: &[u8], step: f64| report(&mut found, r, path, step);
+        let stats = gabor::run(
+            &gc,
+            &c,
+            &mut reader(samples),
+            (!live).then_some(*name),
+            name,
+            Settings::Index(mode, &mut db),
+            Some(&mut cb),
+        );
+        let s = stats.unwrap_or_default();
+        out.push_str(&found);
+        writeln!(
+            out,
+            "{name} ok={} fingerprints={} duration={}",
+            u8::from(stats.is_some()),
+            s.fingerprints,
+            g(s.duration, 17)
+        )
+        .unwrap();
+    }
+    db.destroy();
+}
+
+#[test]
+fn store_query_and_delete_match_c() {
+    let audio: Vec<(String, Vec<f32>)> = FIXTURES
+        .iter()
+        .map(|f| (format!("{f}.raw"), fixture(f)))
+        .collect();
+    let clips: Vec<(String, Vec<f32>, String, Vec<f32>)> = FIXTURES
+        .iter()
+        .zip(&audio)
+        .map(|(f, (_, x))| {
+            let (clip, fast) = queries(x);
+            (format!("{f}.clip.raw"), clip, format!("{f}.fast.raw"), fast)
+        })
+        .collect();
+    for preset in PRESETS {
+        let folder =
+            std::env::temp_dir().join(format!("olaf-gabor-test-{}-{preset}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        let folder = format!("{}/", folder.display());
+        let mut out = String::new();
+        let all: Vec<(&str, &[f32])> = audio
+            .iter()
+            .map(|(n, x)| (n.as_str(), x.as_slice()))
+            .collect();
+        session(&mut out, &folder, preset, Mode::Store, &all, false);
+        for (clip, x, fast, y) in &clips {
+            session(
+                &mut out,
+                &folder,
+                preset,
+                Mode::Query,
+                &[(clip, x), (fast, y)],
+                false,
+            );
+        }
+        session(
+            &mut out,
+            &folder,
+            preset,
+            Mode::Query,
+            &[(&clips[0].2, &clips[0].3)],
+            true,
+        );
+        session(
+            &mut out,
+            &folder,
+            preset,
+            Mode::Delete,
+            &[all[0], all[3]],
+            false,
+        );
+        for (clip, x, ..) in &clips {
+            session(&mut out, &folder, preset, Mode::Query, &[(clip, x)], false);
+        }
+        let _ = fs::remove_dir_all(folder.trim_end_matches('/'));
+        assert_eq!(out, expected(&format!("{preset}.out")), "{preset}");
+    }
+}

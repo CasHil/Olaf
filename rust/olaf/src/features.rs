@@ -18,8 +18,10 @@
 //! Pull-based streaming feature extraction (`olaf_features.c`): spectra in,
 //! fingerprint batches out.
 
+use alloc::vec::Vec;
+
 use crate::config::Config;
-use crate::ep_extractor::{EpExtractor, BINS};
+use crate::ep_extractor::{EpExtractor, EventPoint, BINS};
 use crate::fp_extractor::{Fingerprint, FpExtractor};
 
 /// Result of one pull.
@@ -52,6 +54,8 @@ pub struct Features {
     threshold: usize,
     totals: Totals,
     status: Status,
+    /// Peaks new in the last `Ready` batch (`Olaf_Feature_Batch.peaks`).
+    new_peaks: Vec<EventPoint>,
     /// A spectrum is waiting in the peak extractor's input buffer.
     pending: bool,
     closed: bool,
@@ -60,6 +64,7 @@ pub struct Features {
 
 impl Features {
     /// A stream for these settings. Queries keep four triplets per anchor.
+    #[must_use]
     pub fn new(c: &Config, query: bool) -> Features {
         Features {
             ep: EpExtractor::new(c),
@@ -67,6 +72,7 @@ impl Features {
             threshold: c.event_point_threshold as usize,
             totals: Totals::default(),
             status: Status::NeedInput,
+            new_peaks: Vec::new(),
             pending: false,
             closed: false,
             failed: false,
@@ -96,6 +102,7 @@ impl Features {
     }
 
     /// Current totals.
+    #[must_use]
     pub fn totals(&self) -> &Totals {
         &self.totals
     }
@@ -114,6 +121,7 @@ impl Features {
     )]
     pub fn next(&mut self) -> Status {
         self.fp.fingerprints.clear();
+        self.new_peaks.clear();
         if self.status == Status::Eof || self.status == Status::Error {
             return self.status;
         }
@@ -134,6 +142,9 @@ impl Features {
             let peaks = count - previous;
             self.totals.peaks += peaks;
             self.totals.peak_overflows = self.ep.overflows;
+            // Before combination, which updates usages and drops old points.
+            self.new_peaks
+                .extend_from_slice(&self.ep.event_points[previous..count]);
             if count > self.threshold {
                 self.combine(frame);
                 return Status::Ready;
@@ -158,7 +169,14 @@ impl Features {
         }
     }
 
+    /// Peaks first detected in the last `Ready` batch, in bin order.
+    #[must_use]
+    pub fn peaks(&self) -> &[EventPoint] {
+        &self.new_peaks
+    }
+
     /// Fingerprints of the last `Ready` batch.
+    #[must_use]
     pub fn fingerprints(&self) -> &[Fingerprint] {
         &self.fp.fingerprints
     }
