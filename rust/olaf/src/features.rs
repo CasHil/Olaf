@@ -1,0 +1,132 @@
+//! Pull-based streaming feature extraction (`olaf_features.c`): spectra in,
+//! fingerprint batches out.
+
+use crate::config::Config;
+use crate::ep_extractor::{EpExtractor, BINS};
+use crate::fp_extractor::{FpExtractor, Fingerprint};
+
+/// Result of one pull.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    /// A batch is ready (it may hold no fingerprints).
+    Ready,
+    /// Supply the next frame, or close the input.
+    NeedInput,
+    /// All input was consumed.
+    Eof,
+    /// The input failed.
+    Error,
+}
+
+/// Per-recording totals.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Totals {
+    pub frames: usize,
+    pub peaks: usize,
+    pub fingerprints: usize,
+    pub peak_overflows: usize,
+    pub fingerprint_overflows: usize,
+}
+
+/// Feature stream for one recording.
+pub struct Features {
+    ep: EpExtractor,
+    fp: FpExtractor,
+    threshold: usize,
+    totals: Totals,
+    status: Status,
+    pending: Option<[f32; BINS]>,
+    closed: bool,
+    failed: bool,
+}
+
+impl Features {
+    /// A stream for these settings. Queries keep four triplets per anchor.
+    pub fn new(c: &Config, query: bool) -> Features {
+        Features {
+            ep: EpExtractor::new(c),
+            fp: FpExtractor::new(c, if query { 4 } else { 2 }),
+            threshold: c.event_point_threshold as usize,
+            totals: Totals::default(),
+            status: Status::NeedInput,
+            pending: None,
+            closed: false,
+            failed: false,
+        }
+    }
+
+    /// Supplies the next power spectrum.
+    pub fn push(&mut self, power: &[f32; BINS]) {
+        self.pending = Some(*power);
+    }
+
+    /// Marks the end of the input.
+    pub fn close(&mut self) {
+        self.closed = true;
+    }
+
+    /// Reports an input error.
+    pub fn fail(&mut self) {
+        self.failed = true;
+    }
+
+    /// Current totals.
+    pub fn totals(&self) -> &Totals {
+        &self.totals
+    }
+
+    fn combine(&mut self, frame: i32) {
+        self.fp.extract(&mut self.ep.event_points, frame);
+        self.totals.fingerprints = self.fp.total_fp_extracted;
+        self.totals.fingerprint_overflows = self.fp.overflows;
+    }
+
+    /// Pulls until fingerprints, new peaks or a reader status are available.
+    /// The fingerprints of a `Ready` batch are in [`Self::fingerprints`].
+    pub fn next(&mut self) -> Status {
+        self.fp.fingerprints.clear();
+        if self.status == Status::Eof || self.status == Status::Error {
+            return self.status;
+        }
+        if self.failed {
+            self.status = Status::Error;
+            return self.status;
+        }
+        while let Some(power) = self.pending.take() {
+            let frame = self.totals.frames as i32;
+            self.totals.frames += 1;
+            let previous = self.ep.event_points.len();
+            self.ep.extract_power(&power, frame);
+            let count = self.ep.event_points.len();
+            let peaks = count - previous;
+            self.totals.peaks += peaks;
+            self.totals.peak_overflows = self.ep.overflows;
+            if count > self.threshold {
+                self.combine(frame);
+                return Status::Ready;
+            }
+            if peaks != 0 {
+                return Status::Ready;
+            }
+        }
+        if !self.closed {
+            return Status::NeedInput;
+        }
+        self.status = Status::Eof;
+        if self.ep.event_points.is_empty() {
+            return Status::Eof;
+        }
+        // One last combination at the next input tick.
+        self.combine(self.totals.frames as i32);
+        if self.fp.fingerprints.is_empty() {
+            Status::Eof
+        } else {
+            Status::Ready
+        }
+    }
+
+    /// Fingerprints of the last `Ready` batch.
+    pub fn fingerprints(&self) -> &[Fingerprint] {
+        &self.fp.fingerprints
+    }
+}

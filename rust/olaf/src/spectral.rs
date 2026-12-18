@@ -1,0 +1,130 @@
+//! Streaming FFT front end (`olaf_spectral_frontend.c`, FFT grid only).
+//!
+//! Samples are fed one hop at a time. Each frame is the power spectrum of the
+//! last 1024 samples, Hamming windowed, computed with [`crate::pffft`], a
+//! bit-exact port of the PFFFT library the C version uses.
+
+use crate::pffft::Pffft;
+use crate::window::HAMMING_1024;
+
+const FFT_SIZE: usize = 1024;
+
+/// Per-stream analysis state.
+pub struct Spectral {
+    hop: usize,
+    amplitude: bool,
+    flushed: bool,
+    fft: Pffft,
+    window: [f32; FFT_SIZE],
+    input: Vec<f32>,
+    output: Vec<f32>,
+    power: [f32; FFT_SIZE / 2],
+    pending: Vec<f32>,
+    offset: usize,
+    count: usize,
+    primed: bool,
+    finished: bool,
+}
+
+impl Spectral {
+    /// A new FFT front end with the given hop. Returns `None` for a hop that is
+    /// zero or longer than the FFT.
+    pub fn new(hop: usize, sqrt_magnitude: bool) -> Option<Spectral> {
+        if hop == 0 || hop > FFT_SIZE {
+            return None;
+        }
+        let fft = Pffft::new(FFT_SIZE)?;
+        Some(Spectral {
+            hop,
+            amplitude: sqrt_magnitude,
+            flushed: false,
+            fft,
+            window: [0.0; FFT_SIZE],
+            input: vec![0.0; FFT_SIZE],
+            output: vec![0.0; FFT_SIZE],
+            power: [0.0; FFT_SIZE / 2],
+            pending: vec![0.0; hop],
+            offset: 0,
+            count: 0,
+            primed: false,
+            finished: false,
+        })
+    }
+
+    /// Appends fresh samples. Returns false after a flush, like the C version.
+    pub fn feed(&mut self, samples: &[f32]) -> bool {
+        if samples.is_empty() {
+            return true;
+        }
+        if self.flushed {
+            return false;
+        }
+        if self.offset != 0 && self.count != 0 {
+            self.pending.copy_within(self.offset..self.offset + self.count, 0);
+        }
+        self.offset = 0;
+        let need = self.count + samples.len();
+        if self.pending.len() < need {
+            self.pending.resize(need, 0.0);
+        }
+        self.pending[self.count..need].copy_from_slice(samples);
+        self.count = need;
+        true
+    }
+
+    fn shift(&mut self) {
+        let hop = self.hop;
+        let overlap = FFT_SIZE - hop;
+        let take = self.count.min(hop);
+        self.window.copy_within(hop.., 0);
+        self.window[overlap..overlap + take]
+            .copy_from_slice(&self.pending[self.offset..self.offset + take]);
+        self.window[overlap + take..].fill(0.0);
+        self.offset += take;
+        self.count -= take;
+    }
+
+    /// The next power spectrum, or `None` when more input (or a flush) is needed.
+    pub fn next(&mut self) -> Option<&[f32; FFT_SIZE / 2]> {
+        if self.finished {
+            return None;
+        }
+        // v3.4 primes with one complete hop. An exact multiple of the hop ends
+        // with a final zero-filled read, yielding floor(samples / hop) frames.
+        if !self.primed {
+            if self.count < self.hop {
+                return None;
+            }
+            self.shift();
+            self.primed = true;
+        }
+        if self.count < self.hop {
+            if !self.flushed {
+                return None;
+            }
+            self.finished = true;
+        }
+        self.shift();
+        for ((x, s), w) in self.input.iter_mut().zip(&self.window).zip(&HAMMING_1024) {
+            *x = s * w;
+        }
+        self.fft.forward(&self.input, &mut self.output);
+        // The ordered output packs the Nyquist real part next to DC, so bin 0
+        // holds DC² + Nyquist². Bins below 9 are never used for peaks.
+        for i in 0..FFT_SIZE / 2 {
+            let (re, im) = (self.output[2 * i], self.output[2 * i + 1]);
+            self.power[i] = re * re + im * im;
+        }
+        if self.amplitude {
+            for p in self.power.iter_mut() {
+                *p = (*p as f64).sqrt() as f32;
+            }
+        }
+        Some(&self.power)
+    }
+
+    /// Signals the end of input.
+    pub fn flush(&mut self) {
+        self.flushed = true;
+    }
+}
