@@ -1,0 +1,28 @@
+$ olaf store --threads 4 .
+[exit 1]
+$ olaf query --threads 3 vibe-ace-cut.opus drese-midi.ogg hungarian-dance-24.wav
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 15 ,0.656 ,5.264, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.968, 5.576
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.968, 5.576
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 171 ,0.088 ,5.640, /WORK/cwd/vibe-ace-cut.opus, 172860851, 0.088, 5.640
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 26 ,0.088 ,3.232, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.096, 7.240
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.096, 7.240
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.120, 7.280
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,0.640 ,1.816, /WORK/cwd/vibe-ace-cut.opus, 172860851, 4.352, 5.528
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,0.656 ,5.192, /WORK/cwd/vibe-ace.ogg, 3601056326, 8.352, 12.888
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.400, 1.224
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.400, 1.224
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,4.352 ,5.264, /WORK/cwd/vibe-ace-cut.opus, 172860851, 0.656, 1.568
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.088 ,0.552, /WORK/cwd/vibe-ace.ogg, 3601056326, 18.864, 19.328
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.304 ,2.360, /WORK/cwd/vibe-ace.ogg, 3601056326, 15.632, 17.688
+1 ,3 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 71 ,0.120 ,5.472, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.120, 9.472
+2 ,3 ,/WORK/cwd/drese-midi.ogg, 0.000, 109 ,0.128 ,4.600, /WORK/cwd/drese-midi.wav, 2521852025, 0.128, 4.600
+2 ,3 ,/WORK/cwd/drese-midi.ogg, 0.000, 530 ,0.128 ,19.504, /WORK/cwd/drese-midi.ogg, 2593350605, 0.128, 19.504
+2 ,3 ,/WORK/cwd/drese-midi.ogg, 0.000, 6 ,4.120 ,4.224, /WORK/cwd/drese-midi.wav, 2521852025, 3.936, 4.040
+2 ,3 ,/WORK/cwd/drese-midi.ogg, 0.000, 7 ,3.720 ,4.272, /WORK/cwd/drese-midi.ogg, 2593350605, 3.536, 4.088
+3 ,3 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 102 ,0.176 ,2.536, /WORK/cwd/hungarian-dance.ogg, 3914107360, 2.160, 4.520
+3 ,3 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 122 ,0.176 ,2.704, /WORK/cwd/hungarian-dance-24.wav, 2294570602, 0.176, 2.704
+3 ,3 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 57 ,0.176 ,1.704, /WORK/cwd/hungarian-dance.flac, 2886553029, 2.160, 3.688
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+[exit 0]

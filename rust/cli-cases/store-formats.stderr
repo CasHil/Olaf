@@ -1,0 +1,7 @@
+1/1 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+action,file_index,file_total,audio_identifier,internal_id,fingerprints,audio_seconds,cpu_seconds,fingerprints_per_second,realtime_factor
+store,1,1,/WORK/cwd/hungarian-dance.flac,2886553029,187,4.0,[..]
+{"action":"store","file_index":1,"file_total":2,"audio_identifier":"/WORK/cwd/solo-trumpet.m4a","internal_id":2356667062,"fingerprints":20,"audio_seconds":5.3,"cpu_seconds":[..],"fingerprints_per_second":3.8,"realtime_factor":[..]}
+{"action":"store","file_index":2,"file_total":2,"audio_identifier":"/WORK/cwd/drese-midi.wav","internal_id":2521852025,"fingerprints":114,"audio_seconds":5.0,"cpu_seconds":[..],"fingerprints_per_second":22.8,"realtime_factor":[..]}
+1/1 Skipped (already indexed, use -f to re-store): /WORK/cwd/vibe-ace.mp3
+1/1 Stored 206 fp's from 8.0s (26 fp/s) in [..]

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["to_raw", "drese-midi.ogg", "--", "store", "--with-ids", "--stdin-format", "f32le", "-", "99", "stdin=drese-midi.raw", "--", "query", "--stdin-format", "f32le", "-", "stdin=drese-midi.raw", "--", "query", "-", "stdin=drese-midi.ogg", "--", "query", "--format", "json", "-", "stdin=vibe-ace.mp3", "--", "store", "--with-ids", "-", "5", "stdin=vibe-ace.mp3", "--", "stats", "--files"]
+fs.sandbox = true

@@ -1,0 +1,35 @@
+01/12 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+02/12 Stored 114 fp's from 5.0s (23 fp/s) in [..]
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+04/12 Stored 121 fp's from 3.0s (40 fp/s) in [..]
+05/12 Stored 187 fp's from 4.0s (47 fp/s) in [..]
+06/12 Stored 541 fp's from 20.0s (27 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+08/12 Stored 20 fp's from 5.3s (4 fp/s) in [..]
+09/12 Stored 23 fp's from 5.3s (4 fp/s) in [..]
+10/12 Stored 171 fp's from 6.0s (29 fp/s) in [..]
+11/12 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+12/12 Stored 615 fp's from 20.0s (31 fp/s) in [..]
+Matched 873 fp's from 20.0s (44 fp/s) in [..]
+Matched 190 fp's from 5.0s (38 fp/s) in [..]
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+Matched 217 fp's from 3.0s (72 fp/s) in [..]
+Matched 335 fp's from 4.0s (84 fp/s) in [..]
+Matched 937 fp's from 20.0s (47 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+Matched 27 fp's from 5.3s (5 fp/s) in [..]
+Matched 30 fp's from 5.3s (6 fp/s) in [..]
+Matched 298 fp's from 6.0s (50 fp/s) in [..]
+Matched 329 fp's from 8.0s (41 fp/s) in [..]
+Matched 970 fp's from 20.0s (48 fp/s) in [..]
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed

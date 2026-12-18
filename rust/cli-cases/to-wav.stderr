@@ -1,0 +1,4 @@
+error: /WORK/cwd/drese-midi.wav: output would overwrite the input, skipping
+error: /WORK/cwd/hungarian-dance-24.wav: output would overwrite the input, skipping
+error(olaf_cli): Could not find: /WORK/cwd/missing.ogg
+error: FileNotFound

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["help", "to_raw", "--", "to_raw", "--help"]
+fs.sandbox = true

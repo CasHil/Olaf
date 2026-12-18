@@ -1,0 +1,5 @@
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed

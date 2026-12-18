@@ -1,0 +1,9 @@
+$ olaf to_raw .
+1/8,/WORK/cwd/drese-midi.ogg,olaf_audio_drese-midi.raw
+3/8,/WORK/cwd/hungarian-dance-24.wav,olaf_audio_hungarian-dance-24.raw
+4/8,/WORK/cwd/hungarian-dance.flac,olaf_audio_hungarian-dance.raw
+6/8,/WORK/cwd/solo-trumpet.m4a,olaf_audio_solo-trumpet.raw
+7/8,/WORK/cwd/vibe-ace-cut.opus,olaf_audio_vibe-ace-cut.raw
+8/8,/WORK/cwd/vibe-ace.mp3,olaf_audio_vibe-ace.raw
+RAW conversion completed with 6 error(s)
+[exit 1]

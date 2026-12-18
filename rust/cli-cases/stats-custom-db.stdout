@@ -1,0 +1,17 @@
+$ olaf store vibe-ace.ogg drese-midi.ogg hungarian-dance.flac
+[exit 1]
+$ olaf stats --verbose
+Olaf database
+  Location             /WORK/home/custom-db/
+  Recordings           0
+  Audio duration       0:00:00.0
+  Fingerprints         0
+  Fingerprints/second  0.00
+  Database size        0.00 B
+  Storage per hour     0.00 B
+
+LMDB
+  Page size            0 bytes
+  B-tree depth         0
+  Index entries        0
+[exit 0]

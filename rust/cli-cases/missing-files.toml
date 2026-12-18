@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["query", "missing.ogg", "--", "store", "missing.ogg", "nothing/", "--", "has", "missing.ogg", "--", "delete", "missing.ogg"]
+fs.sandbox = true

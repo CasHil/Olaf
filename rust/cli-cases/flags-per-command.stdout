@@ -1,0 +1,67 @@
+$ olaf stats --fragmented
+'--fragmented' is not an option of 'olaf stats'.
+olaf stats [--files] [--limit n] [--db] [--verbose] [--format human|json|csv]
+[exit 2]
+$ olaf store --no-identity-match drese-midi.ogg
+'--no-identity-match' is not an option of 'olaf store'.
+olaf store [--stdin-format f32le] [-f] [--threads n] [--format <human|csv|json>]
+           [audio_file...] | --with-ids [[audio_file audio_identifier] ...]
+[exit 2]
+$ olaf to_wav --threads 2 drese-midi.ogg
+1/1,/WORK/cwd/drese-midi,/WORK/cwd/drese-midi.wav,SKIPPED: output exists (use -f to re-convert)
+[exit 0]
+$ olaf delete --format json drese-midi.ogg
+'--format' is not an option of 'olaf delete'.
+olaf delete [audio_file...] | --with-ids [[audio_file audio_identifier] ...]
+[exit 2]
+$ olaf has --fragmented drese-midi.ogg
+'--fragmented' is not an option of 'olaf has'.
+olaf has [--threshold n] [--threads n] [--format <json|text>] [audio_file...] |
+         --with-ids [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf print --format json drese-midi.ogg
+'--format' is not an option of 'olaf print'.
+olaf print [--stdin-format f32le] [--verbose] audio_file
+[exit 2]
+$ olaf cache --skip-store drese-midi.ogg
+'--skip-store' is not an option of 'olaf cache'.
+olaf cache [--stdin-format f32le] [-f] [--threads n] audio_files...
+[exit 2]
+$ olaf dedup --listen 1 .
+'--listen' is not an option of 'olaf dedup'.
+olaf dedup [-f] [--fragmented] [--threads n] [--skip-store]
+           [--format <human|csv|json>] audio_files...
+[exit 2]
+$ olaf query -f drese-midi.ogg
+'-f' is not an option of 'olaf query'.
+olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+           [--format <csv|json>] [audio_file...] | --with-ids
+           [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf store_cached --threads 2
+'--threads' is not an option of 'olaf store_cached'.
+olaf store_cached [-f]
+[exit 2]
+$ olaf store -n 2 drese-midi.ogg
+'-n' is not an option of 'olaf store'.
+olaf store [--stdin-format f32le] [-f] [--threads n] [--format <human|csv|json>]
+           [audio_file...] | --with-ids [[audio_file audio_identifier] ...]
+[exit 2]
+$ olaf query --files drese-midi.ogg
+'--files' is not an option of 'olaf query'.
+olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+           [--format <csv|json>] [audio_file...] | --with-ids
+           [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf query --db drese-midi.ogg
+'--db' is not an option of 'olaf query'.
+olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+           [--format <csv|json>] [audio_file...] | --with-ids
+           [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf query --verbose drese-midi.ogg
+'--verbose' is not an option of 'olaf query'.
+olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+           [--format <csv|json>] [audio_file...] | --with-ids
+           [[audio_file audio_identifier]...]
+[exit 2]

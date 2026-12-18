@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["dedup", ".", "--", "dedup", "--skip-store", ".", "--", "dedup", "--format", "json", "--skip-store", "."]
+fs.sandbox = true

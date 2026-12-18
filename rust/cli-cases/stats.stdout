@@ -1,0 +1,128 @@
+$ olaf store vibe-ace.mp3 hungarian-dance.flac drese-midi.ogg solo-trumpet.m4a
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+[exit 0]
+$ olaf stats --files
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           206   25.78  /WORK/cwd/vibe-ace.mp3
+2356667062  0:00:05.3            20    3.75  /WORK/cwd/solo-trumpet.m4a
+2593350605  0:00:20.0           523   26.15  /WORK/cwd/drese-midi.ogg
+2886553029  0:00:04.0           187   46.75  /WORK/cwd/hungarian-dance.flac
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+[exit 0]
+$ olaf stats --limit 2
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           206   25.78  /WORK/cwd/vibe-ace.mp3
+2356667062  0:00:05.3            20    3.75  /WORK/cwd/solo-trumpet.m4a
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+[exit 0]
+$ olaf stats --db
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        918
+[exit 0]
+$ olaf stats --verbose
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           206   25.78  /WORK/cwd/vibe-ace.mp3
+2356667062  0:00:05.3            20    3.75  /WORK/cwd/solo-trumpet.m4a
+2593350605  0:00:20.0           523   26.15  /WORK/cwd/drese-midi.ogg
+2886553029  0:00:04.0           187   46.75  /WORK/cwd/hungarian-dance.flac
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        918
+[exit 0]
+$ olaf stats --format json
+{"location":"/WORK/home/.olaf/db/","recordings":4,"duration_seconds":37.322875022888184,"fingerprints":936,"fingerprints_per_second":25.07845388186199,"database_bytes":143360,"bytes_per_hour":13827873.648091286}
+[exit 0]
+$ olaf stats --format csv
+type,id,path,duration_seconds,fingerprints,fingerprints_per_second,recordings,database_bytes,bytes_per_hour
+summary,,/WORK/home/.olaf/db/,37.322875022888184,936,25.07845388186199,4,143360,13827873.648091286
+[exit 0]
+$ olaf stats --format json --verbose
+{"files":[{"id":2343541452,"path":"/WORK/cwd/vibe-ace.mp3","duration_seconds":7.989874839782715,"fingerprints":206,"fingerprints_per_second":25.78263165954702},{"id":2356667062,"path":"/WORK/cwd/solo-trumpet.m4a","duration_seconds":5.333000183105469,"fingerprints":20,"fingerprints_per_second":3.75023426088723},{"id":2593350605,"path":"/WORK/cwd/drese-midi.ogg","duration_seconds":20,"fingerprints":523,"fingerprints_per_second":26.15},{"id":2886553029,"path":"/WORK/cwd/hungarian-dance.flac","duration_seconds":4,"fingerprints":187,"fingerprints_per_second":46.75}],"location":"/WORK/home/.olaf/db/","recordings":4,"duration_seconds":37.322875022888184,"fingerprints":936,"fingerprints_per_second":25.07845388186199,"database_bytes":143360,"bytes_per_hour":13827873.648091286,"db":{"page_size_bytes":4096,"tree_depth":2,"index_entries":918}}
+[exit 0]
+$ olaf stats --format csv --limit 1
+type,id,path,duration_seconds,fingerprints,fingerprints_per_second,recordings,database_bytes,bytes_per_hour
+file,2343541452,/WORK/cwd/vibe-ace.mp3,7.989874839782715,206,25.78263165954702,,,
+summary,,/WORK/home/.olaf/db/,37.322875022888184,936,25.07845388186199,4,143360,13827873.648091286
+[exit 0]
+$ olaf stats --help
+
+stats
+  Summarize the indexed collection. File limits never change the totals.
+  olaf stats [--files] [--limit n] [--db] [--verbose] [--format human|json|csv]
+    --files                  List recordings in database order.
+    --limit n                Show the first n recordings (implies --files).
+    --db                     Include LMDB page size, tree depth and entry count.
+    --verbose                Include both --files and --db (also with config
+                             verbose=true).
+    --format human|json|csv  Output format (default: human). CSV ends with a
+                             summary row.
+    -h, --help               Show this help.
+[exit 0]
+$ olaf stats
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           206   25.78  /WORK/cwd/vibe-ace.mp3
+2356667062  0:00:05.3            20    3.75  /WORK/cwd/solo-trumpet.m4a
+2593350605  0:00:20.0           523   26.15  /WORK/cwd/drese-midi.ogg
+2886553029  0:00:04.0           187   46.75  /WORK/cwd/hungarian-dance.flac
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:37.3
+  Fingerprints         936
+  Fingerprints/second  25.08
+  Database size        140.00 KiB
+  Storage per hour     13.19 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        918
+[exit 0]

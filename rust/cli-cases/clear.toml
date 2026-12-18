@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["store", "drese-midi.ogg", "--", "clear", "input=n", "--", "stats", "--", "clear", "input=y", "--", "stats", "--", "store", "drese-midi.ogg", "--", "clear", "-f", "--", "stats", "--", "clear", "input=\\n"]
+fs.sandbox = true

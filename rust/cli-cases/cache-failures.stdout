@@ -1,0 +1,12 @@
+$ olaf cache not-audio.mp3 empty.wav
+[exit 1]
+$ olaf store_cached
+No cache files found in /WORK/home/.olaf/cache
+[exit 0]
+$ olaf cache vibe-ace.ogg
+1/1, /WORK/cwd/vibe-ace.ogg, /WORK/home/custom-cache/3601056326.tdb
+[exit 0]
+$ olaf store_cached
+1/1, /WORK/cwd/vibe-ace.ogg, stored from cache
+Stored 1 cache file(s), skipped 0 already indexed, 0 failed, 0 warning(s)
+[exit 0]

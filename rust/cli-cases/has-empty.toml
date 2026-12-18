@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["has", "vibe-ace.mp3", "--", "has", "--format", "text", "vibe-ace.mp3"]
+fs.sandbox = true

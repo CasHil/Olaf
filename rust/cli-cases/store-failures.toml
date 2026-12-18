@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["store", "not-audio.mp3", "empty.wav", "drese-midi.ogg", "--", "store", "--format", "json", "not-audio.mp3", "--", "store", "--format", "csv", "empty.wav"]
+fs.sandbox = true
