@@ -140,10 +140,11 @@ fn main() {
             eprintln!("Error: You need to provide converted raw audio and the original file name, for example:\n\tolaf query audio.raw original_filename.mp3");
             out::exit(-3);
         }
-        let mut i = 2;
-        while i + 1 < args.len() {
-            jobs.push((Some(raw_paths[i].as_str()), args[i + 1].as_bytes()));
-            i += 2;
+        for (raw, orig) in raw_paths[2..]
+            .chunks_exact(2)
+            .zip(args[2..].chunks_exact(2))
+        {
+            jobs.push((Some(raw[0].as_str()), orig[1].as_bytes()));
         }
     }
     for (raw, orig) in jobs {

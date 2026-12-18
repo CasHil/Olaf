@@ -368,30 +368,32 @@ mod tests {
 
     #[test]
     fn finds_collisions_on_both_sides() {
-        let fps = [
-            10 << 16 | 1,
-            11 << 16 | 2,
-            11 << 16 | 3,
-            11 << 16 | 4,
-            12 << 16 | 5,
-        ];
-        let mut db = MemDb {
-            reference: Reference {
-                fps: &fps,
-                audio_id: 9,
-                audio_path: b"x",
-                audio_duration: 1.0,
-            },
-        };
-        let mut out = [0u64; 8];
-        let n = db.find(11, 11, &mut out);
-        let mut hops: Vec<u64> = out[..n].iter().map(|v| v >> 32).collect();
-        hops.sort_unstable();
-        assert_eq!(hops, [2, 3, 4]);
-        assert!(out[..n].iter().all(|v| v & 0xFFFF_FFFF == 9));
-        assert_eq!(db.find(13, 20, &mut out), 0);
-        assert!(db.find_single(12, 12));
-        assert!(!db.find_single(13, 14));
+        crate::test_util::time_limited(|| {
+            let fps = [
+                10 << 16 | 1,
+                11 << 16 | 2,
+                11 << 16 | 3,
+                11 << 16 | 4,
+                12 << 16 | 5,
+            ];
+            let mut db = MemDb {
+                reference: Reference {
+                    fps: &fps,
+                    audio_id: 9,
+                    audio_path: b"x",
+                    audio_duration: 1.0,
+                },
+            };
+            let mut out = [0u64; 8];
+            let n = db.find(11, 11, &mut out);
+            let mut hops: Vec<u64> = out[..n].iter().map(|v| v >> 32).collect();
+            hops.sort_unstable();
+            assert_eq!(hops, [2, 3, 4]);
+            assert!(out[..n].iter().all(|v| v & 0xFFFF_FFFF == 9));
+            assert_eq!(db.find(13, 20, &mut out), 0);
+            assert!(db.find_single(12, 12));
+            assert!(!db.find_single(13, 14));
+        });
     }
 
     #[test]
@@ -404,19 +406,10 @@ mod tests {
         assert_eq!(try_pack(1, 1), Some(0x1_0001));
     }
 
-    /// Runs `f` on a thread and fails if it takes more than ten seconds, so
-    /// a search that never ends fails the test instead of hanging it.
-    fn within_ten_seconds<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-        let (tx, rx) = std::sync::mpsc::channel();
-        std::thread::spawn(move || tx.send(f()).ok());
-        rx.recv_timeout(std::time::Duration::from_secs(10))
-            .expect("finished in time")
-    }
-
     #[test]
     fn bsearch_probes_like_glibc() {
         let array: Vec<u64> = (0..100u64).map(|h| (h * 3) << 16).collect();
-        let found = within_ten_seconds(move || {
+        let found = crate::test_util::time_limited(move || {
             (0..310u64)
                 .map(|k| bsearch(&array, k << 16))
                 .collect::<Vec<_>>()
@@ -428,10 +421,10 @@ mod tests {
         // Among equal hashes glibc returns the first one its halving hits.
         let equal = [1u64 << 16, 1 << 16 | 1, 1 << 16 | 2, 1 << 16 | 3, 2 << 16];
         assert_eq!(
-            within_ten_seconds(move || bsearch(&equal, 1 << 16)),
+            crate::test_util::time_limited(move || bsearch(&equal, 1 << 16)),
             Some(2)
         );
-        assert_eq!(within_ten_seconds(|| bsearch(&[], 0)), None);
+        assert_eq!(crate::test_util::time_limited(|| bsearch(&[], 0)), None);
     }
 
     #[test]
@@ -500,27 +493,29 @@ mod tests {
 
     #[test]
     fn find_stops_at_the_buffer_and_ends_on_misses() {
-        static FPS: [u64; 4] = [3 << 16 | 1, 3 << 16 | 2, 3 << 16 | 3, 9 << 16];
-        let reference = Reference {
-            fps: &FPS,
-            audio_id: 9,
-            audio_path: b"x",
-            audio_duration: 1.0,
-        };
-        let mut db = MemDb { reference };
-        let mut two = [0u64; 2];
-        assert_eq!(db.find(3, 3, &mut two), 2);
-        let mut three = [0u64; 3];
-        assert_eq!(db.find(3, 3, &mut three), 3);
-        let misses = within_ten_seconds(move || {
+        crate::test_util::time_limited(|| {
+            static FPS: [u64; 4] = [3 << 16 | 1, 3 << 16 | 2, 3 << 16 | 3, 9 << 16];
+            let reference = Reference {
+                fps: &FPS,
+                audio_id: 9,
+                audio_path: b"x",
+                audio_duration: 1.0,
+            };
             let mut db = MemDb { reference };
-            let mut out = [0u64; 4];
-            (
-                db.find(0, 2, &mut out),
-                db.find(4, 8, &mut out),
-                db.find(0, 3, &mut out),
-            )
+            let mut two = [0u64; 2];
+            assert_eq!(db.find(3, 3, &mut two), 2);
+            let mut three = [0u64; 3];
+            assert_eq!(db.find(3, 3, &mut three), 3);
+            let misses = crate::test_util::time_limited(move || {
+                let mut db = MemDb { reference };
+                let mut out = [0u64; 4];
+                (
+                    db.find(0, 2, &mut out),
+                    db.find(4, 8, &mut out),
+                    db.find(0, 3, &mut out),
+                )
+            });
+            assert_eq!(misses, (0, 0, 3));
         });
-        assert_eq!(misses, (0, 0, 3));
     }
 }

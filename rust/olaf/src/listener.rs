@@ -198,19 +198,21 @@ mod tests {
 
     #[test]
     fn stops_after_the_last_frame_number() {
-        let config = Config::esp_32();
-        let mut l = listener(&config);
-        let samples: Vec<f32> = (0..4096)
-            .map(|i| ((i * 7 % 13) as f32 - 6.0) / 8.0)
-            .collect();
-        l.push(&samples);
-        assert!(!l.failed());
-        let frames = l.totals().frames;
-        assert!(frames > 0);
-        l.features.skip_to_frame(i32::MAX as usize);
-        l.push(&samples);
-        assert!(l.failed());
-        assert_eq!(l.totals().frames, i32::MAX as usize);
+        crate::test_util::time_limited(|| {
+            let config = Config::esp_32();
+            let mut l = listener(&config);
+            let samples: Vec<f32> = (0..4096)
+                .map(|i| ((i * 7 % 13) as f32 - 6.0) / 8.0)
+                .collect();
+            l.push(&samples);
+            assert!(!l.failed());
+            let frames = l.totals().frames;
+            assert!(frames > 0);
+            l.features.skip_to_frame(i32::MAX as usize);
+            l.push(&samples);
+            assert!(l.failed());
+            assert_eq!(l.totals().frames, i32::MAX as usize);
+        });
     }
 
     #[test]
@@ -228,19 +230,21 @@ mod tests {
 
     #[test]
     fn amplitude_spectra_are_roots_of_power() {
-        let mut config = Config::esp_32();
-        let samples: Vec<f32> = (0..2048)
-            .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
-            .collect();
-        let mut power = listener(&config);
-        power.push(&samples);
-        let p = power.power;
-        config.sqrt_magnitude = true;
-        let mut amplitude = listener(&config);
-        amplitude.push(&samples);
-        for (a, p) in amplitude.power.iter().zip(&p) {
-            assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
-        }
-        assert!(p.iter().any(|&v| v > 1.0));
+        crate::test_util::time_limited(|| {
+            let mut config = Config::esp_32();
+            let samples: Vec<f32> = (0..2048)
+                .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
+                .collect();
+            let mut power = listener(&config);
+            power.push(&samples);
+            let p = power.power;
+            config.sqrt_magnitude = true;
+            let mut amplitude = listener(&config);
+            amplitude.push(&samples);
+            for (a, p) in amplitude.power.iter().zip(&p) {
+                assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
+            }
+            assert!(p.iter().any(|&v| v > 1.0));
+        });
     }
 }

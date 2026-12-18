@@ -598,6 +598,7 @@ impl Pffft {
     pub fn forward(&mut self, input: &[f32], output: &mut [f32]) {
         let n = self.n;
         let ncvec = n / 8;
+        debug_assert!(self.work1.len() == 2 * ncvec && self.work2.len() == 2 * ncvec);
         let nv = ncvec * 2;
         // Load the input as four-lane vectors.
         for (v, c) in self.work1.iter_mut().zip(input.chunks_exact(4)) {

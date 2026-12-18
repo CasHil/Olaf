@@ -102,3 +102,30 @@ pub(crate) mod math {
         }
     }
 }
+
+/// Helpers for the unit tests.
+#[cfg(all(test, feature = "std"))]
+pub(crate) mod test_util {
+    use std::sync::mpsc::{channel, RecvTimeoutError};
+    use std::time::Duration;
+
+    /// Runs `f` on its own thread. If it takes more than ten seconds, the
+    /// whole test program stops with a failure: a search or chain walk that
+    /// loops forever would otherwise keep the test run waiting for good.
+    pub fn time_limited<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+        let (done, finished) = channel();
+        let worker = std::thread::spawn(move || {
+            let result = f();
+            let _ = done.send(());
+            result
+        });
+        if let Err(RecvTimeoutError::Timeout) = finished.recv_timeout(Duration::from_secs(10)) {
+            eprintln!("a test ran for more than ten seconds; stopping");
+            std::process::exit(1);
+        }
+        match worker.join() {
+            Ok(result) => result,
+            Err(panic) => std::panic::resume_unwind(panic),
+        }
+    }
+}

@@ -259,7 +259,7 @@ pub fn print_result(m: &Match<'_>) {
     );
 }
 
-#[cfg(all(test, feature = "std"))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::meta::Metadata;
@@ -277,20 +277,23 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "std")]
     #[test]
     fn verbose_matching_prints_the_time_difference() {
-        let mut config = Config::esp_32();
-        config.verbose = true;
-        let ((), captured) = crate::out::capture(|| {
-            let mut matcher = Matcher::new(&config, |_: &Match<'_>| {});
-            matcher.match_single(&mut OneHit, 25, 1000);
+        crate::test_util::time_limited(|| {
+            let mut config = Config::esp_32();
+            config.verbose = true;
+            let ((), captured) = crate::out::capture(|| {
+                let mut matcher = Matcher::new(&config, |_: &Match<'_>| {});
+                matcher.match_single(&mut OneHit, 25, 1000);
+            });
+            assert!(
+                captured
+                    .stderr
+                    .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n"),
+                "{}",
+                captured.stderr
+            );
         });
-        assert!(
-            captured
-                .stderr
-                .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n"),
-            "{}",
-            captured.stderr
-        );
     }
 }

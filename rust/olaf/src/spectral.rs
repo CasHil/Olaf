@@ -184,16 +184,18 @@ mod tests {
 
     #[test]
     fn one_frame_per_hop_and_amplitudes_are_roots() {
-        let samples: Vec<f32> = (0..2048)
-            .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
-            .collect();
-        let power = frames(false, &samples, 8);
-        let amplitude = frames(true, &samples, 8);
-        assert_eq!(power.len(), 8);
-        assert_eq!(amplitude.len(), 8);
-        for (p, a) in power.iter().flatten().zip(amplitude.iter().flatten()) {
-            assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
-        }
-        assert!(power.iter().flatten().any(|&p| p > 1.0));
+        crate::test_util::time_limited(|| {
+            let samples: Vec<f32> = (0..2048)
+                .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
+                .collect();
+            let power = frames(false, &samples, 8);
+            let amplitude = frames(true, &samples, 8);
+            assert_eq!(power.len(), 8);
+            assert_eq!(amplitude.len(), 8);
+            for (p, a) in power.iter().flatten().zip(amplitude.iter().flatten()) {
+                assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
+            }
+            assert!(power.iter().flatten().any(|&p| p > 1.0));
+        });
     }
 }
