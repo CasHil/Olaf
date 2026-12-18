@@ -16,8 +16,8 @@ same files on disk, checked against the C or Zig build.
 | ESP32 and memory configurations | `olaf_config_esp_32`, `olaf_config_mem` | done | 1 |
 | ESP32 firmware: INMP441 matcher with LED, UDP microphone streamer | `targets/ESP32/*` (Arduino) | done for ESP32 and ESP32-C3 (C3 run in QEMU; classic ESP32 and Wi-Fi need a board) | 2 |
 | Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | done (`rust/wasm`) | 3 |
-| Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | to do | 4 |
-| Offline inspector WASM | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | to do | 4 |
+| Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | done (`rust/olaf/src/gbr*`, `gabor*`, `log_peaks.rs`, `geometry.rs`) | 4 |
+| Offline inspector WASM (same exports, so `analysis-worker.js` and `olaf_inspector_wasm_test.mjs` run unchanged) | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | done (`rust/wasm-inspector`) | 4 |
 | C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | to do | 5 |
 | Desktop CLI `olaf`: store, query, print, delete, has, dedup, stats, cache, store_cached, clear, config, to_raw, to_wav, folders, lists, `--with-ids`, fragments, JSON/CSV/human output, JSON config with presets | `targets/cli` (Zig) | to do | 6 |
 | Audio decoding for the desktop CLI | vendored FFmpeg n9.1 audio subset (LGPL) | to do | 6 |
@@ -53,7 +53,19 @@ same files on disk, checked against the C or Zig build.
    Zig's libc `qsort`, an unstable pdqsort that orders tied event points and
    results its own way (`rust/olaf/src/zig_sort.rs`). See `rust/wasm/README.md`.
 4. **Gabor.** Port gbr and the Gabor pipeline. Check: byte-identical output
-   against the C build for every preset over the test corpus.
+   against the C build for every preset over the test corpus. Done:
+   `rust/bench/gabor/gabor_check.sh` compares the diagnostics (every
+   spectrum, peak and fingerprint), cache files and store, query (file and
+   live) and delete runs on excerpts and 4% faster excerpts for gabor-pair,
+   gabor-triplet and robust: 123 of 123 outputs identical.
+   `rust/wasm-inspector/check.sh` compares the inspector module with the C
+   one import call for import call, for all five presets: 240 of 240 runs
+   identical. gbr's resampler, coefficient visitor and Olaf FFT adapter are
+   not ported because Olaf never calls them. gbr's PFFFT needed complex and
+   backward transforms and, on wasm32, the scalar path
+   (`rust/bench/gabor/pffft_check.sh`). The CLI wires the presets in phase 6
+   (`olaf::gabor::GaborConfig::apply_preset`, `gabor::run`,
+   `gabor::diagnostics`).
 5. **C ABI.** A `cdylib` exporting the functions the Python wrapper uses.
    Check: the wrapper's example produces the same output with either library.
 6. **Desktop CLI.** Port the Zig CLI command by command. Check: record the Zig

@@ -48,7 +48,7 @@ pub use grid::{Grid, GridConfig, GridFrame};
 /// The math functions gbr calls. With the standard library they are the
 /// platform's (glibc on Linux, as the C build), without it `libm`'s, which
 /// match the musl-derived ones of C builds for WebAssembly.
-pub(crate) mod m {
+pub mod m {
     #[cfg(feature = "std")]
     mod platform {
         extern "C" {
@@ -60,6 +60,7 @@ pub(crate) mod m {
     macro_rules! unary {
         ($($name:ident => $std:ident),* $(,)?) => {$(
             #[inline]
+            #[must_use]
             pub fn $name(x: f64) -> f64 {
                 #[cfg(feature = "std")]
                 let r = x.$std();
@@ -73,6 +74,7 @@ pub(crate) mod m {
            cos => cos, sin => sin, round => round, rint => round_ties_even);
 
     #[inline]
+    #[must_use]
     pub fn erf(x: f64) -> f64 {
         #[cfg(feature = "std")]
         // SAFETY: erf from the C library is a pure function.
@@ -83,6 +85,7 @@ pub(crate) mod m {
     }
 
     #[inline]
+    #[must_use]
     pub fn erfc(x: f64) -> f64 {
         #[cfg(feature = "std")]
         // SAFETY: erfc from the C library is a pure function.
@@ -94,18 +97,21 @@ pub(crate) mod m {
 
     /// `fmod`: Rust's `%` on floats is the exact C remainder.
     #[inline]
+    #[must_use]
     pub fn fmod(a: f64, b: f64) -> f64 {
         a % b
     }
 
     /// `ldexp`: an exact scaling by a power of two.
     #[inline]
+    #[must_use]
     pub fn ldexp(x: f64, e: i32) -> f64 {
         libm::scalbn(x, e)
     }
 
     /// `sqrtf`, correctly rounded everywhere.
     #[inline]
+    #[must_use]
     pub fn sqrtf(x: f32) -> f32 {
         libm::sqrtf(x)
     }

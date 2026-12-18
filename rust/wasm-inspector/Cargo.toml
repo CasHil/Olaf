@@ -1,0 +1,32 @@
+[package]
+name = "olaf-wasm-inspector"
+version = "0.1.0"
+edition = "2021"
+description = "The offline inspector module olaf-inspector.wasm in Rust: the exports and imports of upstream's olaf_wasm_inspector.c, on the no_std core"
+license = "AGPL-3.0-or-later"
+publish = false
+
+# Its own workspace: it builds for wasm32-unknown-unknown, with the olaf
+# crate's std feature off.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+olaf = { path = "../olaf", default-features = false }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+# A new crate: pedantic from the start (CI runs clippy with -D warnings).
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"

@@ -168,6 +168,18 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
 
     /// Matches one batch of fingerprints, printing interim results and
     /// forgetting old matches when the settings ask for it.
+    /// Matches one fingerprint key with anchor hop `query_t1`
+    /// (`olaf_fp_matcher_match_single_fingerprint`), without printing or
+    /// ageing results.
+    pub fn match_single_fingerprint<I: Index + ?Sized>(
+        &mut self,
+        db: &mut I,
+        query_t1: u32,
+        key: u64,
+    ) {
+        self.match_single(db, query_t1, key);
+    }
+
     pub fn match_fingerprints<I: Index + ?Sized>(
         &mut self,
         db: &mut I,
