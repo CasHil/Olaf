@@ -103,7 +103,8 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: rust/olaf-ffi/Cargo.toml
-          command-arguments: --config rust/olaf/deny.toml
+          # One argument: the action passes this input as a single word.
+          command-arguments: --config=rust/olaf/deny.toml
 
   # libolaf.so in Rust: upstream's Python wrapper, built once against the C
   # headers, run with the C library and with the Rust one, compared byte for
