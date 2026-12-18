@@ -1,0 +1,18 @@
+$ olaf store_cached missing.csv
+[exit 0]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          0
+> Number of items in databases: 0
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+           0	0.000s	     0fps	0.000fps/s	'(null)'
+Number of songs (#):	1
+Total duration (s):	0.000
+Avg prints/s (fp/s):	-nan
+
+[exit 0]

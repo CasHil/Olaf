@@ -200,7 +200,8 @@ impl Config {
     }
 
     fn matcher_error(&self) -> Option<&'static str> {
-        let blocks = |s: f32| s as f64 * self.audio_sample_rate as f64 / self.audio_step_size as f64;
+        let blocks =
+            |s: f32| s as f64 * self.audio_sample_rate as f64 / self.audio_step_size as f64;
         if self.audio_sample_rate <= 0 || self.audio_step_size <= 0 {
             return Some("audioSampleRate and audioStepSize must be positive");
         }
@@ -239,7 +240,9 @@ impl Config {
 
     /// The first problem with these settings, as `olaf_config_error` reports it.
     pub fn error(&self) -> Option<&'static str> {
-        self.ep_error().or_else(|| self.fp_error()).or_else(|| self.matcher_error())
+        self.ep_error()
+            .or_else(|| self.fp_error())
+            .or_else(|| self.matcher_error())
     }
 
     /// Prints the problem like `olaf_config_check` and returns whether the

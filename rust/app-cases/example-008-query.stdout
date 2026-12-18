@@ -1,0 +1,2 @@
+$ olaf query --format json excerpt.mp3
+[exit 214]

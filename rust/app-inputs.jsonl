@@ -1,0 +1,38 @@
+{"name": "no-arguments", "args": []}
+{"name": "unknown-command", "args": ["frobnicate"]}
+{"name": "name-to-id-text", "args": ["name_to_id", "drese-midi.mp3"]}
+{"name": "name-to-id-number", "args": ["name_to_id", "1051039"]}
+{"name": "name-to-id-leading-zero", "args": ["name_to_id", "01051039"]}
+{"name": "name-to-id-too-large", "args": ["name_to_id", "4294967296"]}
+{"name": "name-to-id-max", "args": ["name_to_id", "4294967295"]}
+{"name": "name-to-id-unicode", "args": ["name_to_id", "Café del Mar – Ünïcödé 🎵.flac"]}
+{"name": "print-drese", "args": ["print", "@drese-midi", "drese-midi.ogg"]}
+{"name": "print-vibe-ace", "args": ["print", "@vibe-ace", "vibe-ace.ogg"]}
+{"name": "print-hungarian", "args": ["print", "@hungarian-dance", "hungarian-dance.ogg"]}
+{"name": "print-trumpet", "args": ["print", "@solo-trumpet", "solo-trumpet.ogg"]}
+{"name": "print-empty-audio", "args": ["print", "@empty", "empty.raw"]}
+{"name": "print-odd-bytes", "args": ["print", "@odd", "odd.raw"]}
+{"name": "print-missing-file", "args": ["print", "does-not-exist.raw", "x.mp3"]}
+{"name": "print-odd-arguments", "args": ["print", "@drese-midi"]}
+{"name": "stats-without-index", "args": ["nodb", "stats"]}
+{"name": "stats-empty-index", "args": ["stats"]}
+{"name": "stats-without-home", "args": ["nohome", "stats"]}
+{"name": "query-without-index", "args": ["nodb", "query", "@drese-midi:5:5", "q.ogg"]}
+{"name": "query-empty-index", "args": ["query", "@drese-midi:5:5", "q.ogg"]}
+{"name": "has-without-index", "args": ["nodb", "has", "a.mp3"]}
+{"name": "store-query-stats", "args": ["store", "@drese-midi", "drese-midi.ogg", "@vibe-ace", "vibe-ace.ogg", "@hungarian-dance", "hungarian-dance.ogg", "@solo-trumpet", "solo-trumpet.ogg", "--", "query", "@drese-midi:5:5", "q1.ogg", "@vibe-ace:12:6", "q2.ogg", "@hungarian-dance:3:10", "q3.ogg", "@solo-trumpet:1:4", "q4.ogg", "--", "stats", "--", "has", "drese-midi.ogg", "vibe-ace.ogg", "unknown.ogg"]}
+{"name": "store-numeric-ids", "args": ["store", "@drese-midi", "1051039", "@vibe-ace", "0042", "--", "has", "1051039", "0042", "--", "query", "@vibe-ace:4:6", "q.mp3", "--", "stats"]}
+{"name": "store-unicode-path", "args": ["store", "@solo-trumpet", "Trompette – Ünïcödé 🎺.ogg", "--", "stats", "--", "query", "@solo-trumpet:2:5", "q.ogg"]}
+{"name": "store-long-path", "args": ["store", "@solo-trumpet", "/music/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/very-long-directory-name/trumpet.ogg", "--", "stats"]}
+{"name": "store-twice-same-name", "args": ["store", "@drese-midi", "same.ogg", "--", "store", "@vibe-ace", "same.ogg", "--", "stats", "--", "query", "@vibe-ace:2:5", "q"]}
+{"name": "store-missing-file", "args": ["store", "@drese-midi", "a.ogg", "missing.raw", "b.ogg", "--", "stats"]}
+{"name": "store-odd-arguments", "args": ["store", "@drese-midi", "a.ogg", "@vibe-ace", "--", "stats"]}
+{"name": "store-empty-audio", "args": ["store", "@empty", "empty.ogg", "--", "stats", "--", "has", "empty.ogg"]}
+{"name": "delete-then-query", "args": ["store", "@drese-midi", "drese-midi.ogg", "@vibe-ace", "vibe-ace.ogg", "--", "delete", "@drese-midi", "drese-midi.ogg", "--", "stats", "--", "query", "@drese-midi:5:5", "q.ogg", "--", "query", "@vibe-ace:5:5", "q.ogg"]}
+{"name": "delete-unknown", "args": ["store", "@drese-midi", "drese-midi.ogg", "--", "delete", "@vibe-ace", "vibe-ace.ogg", "--", "stats"]}
+{"name": "query-stdin-streaming", "args": ["store", "@vibe-ace", "vibe-ace.ogg", "@drese-midi", "drese-midi.ogg", "--", "stdin=@vibe-ace:2:16", "query"]}
+{"name": "query-noise-of-other-track", "args": ["store", "@drese-midi", "drese-midi.ogg", "--", "query", "@hungarian-dance:0:10", "q.ogg", "@solo-trumpet", "t.ogg"]}
+{"name": "query-several-references", "args": ["store", "@drese-midi", "d.ogg", "@vibe-ace", "v.ogg", "@hungarian-dance", "h.ogg", "@solo-trumpet", "s.ogg", "--", "query", "@hungarian-dance", "full.ogg", "@vibe-ace", "full2.ogg"]}
+{"name": "store-cached-from-print", "args": ["tofile=cache.csv", "print", "@solo-trumpet", "solo-trumpet.ogg", "--", "store_cached", "cache.csv", "--", "stats", "--", "query", "@solo-trumpet:2:5", "q.ogg"]}
+{"name": "store-cached-missing", "args": ["store_cached", "missing.csv", "--", "stats"]}
+{"name": "without-home-store", "args": ["nohome", "store", "@solo-trumpet", "s.ogg", "--", "nohome", "stats"]}

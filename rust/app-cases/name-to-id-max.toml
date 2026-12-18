@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["name_to_id", "4294967295"]
+status.code = 0
+fs.sandbox = true

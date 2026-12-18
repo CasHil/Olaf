@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["name_to_id", "Café del Mar – Ünïcödé 🎵.flac"]
+status.code = 0
+fs.sandbox = true

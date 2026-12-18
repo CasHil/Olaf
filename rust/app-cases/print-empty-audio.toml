@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "@empty", "empty.raw"]
+status.code = 0
+fs.sandbox = true

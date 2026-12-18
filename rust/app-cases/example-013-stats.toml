@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["stats", "--limit", "20"]
+status.code = 0
+fs.sandbox = true

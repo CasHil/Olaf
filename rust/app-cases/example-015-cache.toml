@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["cache", "--threads", "4", "music/"]
+status.code = 0
+fs.sandbox = true

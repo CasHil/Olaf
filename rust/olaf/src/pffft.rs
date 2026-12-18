@@ -11,38 +11,206 @@
 //! Swarztrauber. FFTPACK license, see `src/vendored/pffft/pffft.h`.
 
 use std::hint::black_box;
-use std::ops::{Add, Mul, Sub};
 
-/// Four lanes, the `v4sf` of PFFFT's SSE path.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-#[repr(C, align(16))]
-struct V4([f32; 4]);
+/// Four lanes, the `v4sf` of PFFFT's SSE path. On x86-64 it is an SSE
+/// register, as in C; elsewhere four floats. Both give the same results,
+/// since every operation is a per-lane IEEE single-precision operation.
+#[cfg(target_arch = "x86_64")]
+mod lanes {
+    use std::arch::x86_64::*;
+    use std::ops::{Add, Mul, Sub};
 
-impl Add for V4 {
-    type Output = V4;
-    #[inline(always)]
-    fn add(self, b: V4) -> V4 {
-        V4([self.0[0] + b.0[0], self.0[1] + b.0[1], self.0[2] + b.0[2], self.0[3] + b.0[3]])
+    #[derive(Clone, Copy, Debug)]
+    #[repr(transparent)]
+    pub struct V4(pub __m128);
+
+    impl Default for V4 {
+        #[inline(always)]
+        fn default() -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_setzero_ps() })
+        }
+    }
+    impl V4 {
+        #[inline(always)]
+        pub fn splat(f: f32) -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_set1_ps(f) })
+        }
+        #[inline(always)]
+        pub fn load(p: &[f32]) -> V4 {
+            assert!(p.len() >= 4);
+            // SAFETY: four floats are readable at p.
+            V4(unsafe { _mm_loadu_ps(p.as_ptr()) })
+        }
+        #[inline(always)]
+        pub fn store(self, p: &mut [f32]) {
+            assert!(p.len() >= 4);
+            // SAFETY: four floats are writable at p.
+            unsafe { _mm_storeu_ps(p.as_mut_ptr(), self.0) }
+        }
+        #[inline(always)]
+        pub fn to_array(self) -> [f32; 4] {
+            let mut a = [0f32; 4];
+            self.store(&mut a);
+            a
+        }
+        #[inline(always)]
+        pub fn set_lane0(&mut self, f: f32) {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            self.0 = unsafe { _mm_move_ss(self.0, _mm_set_ss(f)) };
+        }
+        /// `INTERLEAVE2`.
+        #[inline(always)]
+        pub fn interleave2(a: V4, b: V4) -> (V4, V4) {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            unsafe { (V4(_mm_unpacklo_ps(a.0, b.0)), V4(_mm_unpackhi_ps(a.0, b.0))) }
+        }
+        /// `VSWAPHL(a, b)`: low half of `b`, high half of `a`.
+        #[inline(always)]
+        pub fn swap_hl(a: V4, b: V4) -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_shuffle_ps::<0b11_10_01_00>(b.0, a.0) })
+        }
+        /// `VTRANSPOSE4` (`_MM_TRANSPOSE4_PS`).
+        #[inline(always)]
+        pub fn transpose4(x0: &mut V4, x1: &mut V4, x2: &mut V4, x3: &mut V4) {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            unsafe {
+                let t0 = _mm_unpacklo_ps(x0.0, x1.0);
+                let t2 = _mm_unpacklo_ps(x2.0, x3.0);
+                let t1 = _mm_unpackhi_ps(x0.0, x1.0);
+                let t3 = _mm_unpackhi_ps(x2.0, x3.0);
+                x0.0 = _mm_movelh_ps(t0, t2);
+                x1.0 = _mm_movehl_ps(t2, t0);
+                x2.0 = _mm_movelh_ps(t1, t3);
+                x3.0 = _mm_movehl_ps(t3, t1);
+            }
+        }
+    }
+    impl Add for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn add(self, b: V4) -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_add_ps(self.0, b.0) })
+        }
+    }
+    impl Sub for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn sub(self, b: V4) -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_sub_ps(self.0, b.0) })
+        }
+    }
+    impl Mul for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn mul(self, b: V4) -> V4 {
+            // SAFETY: SSE is part of the x86-64 baseline.
+            V4(unsafe { _mm_mul_ps(self.0, b.0) })
+        }
     }
 }
-impl Sub for V4 {
-    type Output = V4;
-    #[inline(always)]
-    fn sub(self, b: V4) -> V4 {
-        V4([self.0[0] - b.0[0], self.0[1] - b.0[1], self.0[2] - b.0[2], self.0[3] - b.0[3]])
+
+#[cfg(not(target_arch = "x86_64"))]
+mod lanes {
+    use std::ops::{Add, Mul, Sub};
+
+    #[derive(Clone, Copy, Debug, Default)]
+    #[repr(C, align(16))]
+    pub struct V4(pub [f32; 4]);
+
+    impl V4 {
+        #[inline(always)]
+        pub fn splat(f: f32) -> V4 {
+            V4([f; 4])
+        }
+        #[inline(always)]
+        pub fn load(p: &[f32]) -> V4 {
+            V4([p[0], p[1], p[2], p[3]])
+        }
+        #[inline(always)]
+        pub fn store(self, p: &mut [f32]) {
+            p[..4].copy_from_slice(&self.0);
+        }
+        #[inline(always)]
+        pub fn to_array(self) -> [f32; 4] {
+            self.0
+        }
+        #[inline(always)]
+        pub fn set_lane0(&mut self, f: f32) {
+            self.0[0] = f;
+        }
+        #[inline(always)]
+        pub fn interleave2(a: V4, b: V4) -> (V4, V4) {
+            let (a, b) = (a.0, b.0);
+            (V4([a[0], b[0], a[1], b[1]]), V4([a[2], b[2], a[3], b[3]]))
+        }
+        #[inline(always)]
+        pub fn swap_hl(a: V4, b: V4) -> V4 {
+            V4([b.0[0], b.0[1], a.0[2], a.0[3]])
+        }
+        #[inline(always)]
+        pub fn transpose4(x0: &mut V4, x1: &mut V4, x2: &mut V4, x3: &mut V4) {
+            let (a, b, c, d) = (x0.0, x1.0, x2.0, x3.0);
+            *x0 = V4([a[0], b[0], c[0], d[0]]);
+            *x1 = V4([a[1], b[1], c[1], d[1]]);
+            *x2 = V4([a[2], b[2], c[2], d[2]]);
+            *x3 = V4([a[3], b[3], c[3], d[3]]);
+        }
+    }
+    impl Add for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn add(self, b: V4) -> V4 {
+            V4(std::array::from_fn(|i| self.0[i] + b.0[i]))
+        }
+    }
+    impl Sub for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn sub(self, b: V4) -> V4 {
+            V4(std::array::from_fn(|i| self.0[i] - b.0[i]))
+        }
+    }
+    impl Mul for V4 {
+        type Output = V4;
+        #[inline(always)]
+        fn mul(self, b: V4) -> V4 {
+            V4(std::array::from_fn(|i| self.0[i] * b.0[i]))
+        }
     }
 }
-impl Mul for V4 {
-    type Output = V4;
-    #[inline(always)]
-    fn mul(self, b: V4) -> V4 {
-        V4([self.0[0] * b.0[0], self.0[1] * b.0[1], self.0[2] * b.0[2], self.0[3] * b.0[3]])
-    }
+
+use lanes::V4;
+
+/// Unchecked read of `$s[$i]`. Each kernel asserts its buffer sizes once on
+/// entry; the FFTPACK index arithmetic keeps every access inside them, as in C.
+macro_rules! rd {
+    ($s:expr, $i:expr) => {{
+        let i = $i;
+        debug_assert!(i < $s.len());
+        // SAFETY: see the size assertion at the top of the kernel.
+        unsafe { *$s.get_unchecked(i) }
+    }};
+}
+
+/// Unchecked write of `$s[$i] = $v`, under the same guarantee as `rd!`.
+macro_rules! wr {
+    ($s:expr, $i:expr, $v:expr) => {{
+        let i = $i;
+        let v = $v;
+        debug_assert!(i < $s.len());
+        // SAFETY: see the size assertion at the top of the kernel.
+        unsafe { *$s.get_unchecked_mut(i) = v }
+    }};
 }
 
 #[inline(always)]
 fn splat(f: f32) -> V4 {
-    V4([f; 4])
+    V4::splat(f)
 }
 
 /// `VCPLXMUL`: (ar + i ai) × (br + i bi).
@@ -65,35 +233,16 @@ fn cplx_mul_conj(ar: &mut V4, ai: &mut V4, br: V4, bi: V4) {
     *ai = *ai - tmp;
 }
 
-/// `INTERLEAVE2` (`_mm_unpacklo_ps`, `_mm_unpackhi_ps`).
-#[inline(always)]
-fn interleave2(a: V4, b: V4) -> (V4, V4) {
-    (V4([a.0[0], b.0[0], a.0[1], b.0[1]]), V4([a.0[2], b.0[2], a.0[3], b.0[3]]))
-}
-
-/// `VSWAPHL(a, b)`: low half of `b`, high half of `a`.
-#[inline(always)]
-fn swap_hl(a: V4, b: V4) -> V4 {
-    V4([b.0[0], b.0[1], a.0[2], a.0[3]])
-}
-
-/// `VTRANSPOSE4` (`_MM_TRANSPOSE4_PS`).
-#[inline(always)]
-fn transpose4(x0: &mut V4, x1: &mut V4, x2: &mut V4, x3: &mut V4) {
-    let (a, b, c, d) = (x0.0, x1.0, x2.0, x3.0);
-    *x0 = V4([a[0], b[0], c[0], d[0]]);
-    *x1 = V4([a[1], b[1], c[1], d[1]]);
-    *x2 = V4([a[2], b[2], c[2], d[2]]);
-    *x3 = V4([a[3], b[3], c[3], d[3]]);
-}
-
 fn radf2(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32]) {
+    let need = 2 * l1 * ido;
+    assert!(cc.len() >= need && ch.len() >= need);
+    assert!(ido < 2 || wa1.len() >= ido - 1);
     let l1ido = l1 * ido;
     let mut k = 0;
     while k < l1ido {
-        let (a, b) = (cc[k], cc[k + l1ido]);
-        ch[2 * k] = a + b;
-        ch[2 * (k + ido) - 1] = a - b;
+        let (a, b) = (rd!(cc, k), rd!(cc, k + l1ido));
+        wr!(ch, 2 * k, a + b);
+        wr!(ch, 2 * (k + ido) - 1, a - b);
         k += ido;
     }
     if ido < 2 {
@@ -104,13 +253,18 @@ fn radf2(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32]) {
         while k < l1ido {
             let mut i = 2;
             while i < ido {
-                let (mut tr2, mut ti2) = (cc[i - 1 + k + l1ido], cc[i + k + l1ido]);
-                let (br, bi) = (cc[i - 1 + k], cc[i + k]);
-                cplx_mul_conj(&mut tr2, &mut ti2, splat(wa1[i - 2]), splat(wa1[i - 1]));
-                ch[i + 2 * k] = bi + ti2;
-                ch[2 * (k + ido) - i] = ti2 - bi;
-                ch[i - 1 + 2 * k] = br + tr2;
-                ch[2 * (k + ido) - i - 1] = br - tr2;
+                let (mut tr2, mut ti2) = (rd!(cc, i - 1 + k + l1ido), rd!(cc, i + k + l1ido));
+                let (br, bi) = (rd!(cc, i - 1 + k), rd!(cc, i + k));
+                cplx_mul_conj(
+                    &mut tr2,
+                    &mut ti2,
+                    splat(rd!(wa1, i - 2)),
+                    splat(rd!(wa1, i - 1)),
+                );
+                wr!(ch, i + 2 * k, bi + ti2);
+                wr!(ch, 2 * (k + ido) - i, ti2 - bi);
+                wr!(ch, i - 1 + 2 * k, br + tr2);
+                wr!(ch, 2 * (k + ido) - i - 1, br - tr2);
                 i += 2;
             }
             k += ido;
@@ -121,25 +275,33 @@ fn radf2(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32]) {
     }
     let mut k = 0;
     while k < l1ido {
-        ch[2 * k + ido] = splat(-1.0) * cc[ido - 1 + k + l1ido];
-        ch[2 * k + ido - 1] = cc[k + ido - 1];
+        wr!(ch, 2 * k + ido, splat(-1.0) * rd!(cc, ido - 1 + k + l1ido));
+        wr!(ch, 2 * k + ido - 1, rd!(cc, k + ido - 1));
         k += ido;
     }
 }
 
 fn radf4(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32], wa2: &[f32], wa3: &[f32]) {
+    let need = 4 * l1 * ido;
+    assert!(cc.len() >= need && ch.len() >= need);
+    assert!(ido < 2 || (wa1.len() >= ido - 1 && wa2.len() >= ido - 1 && wa3.len() >= ido - 1));
     #[allow(clippy::excessive_precision)]
     const MINUS_HSQT2: f32 = -0.7071067811865475;
     let l1ido = l1 * ido;
     let (mut c, mut h) = (0, 0);
     while c < l1ido {
-        let (a0, a1, a2, a3) = (cc[c], cc[c + l1ido], cc[c + 2 * l1ido], cc[c + 3 * l1ido]);
+        let (a0, a1, a2, a3) = (
+            rd!(cc, c),
+            rd!(cc, c + l1ido),
+            rd!(cc, c + 2 * l1ido),
+            rd!(cc, c + 3 * l1ido),
+        );
         let tr1 = a1 + a3;
         let tr2 = a0 + a2;
-        ch[h + 2 * ido - 1] = a0 - a2;
-        ch[h + 2 * ido] = a3 - a1;
-        ch[h] = tr1 + tr2;
-        ch[h + 4 * ido - 1] = tr2 - tr1;
+        wr!(ch, h + 2 * ido - 1, a0 - a2);
+        wr!(ch, h + 2 * ido, a3 - a1);
+        wr!(ch, h, tr1 + tr2);
+        wr!(ch, h + 4 * ido - 1, tr2 - tr1);
         c += ido;
         h += 4 * ido;
     }
@@ -153,29 +315,44 @@ fn radf4(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32], wa2: &[f3
             while i < ido {
                 let ic = ido - i;
                 let p = k + i - 1; // pc[0]
-                let (mut cr2, mut ci2) = (cc[p + l1ido], cc[p + l1ido + 1]);
-                cplx_mul_conj(&mut cr2, &mut ci2, splat(wa1[i - 2]), splat(wa1[i - 1]));
-                let (mut cr3, mut ci3) = (cc[p + 2 * l1ido], cc[p + 2 * l1ido + 1]);
-                cplx_mul_conj(&mut cr3, &mut ci3, splat(wa2[i - 2]), splat(wa2[i - 1]));
-                let (mut cr4, mut ci4) = (cc[p + 3 * l1ido], cc[p + 3 * l1ido + 1]);
-                cplx_mul_conj(&mut cr4, &mut ci4, splat(wa3[i - 2]), splat(wa3[i - 1]));
+                let (mut cr2, mut ci2) = (rd!(cc, p + l1ido), rd!(cc, p + l1ido + 1));
+                cplx_mul_conj(
+                    &mut cr2,
+                    &mut ci2,
+                    splat(rd!(wa1, i - 2)),
+                    splat(rd!(wa1, i - 1)),
+                );
+                let (mut cr3, mut ci3) = (rd!(cc, p + 2 * l1ido), rd!(cc, p + 2 * l1ido + 1));
+                cplx_mul_conj(
+                    &mut cr3,
+                    &mut ci3,
+                    splat(rd!(wa2, i - 2)),
+                    splat(rd!(wa2, i - 1)),
+                );
+                let (mut cr4, mut ci4) = (rd!(cc, p + 3 * l1ido), rd!(cc, p + 3 * l1ido + 1));
+                cplx_mul_conj(
+                    &mut cr4,
+                    &mut ci4,
+                    splat(rd!(wa3, i - 2)),
+                    splat(rd!(wa3, i - 1)),
+                );
 
                 let tr1 = cr2 + cr4;
                 let tr4 = cr4 - cr2;
-                let tr2 = cc[p] + cr3;
-                let tr3 = cc[p] - cr3;
-                ch[i - 1 + 4 * k] = tr1 + tr2;
-                ch[ic - 1 + 4 * k + 3 * ido] = tr2 - tr1;
+                let tr2 = rd!(cc, p) + cr3;
+                let tr3 = rd!(cc, p) - cr3;
+                wr!(ch, i - 1 + 4 * k, tr1 + tr2);
+                wr!(ch, ic - 1 + 4 * k + 3 * ido, tr2 - tr1);
                 let ti1 = ci2 + ci4;
                 let ti4 = ci2 - ci4;
-                ch[i - 1 + 4 * k + 2 * ido] = ti4 + tr3;
-                ch[ic - 1 + 4 * k + ido] = tr3 - ti4;
-                let ti2 = cc[p + 1] + ci3;
-                let ti3 = cc[p + 1] - ci3;
-                ch[i + 4 * k] = ti1 + ti2;
-                ch[ic + 4 * k + 3 * ido] = ti1 - ti2;
-                ch[i + 4 * k + 2 * ido] = tr4 + ti3;
-                ch[ic + 4 * k + ido] = tr4 - ti3;
+                wr!(ch, i - 1 + 4 * k + 2 * ido, ti4 + tr3);
+                wr!(ch, ic - 1 + 4 * k + ido, tr3 - ti4);
+                let ti2 = rd!(cc, p + 1) + ci3;
+                let ti3 = rd!(cc, p + 1) - ci3;
+                wr!(ch, i + 4 * k, ti1 + ti2);
+                wr!(ch, ic + 4 * k + 3 * ido, ti1 - ti2);
+                wr!(ch, i + 4 * k + 2 * ido, tr4 + ti3);
+                wr!(ch, ic + 4 * k + ido, tr4 - ti3);
                 i += 2;
             }
             k += ido;
@@ -186,14 +363,17 @@ fn radf4(ido: usize, l1: usize, cc: &[V4], ch: &mut [V4], wa1: &[f32], wa2: &[f3
     }
     let mut k = 0;
     while k < l1ido {
-        let (a, b) = (cc[ido - 1 + k + l1ido], cc[ido - 1 + k + 3 * l1ido]);
-        let (c, d) = (cc[ido - 1 + k], cc[ido - 1 + k + 2 * l1ido]);
+        let (a, b) = (
+            rd!(cc, ido - 1 + k + l1ido),
+            rd!(cc, ido - 1 + k + 3 * l1ido),
+        );
+        let (c, d) = (rd!(cc, ido - 1 + k), rd!(cc, ido - 1 + k + 2 * l1ido));
         let ti1 = splat(MINUS_HSQT2) * (a + b);
         let tr1 = splat(MINUS_HSQT2) * (b - a);
-        ch[ido - 1 + 4 * k] = tr1 + c;
-        ch[ido - 1 + 4 * k + 2 * ido] = c - tr1;
-        ch[4 * k + ido] = ti1 - d;
-        ch[4 * k + 3 * ido] = ti1 + d;
+        wr!(ch, ido - 1 + 4 * k, tr1 + c);
+        wr!(ch, ido - 1 + 4 * k + 2 * ido, c - tr1);
+        wr!(ch, 4 * k + ido, ti1 - d);
+        wr!(ch, 4 * k + 3 * ido, ti1 + d);
         k += ido;
     }
 }
@@ -203,7 +383,7 @@ fn decompose(n: usize) -> Vec<usize> {
     let mut factors = Vec::new();
     let mut nl = n;
     for ntry in [4, 2, 3, 5] {
-        while nl != 1 && nl % ntry == 0 {
+        while nl != 1 && nl.is_multiple_of(ntry) {
             factors.push(ntry);
             nl /= ntry;
             if ntry == 2 && factors.len() != 1 {
@@ -260,7 +440,7 @@ impl Pffft {
     /// A plan for `n` real samples, or `None` when `n` is not a multiple of 32
     /// or has factors other than 2 and 4 after dividing by 4.
     pub fn new(n: usize) -> Option<Pffft> {
-        if n == 0 || n % 32 != 0 {
+        if n == 0 || !n.is_multiple_of(32) {
             return None;
         }
         let ncvec = n / 2 / 4;
@@ -274,7 +454,7 @@ impl Pffft {
                 ef[(2 * (i * 3 + m) + 1) * 4 + j] = black_box(a).sin();
             }
         }
-        let e = ef.chunks_exact(4).map(|c| V4([c[0], c[1], c[2], c[3]])).collect();
+        let e = ef.chunks_exact(4).map(V4::load).collect();
         let factors = decompose(n / 4);
         if factors.iter().product::<usize>() != n / 4 || factors.iter().any(|&f| f != 2 && f != 4) {
             return None;
@@ -298,7 +478,7 @@ impl Pffft {
         let nv = ncvec * 2;
         // Load the input as four-lane vectors.
         for (v, c) in self.work1.iter_mut().zip(input.chunks_exact(4)) {
-            *v = V4([c[0], c[1], c[2], c[3]]);
+            *v = V4::load(c);
         }
         // rfftf1_ps over n/4 "samples" of four lanes each.
         let len = nv;
@@ -310,17 +490,34 @@ impl Pffft {
             let l1 = l2 / ip;
             let ido = len / l2;
             iw -= (ip - 1) * ido;
-            let (src, dst) = if in_is_1 { (&self.work1, &mut self.work2) } else { (&self.work2, &mut self.work1) };
+            let (src, dst) = if in_is_1 {
+                (&self.work1, &mut self.work2)
+            } else {
+                (&self.work2, &mut self.work1)
+            };
             match ip {
-                4 => radf4(ido, l1, src, dst, &self.twiddle[iw..], &self.twiddle[iw + ido..], &self.twiddle[iw + 2 * ido..]),
+                4 => radf4(
+                    ido,
+                    l1,
+                    src,
+                    dst,
+                    &self.twiddle[iw..],
+                    &self.twiddle[iw + ido..],
+                    &self.twiddle[iw + 2 * ido..],
+                ),
                 _ => radf2(ido, l1, src, dst, &self.twiddle[iw..]),
             }
             l2 = l1;
             in_is_1 = !in_is_1;
         }
-        let (fft, fin) = if in_is_1 { (&self.work1, &mut self.work2) } else { (&self.work2, &mut self.work1) };
+        let (fft, fin) = if in_is_1 {
+            (&mut self.work1, &mut self.work2)
+        } else {
+            (&mut self.work2, &mut self.work1)
+        };
         real_finalize(ncvec, fft, fin, &self.e);
-        zreorder_forward(n, fin, output);
+        // The transform's own buffer is free again: reorder through it.
+        zreorder_forward(n, fin, fft, output);
     }
 }
 
@@ -329,8 +526,8 @@ fn real_finalize_4x4(in0: V4, in1: V4, input: &[V4], e: &[V4], out: &mut [V4]) {
     let (mut r0, mut i0) = (in0, in1);
     let (mut r1, mut i1, mut r2, mut i2, mut r3, mut i3) =
         (input[0], input[1], input[2], input[3], input[4], input[5]);
-    transpose4(&mut r0, &mut r1, &mut r2, &mut r3);
-    transpose4(&mut i0, &mut i1, &mut i2, &mut i3);
+    V4::transpose4(&mut r0, &mut r1, &mut r2, &mut r3);
+    V4::transpose4(&mut i0, &mut i1, &mut i2, &mut i3);
     cplx_mul(&mut r1, &mut i1, e[0], e[1]);
     cplx_mul(&mut r2, &mut i2, e[2], e[3]);
     cplx_mul(&mut r3, &mut i3, e[4], e[5]);
@@ -356,33 +553,39 @@ fn real_finalize_4x4(in0: V4, in1: V4, input: &[V4], e: &[V4], out: &mut [V4]) {
 
 fn real_finalize(ncvec: usize, input: &[V4], out: &mut [V4], e: &[V4]) {
     let dk = ncvec / 4;
-    let cr = input[0].0;
-    let ci = input[ncvec * 2 - 1].0;
+    let cr = input[0].to_array();
+    let ci = input[ncvec * 2 - 1].to_array();
     let zero = V4::default();
     let s = std::f32::consts::FRAC_1_SQRT_2;
     real_finalize_4x4(zero, zero, &input[1..], e, &mut out[0..8]);
 
     let xr0 = (cr[0] + cr[2]) + (cr[1] + cr[3]);
-    out[0].0[0] = xr0;
+    out[0].set_lane0(xr0);
     let xi0 = (cr[0] + cr[2]) - (cr[1] + cr[3]);
-    out[1].0[0] = xi0;
+    out[1].set_lane0(xi0);
     let xr2 = cr[0] - cr[2];
-    out[4].0[0] = xr2;
+    out[4].set_lane0(xr2);
     let xi2 = cr[3] - cr[1];
-    out[5].0[0] = xi2;
+    out[5].set_lane0(xi2);
     let xr1 = ci[0] + s * (ci[1] - ci[3]);
-    out[2].0[0] = xr1;
+    out[2].set_lane0(xr1);
     let xi1 = -ci[2] - s * (ci[1] + ci[3]);
-    out[3].0[0] = xi1;
+    out[3].set_lane0(xi1);
     let xr3 = ci[0] - s * (ci[1] - ci[3]);
-    out[6].0[0] = xr3;
+    out[6].set_lane0(xr3);
     let xi3 = ci[2] - s * (ci[1] + ci[3]);
-    out[7].0[0] = xi3;
+    out[7].set_lane0(xi3);
 
     let mut save = input[7];
     for k in 1..dk {
         let save_next = input[8 * k + 7];
-        real_finalize_4x4(save, input[8 * k], &input[8 * k + 1..], &e[k * 6..], &mut out[k * 8..k * 8 + 8]);
+        real_finalize_4x4(
+            save,
+            input[8 * k],
+            &input[8 * k + 1..],
+            &e[k * 6..],
+            &mut out[k * 8..k * 8 + 8],
+        );
         save = save_next;
     }
 }
@@ -392,38 +595,37 @@ fn real_finalize(ncvec: usize, input: &[V4], out: &mut [V4], e: &[V4]) {
 fn reversed_copy(count: usize, input: &[V4], stride: usize, out: &mut [V4], end: usize) {
     let mut o = end;
     let mut p = 0;
-    let (g0, mut g1) = interleave2(input[p], input[p + 1]);
+    let (g0, mut g1) = V4::interleave2(input[p], input[p + 1]);
     p += stride;
     o -= 1;
-    out[o] = swap_hl(g0, g1);
+    out[o] = V4::swap_hl(g0, g1);
     for _ in 1..count {
-        let (h0, h1) = interleave2(input[p], input[p + 1]);
+        let (h0, h1) = V4::interleave2(input[p], input[p + 1]);
         p += stride;
         o -= 1;
-        out[o] = swap_hl(g1, h0);
+        out[o] = V4::swap_hl(g1, h0);
         o -= 1;
-        out[o] = swap_hl(h0, h1);
+        out[o] = V4::swap_hl(h0, h1);
         g1 = h1;
     }
     o -= 1;
-    out[o] = swap_hl(g1, g0);
+    out[o] = V4::swap_hl(g1, g0);
 }
 
-fn zreorder_forward(n: usize, vin: &[V4], output: &mut [f32]) {
+fn zreorder_forward(n: usize, vin: &[V4], vout: &mut [V4], output: &mut [f32]) {
     let dk = n / 32;
-    let mut vout = vec![V4::default(); n / 4];
     for k in 0..dk {
-        let (a, b) = interleave2(vin[k * 8], vin[k * 8 + 1]);
+        let (a, b) = V4::interleave2(vin[k * 8], vin[k * 8 + 1]);
         vout[2 * k] = a;
         vout[2 * k + 1] = b;
-        let (a, b) = interleave2(vin[k * 8 + 4], vin[k * 8 + 5]);
+        let (a, b) = V4::interleave2(vin[k * 8 + 4], vin[k * 8 + 5]);
         vout[2 * (2 * dk + k)] = a;
         vout[2 * (2 * dk + k) + 1] = b;
     }
-    reversed_copy(dk, &vin[2..], 8, &mut vout, n / 8);
-    reversed_copy(dk, &vin[6..], 8, &mut vout, n / 4);
-    for (o, v) in output.chunks_exact_mut(4).zip(&vout) {
-        o.copy_from_slice(&v.0);
+    reversed_copy(dk, &vin[2..], 8, vout, n / 8);
+    reversed_copy(dk, &vin[6..], 8, vout, n / 4);
+    for (o, v) in output.chunks_exact_mut(4).zip(vout.iter()) {
+        v.store(o);
     }
 }
 
@@ -434,7 +636,9 @@ mod tests {
     #[test]
     fn matches_a_naive_dft() {
         let n = 1024;
-        let input: Vec<f32> = (0..n).map(|i| ((i * 37 % 101) as f32 / 50.0 - 1.0) * (i as f32 * 0.01).sin()).collect();
+        let input: Vec<f32> = (0..n)
+            .map(|i| ((i * 37 % 101) as f32 / 50.0 - 1.0) * (i as f32 * 0.01).sin())
+            .collect();
         let mut out = vec![0f32; n];
         Pffft::new(n).unwrap().forward(&input, &mut out);
         for k in [0usize, 1, 7, 100, 511] {
@@ -444,8 +648,15 @@ mod tests {
                 re += x as f64 * a.cos();
                 im += x as f64 * a.sin();
             }
-            let (gr, gi) = if k == 0 { (out[0] as f64, 0.0) } else { (out[2 * k] as f64, out[2 * k + 1] as f64) };
-            assert!((gr - re).abs() < 1e-2 && (gi - im).abs() < 1e-2, "bin {k}: {gr},{gi} vs {re},{im}");
+            let (gr, gi) = if k == 0 {
+                (out[0] as f64, 0.0)
+            } else {
+                (out[2 * k] as f64, out[2 * k + 1] as f64)
+            };
+            assert!(
+                (gr - re).abs() < 1e-2 && (gi - im).abs() < 1e-2,
+                "bin {k}: {gr},{gi} vs {re},{im}"
+            );
         }
     }
 }

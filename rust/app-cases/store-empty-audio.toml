@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store", "@empty", "empty.ogg", "--", "stats", "--", "has", "empty.ogg"]
+status.code = 0
+fs.sandbox = true

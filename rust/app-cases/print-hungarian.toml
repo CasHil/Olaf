@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "@hungarian-dance", "hungarian-dance.ogg"]
+status.code = 0
+fs.sandbox = true

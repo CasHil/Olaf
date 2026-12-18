@@ -23,7 +23,11 @@ pub struct DbWriter {
 impl DbWriter {
     /// A writer for recording `id`.
     pub fn new(id: u32) -> DbWriter {
-        DbWriter { keys: Vec::with_capacity(CAPACITY), values: Vec::with_capacity(CAPACITY), id }
+        DbWriter {
+            keys: Vec::with_capacity(CAPACITY),
+            values: Vec::with_capacity(CAPACITY),
+            id,
+        }
     }
 
     fn flush(&mut self, db: &mut Db, store: bool) {
@@ -96,7 +100,10 @@ fn strtoull(text: &[u8]) -> u64 {
     let mut value: u64 = 0;
     let mut overflow = false;
     while i < text.len() && text[i].is_ascii_digit() {
-        match value.checked_mul(10).and_then(|v| v.checked_add((text[i] - b'0') as u64)) {
+        match value
+            .checked_mul(10)
+            .and_then(|v| v.checked_add((text[i] - b'0') as u64))
+        {
             Some(v) => value = v,
             None => overflow = true,
         }
@@ -128,7 +135,12 @@ fn fgets(reader: &mut impl BufRead, line: &mut Vec<u8>) -> bool {
             break;
         }
         let room = MAX_LINE_LEN - 1 - line.len();
-        let take = buf.iter().take(room).position(|&b| b == b'\n').map(|p| p + 1).unwrap_or(buf.len().min(room));
+        let take = buf
+            .iter()
+            .take(room)
+            .position(|&b| b == b'\n')
+            .map(|p| p + 1)
+            .unwrap_or(buf.len().min(room));
         line.extend_from_slice(&buf[..take]);
         reader.consume(take);
         if line.last() == Some(&b'\n') {

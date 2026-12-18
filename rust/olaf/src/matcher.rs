@@ -28,7 +28,11 @@ pub fn radius(c: &Config, key: u64) -> i32 {
     }
     let first = (key >> 22) & 63;
     let second = (key >> 28) & 63;
-    let radius = if first == second { c.search_range / 2 } else { c.search_range };
+    let radius = if first == second {
+        c.search_range / 2
+    } else {
+        c.search_range
+    };
     if radius > 1 && ((key >> 14) & 255) < 8 && first < 8 && second < 8 {
         return 1;
     }
@@ -135,8 +139,11 @@ impl<'a> Matcher<'a> {
     /// Prints the best matches as CSV, or an empty result.
     pub fn print_results(&mut self, db: &mut Db) {
         let c = self.config;
-        let required_runs =
-            if c.number_of_eps_per_fp == 3 { 3.min(c.min_match_count) } else { c.min_pair_frame_runs as i32 };
+        let required_runs = if c.number_of_eps_per_fp == 3 {
+            3.min(c.min_match_count)
+        } else {
+            c.min_pair_frame_runs as i32
+        };
         let max = c.max_results;
         let mut best: Vec<MatchResult> = Vec::with_capacity(max);
         let by_count = |a: &MatchResult, b: &MatchResult| b.match_count.cmp(&a.match_count);
@@ -166,8 +173,19 @@ impl<'a> Matcher<'a> {
                 let query_start = m.first_reference_t1 as f32 * seconds_per_block + time_delta;
                 let query_stop = m.last_reference_t1 as f32 * seconds_per_block + time_delta;
                 let id = m.key as u32;
-                let path = db.find_meta_data(id).map(|row| row.path).unwrap_or_default();
-                print_result(m.match_count, query_start, query_stop, &path, id, reference_start, reference_stop);
+                let path = db
+                    .find_meta_data(id)
+                    .map(|row| row.path)
+                    .unwrap_or_default();
+                print_result(
+                    m.match_count,
+                    query_start,
+                    query_stop,
+                    &path,
+                    id,
+                    reference_start,
+                    reference_stop,
+                );
             }
         }
         if best.is_empty() {
