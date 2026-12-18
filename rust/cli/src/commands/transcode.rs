@@ -29,7 +29,7 @@ fn run(args: &Args<'_>, wav: bool) -> Result<()> {
     let mut jobs = Vec::new();
     for file in &args.audio_files {
         let input_abs = match std::fs::canonicalize(&file.path) {
-            Ok(p) => p.to_string_lossy().into_owned(),
+            Ok(_) => util::realpath(&file.path).unwrap_or_default(),
             Err(e) => {
                 log::err(format_args!("{}: {}", file.path, Error::from(e)));
                 failures += 1;

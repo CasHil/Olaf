@@ -26,7 +26,9 @@ pub struct Opt {
 }
 
 pub const DEFAULT_WIDTH: usize = 80;
+#[cfg_attr(not(unix), allow(dead_code))]
 const MAX_WIDTH: usize = 100;
+#[cfg_attr(not(unix), allow(dead_code))]
 const MIN_WIDTH: usize = 40;
 const DESCRIPTION_INDENT: usize = 2;
 const OPTION_INDENT: usize = 4;

@@ -24,6 +24,7 @@ CLI, the browser and ESP32 builds, documentation, releases and a paper.
 | Index | LMDB | The same vendored LMDB (C), compiled from Rust's build script. Index files work with both. |
 | Threads | One | `store`, `query` and `print` use all cores (`--threads N`) |
 | Browser (WASM), ESP32 | Yes | Not ported |
+| Packaging | Docker image, portable `olaf.com` (Cosmopolitan) | The same image layout ([`rust/docker`](rust/docker)) and `olaf.com` with upstream's launcher around native Rust builds ([`rust/ape`](rust/ape)) |
 
 The original C, Zig, WASM and ESP32 code is still in the tree (`src/`,
 `targets/`). The benchmark builds the C tool from it to compare against. The

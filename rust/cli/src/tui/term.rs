@@ -172,7 +172,7 @@ fn decode_escape(b: &[u8]) -> Option<(Key, usize)> {
 
 /// The terminal: raw mode on standard input, frames on standard output.
 pub struct Terminal {
-    original: Option<libc::termios>,
+    original: Option<sys::Saved>,
     out: std::io::Stdout,
     renderer: super::frame::Renderer,
     pub size: (u16, u16),
@@ -180,37 +180,8 @@ pub struct Terminal {
     mode_2027: bool,
 }
 
-/// Columns and rows; 80x24 when unknown.
-pub fn size() -> (u16, u16) {
-    // SAFETY: TIOCGWINSZ fills a winsize.
-    let mut ws: libc::winsize = unsafe { std::mem::zeroed() };
-    // SAFETY: ws is a valid winsize.
-    let ok = unsafe { libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut ws) } == 0;
-    if ok && ws.ws_col > 0 {
-        (ws.ws_col, ws.ws_row)
-    } else {
-        (80, 24)
-    }
-}
-
-fn raw_mode() -> Option<libc::termios> {
-    // SAFETY: tcgetattr fills a termios for a terminal.
-    let mut t: libc::termios = unsafe { std::mem::zeroed() };
-    // SAFETY: t is a valid termios.
-    if unsafe { libc::tcgetattr(libc::STDIN_FILENO, &mut t) } != 0 {
-        return None;
-    }
-    let original = t;
-    t.c_iflag &= !(libc::BRKINT | libc::ICRNL | libc::INPCK | libc::ISTRIP | libc::IXON);
-    t.c_oflag &= !libc::OPOST;
-    t.c_cflag = (t.c_cflag & !libc::CSIZE) | libc::CS8;
-    t.c_lflag &= !(libc::ECHO | libc::ICANON | libc::IEXTEN | libc::ISIG);
-    t.c_cc[libc::VMIN] = 0;
-    t.c_cc[libc::VTIME] = 1;
-    // SAFETY: t is the adjusted copy of the current settings.
-    unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSAFLUSH, &t) };
-    Some(original)
-}
+use super::sys;
+pub use super::sys::size;
 
 impl super::probe::Io for Terminal {
     fn write(&mut self, bytes: &[u8]) {
@@ -218,36 +189,12 @@ impl super::probe::Io for Terminal {
     }
 
     fn read(&mut self, timeout_ms: i32) -> Vec<u8> {
-        read_stdin(timeout_ms).unwrap_or_default()
+        sys::read_stdin(timeout_ms).unwrap_or_default()
     }
 
     fn is_tty(&self) -> bool {
-        // SAFETY: isatty only inspects the descriptor.
-        unsafe { libc::isatty(libc::STDIN_FILENO) == 1 }
+        sys::stdin_is_tty()
     }
-}
-
-/// Input that arrives on stdin within `timeout_ms`; `None` at its end.
-fn read_stdin(timeout_ms: i32) -> Option<Vec<u8>> {
-    let mut fds = libc::pollfd {
-        fd: libc::STDIN_FILENO,
-        events: libc::POLLIN,
-        revents: 0,
-    };
-    // SAFETY: one valid pollfd.
-    if unsafe { libc::poll(&mut fds, 1, timeout_ms) } <= 0 || fds.revents & libc::POLLIN == 0 {
-        if fds.revents & (libc::POLLHUP | libc::POLLNVAL) != 0 {
-            return None;
-        }
-        return Some(Vec::new());
-    }
-    let mut buf = [0u8; 1024];
-    // SAFETY: buf has room for its length.
-    let n = unsafe { libc::read(libc::STDIN_FILENO, buf.as_mut_ptr().cast(), buf.len()) };
-    if n <= 0 {
-        return None;
-    }
-    Some(buf[..n.unsigned_abs()].to_vec())
 }
 
 impl Terminal {
@@ -270,7 +217,7 @@ impl Terminal {
     }
 
     fn setup(&mut self) -> super::probe::Caps {
-        self.original = raw_mode();
+        self.original = sys::enable_raw();
         self.write(b"\x1b[?1049h\x1b[?25l\x1b[?2004h");
         let env = self.env.clone();
         let caps = super::probe::detect(self, &env);
@@ -290,17 +237,19 @@ impl Terminal {
         }
         self.write(b"\x1b[?2004l\x1b[?25h\x1b[?1049l\x1b[0m");
         if let Some(t) = &self.original {
-            // SAFETY: restores the settings read at start.
-            unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSAFLUSH, t) };
+            sys::disable_raw(t);
         }
     }
 
     /// Ctrl+Z: give the terminal back, stop, and take it again on resume
-    /// (probing again, as zigzag does; the widths stay as they were).
+    /// (probing again, as zigzag does; the widths stay as they were). Not
+    /// on Windows.
     pub fn suspend(&mut self) {
+        if cfg!(windows) {
+            return;
+        }
         self.stop();
-        // SAFETY: stops this process until SIGCONT.
-        unsafe { libc::raise(libc::SIGTSTP) };
+        sys::suspend_process();
         self.setup();
         self.renderer.invalidate();
     }
@@ -308,7 +257,7 @@ impl Terminal {
     /// Input available within `timeout`.
     pub fn read(&mut self, timeout: Duration) -> Vec<u8> {
         let ms = i32::try_from(timeout.as_millis()).unwrap_or(i32::MAX);
-        read_stdin(ms).unwrap_or_else(|| {
+        sys::read_stdin(ms).unwrap_or_else(|| {
             // End of input (not a terminal): keep running, like upstream.
             std::thread::sleep(timeout);
             Vec::new()

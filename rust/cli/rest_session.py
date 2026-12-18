@@ -109,7 +109,9 @@ def stop():
         with open(f"{WORK}/server{i}.log", "rb") as f:
             text = norm(f.read())
         if sort:
-            text = "".join(sorted(text.splitlines(keepends=True)))
+            # Ignore the times, which would order lines by speed.
+            text = "".join(sorted(text.splitlines(keepends=True),
+                                  key=lambda l: re.sub(r" in \d+ ms", " in ms", l)))
         out(text)
     servers.clear()
 

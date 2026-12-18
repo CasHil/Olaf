@@ -22,6 +22,7 @@
 mod frame;
 mod picker;
 mod probe;
+mod sys;
 mod term;
 mod width;
 
@@ -392,6 +393,7 @@ fn join_vertical(parts: &[&str]) -> String {
 
 /// While the TUI owns the terminal, standard error (the core's warnings,
 /// FFmpeg) goes to ~/.olaf/olaf_tui.log.
+#[cfg(unix)]
 fn redirect_stderr(config: &Config) -> Option<(i32, String)> {
     use std::os::fd::AsRawFd;
     let home = config.home.as_deref()?;
@@ -406,6 +408,24 @@ fn redirect_stderr(config: &Config) -> Option<(i32, String)> {
     unsafe { libc::dup2(file.as_raw_fd(), libc::STDERR_FILENO) };
     Some((saved, path))
 }
+
+/// Upstream keeps standard error on Windows.
+#[cfg(windows)]
+fn redirect_stderr(_config: &Config) -> Option<(i32, String)> {
+    None
+}
+
+#[cfg(unix)]
+fn restore_stderr(saved: i32) {
+    // SAFETY: restores standard error from the saved descriptor.
+    unsafe {
+        libc::dup2(saved, libc::STDERR_FILENO);
+        libc::close(saved);
+    }
+}
+
+#[cfg(windows)]
+fn restore_stderr(_saved: i32) {}
 
 /// Runs the TUI until q, Escape or Ctrl+C.
 pub fn run(config: &Config) -> crate::error::Result<()> {
@@ -509,11 +529,7 @@ pub fn run(config: &Config) -> crate::error::Result<()> {
     });
     term.stop();
     if let Some((saved, _)) = redirect {
-        // SAFETY: restores standard error from the saved descriptor.
-        unsafe {
-            libc::dup2(saved, libc::STDERR_FILENO);
-            libc::close(saved);
-        }
+        restore_stderr(saved);
     }
     Ok(())
 }
