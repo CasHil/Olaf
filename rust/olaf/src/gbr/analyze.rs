@@ -14,6 +14,9 @@ use alloc::{vec, vec::Vec};
 use super::{m, Analyzer};
 use crate::pffft::{Direction, Setup};
 
+#[cfg(test)]
+mod cases;
+
 /// `Gbr_Band_Coefs`: interleaved complex coefficients for indices
 /// `lo..hi`.
 #[derive(Default)]
