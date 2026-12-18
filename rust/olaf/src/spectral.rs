@@ -21,6 +21,8 @@
 //! last 1024 samples, Hamming windowed, computed with [`crate::pffft`], a
 //! bit-exact port of the PFFFT library the C version uses.
 
+use alloc::{vec, vec::Vec};
+
 use crate::pffft::Pffft;
 use crate::window::HAMMING_1024;
 
@@ -138,7 +140,7 @@ impl Spectral {
         }
         if self.amplitude {
             for p in self.power.iter_mut() {
-                *p = (*p as f64).sqrt() as f32;
+                *p = crate::math::sqrt(*p as f64) as f32;
             }
         }
         Some(&self.power)
@@ -147,5 +149,53 @@ impl Spectral {
     /// Signals the end of input.
     pub fn flush(&mut self) {
         self.flushed = true;
+    }
+}
+
+#[cfg(test)]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::float_cmp,
+    reason = "small test data, exact expected values"
+)]
+mod tests {
+    use super::*;
+
+    /// Frames from `samples` (fed in hops, then flushed); at most `limit`.
+    fn frames(sqrt_magnitude: bool, samples: &[f32], limit: usize) -> Vec<Vec<f32>> {
+        let mut s = Spectral::new(256, sqrt_magnitude).unwrap();
+        let mut out = Vec::new();
+        for hop in samples.chunks(256) {
+            assert!(s.feed(hop));
+            while let Some(p) = s.next() {
+                out.push(p.to_vec());
+                assert!(out.len() <= limit, "too many frames");
+            }
+        }
+        s.flush();
+        assert!(!s.feed(&[1.0]), "feeding after a flush fails");
+        while let Some(p) = s.next() {
+            out.push(p.to_vec());
+            assert!(out.len() <= limit, "too many frames");
+        }
+        out
+    }
+
+    #[test]
+    fn one_frame_per_hop_and_amplitudes_are_roots() {
+        crate::test_util::time_limited(|| {
+            let samples: Vec<f32> = (0..2048)
+                .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
+                .collect();
+            let power = frames(false, &samples, 8);
+            let amplitude = frames(true, &samples, 8);
+            assert_eq!(power.len(), 8);
+            assert_eq!(amplitude.len(), 8);
+            for (p, a) in power.iter().flatten().zip(amplitude.iter().flatten()) {
+                assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
+            }
+            assert!(power.iter().flatten().any(|&p| p > 1.0));
+        });
     }
 }

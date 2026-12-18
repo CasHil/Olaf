@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["stdin=@vibe-ace", "query"]
+status.code = 0

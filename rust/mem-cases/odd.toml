@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["query", "@odd", "x"]
+status.code = 0

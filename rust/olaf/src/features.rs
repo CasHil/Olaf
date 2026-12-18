@@ -89,6 +89,12 @@ impl Features {
         self.failed = true;
     }
 
+    /// Jumps the frame counter, for tests of very long streams.
+    #[cfg(test)]
+    pub(crate) fn skip_to_frame(&mut self, frame: usize) {
+        self.totals.frames = frame;
+    }
+
     /// Current totals.
     pub fn totals(&self) -> &Totals {
         &self.totals
@@ -115,7 +121,11 @@ impl Features {
             self.status = Status::Error;
             return self.status;
         }
-        while std::mem::take(&mut self.pending) {
+        while core::mem::take(&mut self.pending) {
+            if self.totals.frames == i32::MAX as usize {
+                self.status = Status::Error;
+                return self.status;
+            }
             let frame = self.totals.frames as i32;
             self.totals.frames += 1;
             let previous = self.ep.event_points.len();

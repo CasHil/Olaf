@@ -20,13 +20,93 @@
 
 use crate::cfmt::fx;
 use crate::config::Config;
-use crate::db::{identifier_id, Db, Metadata};
 use crate::features::{Features, Status, Totals};
 use crate::fp_extractor::Fingerprint;
-use crate::matcher::Matcher;
+use crate::index::{Index, Store};
+use crate::matcher::{print_result, Matcher};
+use crate::meta::{identifier_id, Metadata};
 use crate::reader::Reader;
 use crate::spectral::Spectral;
-use crate::writers::{self, DbWriter};
+use crate::writers;
+
+/// An index the runner can open, write and close: the LMDB index
+/// (`olaf_db.c` with `olaf_fp_db_writer.c`) or the in-memory index
+/// (`olaf_db_mem.c` with `olaf_fp_db_writer_mem.c`).
+pub trait Backend: Index + Store + Sized {
+    /// Buffers the fingerprints of one recording.
+    type Writer;
+
+    /// Opens the index (`olaf_db_new`).
+    fn open(folder: &str, readonly: bool) -> Self;
+    /// A writer for recording `id` (`olaf_fp_db_writer_new`).
+    fn writer(&mut self, id: u32) -> Self::Writer;
+    /// Adds a batch to be stored or deleted.
+    fn append(&mut self, writer: &mut Self::Writer, fingerprints: &[Fingerprint], store: bool);
+    /// Writes what the writer holds (`olaf_fp_db_writer_destroy`).
+    fn finish(&mut self, writer: Self::Writer, store: bool);
+    /// Removes the metadata of recording `id`.
+    fn delete_meta_data(&mut self, id: u32);
+    /// Commits and closes the index.
+    fn destroy(self);
+    /// Discards uncommitted changes and closes the index. Dropping does
+    /// that for both indexes (LMDB aborts an open transaction on drop).
+    fn abort(self) {}
+}
+
+#[cfg(feature = "lmdb")]
+impl Backend for crate::db::Db {
+    type Writer = writers::DbWriter;
+
+    fn open(folder: &str, readonly: bool) -> Self {
+        crate::db::Db::new(folder, readonly)
+    }
+    fn writer(&mut self, id: u32) -> Self::Writer {
+        writers::DbWriter::new(id)
+    }
+    fn append(&mut self, writer: &mut Self::Writer, fingerprints: &[Fingerprint], store: bool) {
+        writer.append(self, fingerprints, store);
+    }
+    fn finish(&mut self, writer: Self::Writer, store: bool) {
+        writer.finish(self, store);
+    }
+    fn delete_meta_data(&mut self, id: u32) {
+        crate::db::Db::delete_meta_data(self, id);
+    }
+    fn destroy(self) {
+        crate::db::Db::destroy(self);
+    }
+}
+
+/// The in-memory index of `olaf_mem`, on the compiled-in reference. Stored
+/// recordings are printed to standard output as a reference header.
+impl Backend for crate::mem::MemDb<'static> {
+    type Writer = crate::mem::MemWriter;
+
+    fn open(_folder: &str, _readonly: bool) -> Self {
+        crate::mem::MemDb::new(crate::mem::reference())
+    }
+    fn writer(&mut self, _id: u32) -> Self::Writer {
+        crate::mem::MemWriter::with_capacity(100_000)
+    }
+    fn append(&mut self, writer: &mut Self::Writer, fingerprints: &[Fingerprint], store: bool) {
+        if store {
+            writer.store(fingerprints);
+        }
+    }
+    fn finish(&mut self, writer: Self::Writer, _store: bool) {
+        writer.finish(&mut |b: &[u8]| crate::out::write_bytes(b));
+    }
+    fn delete_meta_data(&mut self, _id: u32) {}
+    fn destroy(self) {}
+}
+
+impl Store for crate::mem::MemDb<'_> {
+    fn store(&mut self, _keys: &[u64], _values: &[u64]) {}
+
+    fn store_meta_data(&mut self, id: u32, meta: &Metadata) {
+        crate::mem::write_meta_data(&mut |b: &[u8]| crate::out::write_bytes(b), id, meta);
+    }
+}
 
 /// What the runner does with the fingerprints.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,22 +118,22 @@ pub enum Mode {
 }
 
 /// Shared state for a sequence of recordings: settings, mode and index.
-pub struct Runner {
+pub struct Runner<D: Backend> {
     pub config: Config,
     pub mode: Mode,
-    pub db: Option<Db>,
+    pub db: Option<D>,
 }
 
-impl Runner {
+impl<D: Backend> Runner<D> {
     /// Opens the index (read-only for queries, none for printing). Returns
     /// `None` for invalid settings.
-    pub fn new(mode: Mode, config: Config) -> Option<Runner> {
+    pub fn new(mode: Mode, config: Config) -> Option<Runner<D>> {
         if !config.check() {
             return None;
         }
         let db = match mode {
             Mode::Print => None,
-            _ => Some(Db::new(&config.db_folder, mode == Mode::Query)),
+            _ => Some(D::open(&config.db_folder, mode == Mode::Query)),
         };
         Some(Runner { config, mode, db })
     }
@@ -158,7 +238,8 @@ fn report_overflows(totals: &Totals) {
     if totals.peak_overflows != 0 || totals.fingerprint_overflows != 0 {
         crate::ceprintln!(
             "FFT capacity reached: {} dropped peaks, {} fingerprint overflows",
-            totals.peak_overflows, totals.fingerprint_overflows
+            totals.peak_overflows,
+            totals.fingerprint_overflows
         );
     }
 }
@@ -186,8 +267,8 @@ fn report_summary(mode: Mode, fingerprints: usize, audio_duration: f64, cpu_time
 /// Processes one recording read from `raw_path` (standard input for `None`)
 /// and identified by `orig_path`. Returns `Err` when the audio cannot be
 /// opened, `Ok(Err(()))` when reading failed.
-pub fn process(
-    runner: &mut Runner,
+pub fn process<D: Backend>(
+    runner: &mut Runner<D>,
     raw_path: Option<&str>,
     orig_path: &[u8],
 ) -> Result<Result<Summary, ()>, std::io::Error> {
@@ -198,32 +279,42 @@ pub fn process(
     let mut features = Features::new(&config, mode == Mode::Query);
     let mut frontend = Spectral::new(hop, config.sqrt_magnitude)
         .ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
-    let mut matcher = (mode == Mode::Query).then(|| Matcher::new(&config));
+    let mut matcher = (mode == Mode::Query).then(|| Matcher::new(&config, print_result));
     let mut reader = Reader::new(hop, raw_path)?;
     let is_stdin = orig_path == b"stdin";
 
-    let mut db_writer = matches!(mode, Mode::Store | Mode::Delete).then(|| DbWriter::new(id));
+    let mut db_writer = match (mode, runner.db.as_mut()) {
+        (Mode::Store | Mode::Delete, Some(db)) => Some(db.writer(id)),
+        _ => None,
+    };
     if mode == Mode::Print {
         writers::write_header();
     }
 
     let start = cpu_clock();
-    let status = drive(&config, is_stdin, &mut reader, &mut frontend, &mut features, |fingerprints| {
-        let db = runner.db.as_mut();
-        match mode {
-            Mode::Query => {
-                if let (Some(m), Some(db)) = (matcher.as_mut(), db) {
-                    m.match_fingerprints(db, fingerprints);
+    let status = drive(
+        &config,
+        is_stdin,
+        &mut reader,
+        &mut frontend,
+        &mut features,
+        |fingerprints| {
+            let db = runner.db.as_mut();
+            match mode {
+                Mode::Query => {
+                    if let (Some(m), Some(db)) = (matcher.as_mut(), db) {
+                        m.match_fingerprints(db, fingerprints);
+                    }
                 }
-            }
-            Mode::Store | Mode::Delete => {
-                if let (Some(w), Some(db)) = (db_writer.as_mut(), db) {
-                    w.append(db, fingerprints, mode == Mode::Store);
+                Mode::Store | Mode::Delete => {
+                    if let (Some(w), Some(db)) = (db_writer.as_mut(), db) {
+                        db.append(w, fingerprints, mode == Mode::Store);
+                    }
                 }
+                Mode::Print => writers::write_fingerprints(fingerprints),
             }
-            Mode::Print => writers::write_fingerprints(fingerprints),
-        }
-    });
+        },
+    );
     if status == Status::Error {
         drop(reader);
         return Ok(Err(()));
@@ -242,14 +333,14 @@ pub fn process(
         Mode::Store => {
             let db = runner.db.as_mut().expect("store mode opens the index"); // INFALLIBLE: Runner::new
             if let Some(w) = db_writer.take() {
-                w.finish(db, true);
+                db.finish(w, true);
             }
             db.store_meta_data(id, &meta());
         }
         Mode::Delete => {
             let db = runner.db.as_mut().expect("delete mode opens the index"); // INFALLIBLE: Runner::new
             if let Some(w) = db_writer.take() {
-                w.finish(db, false);
+                db.finish(w, false);
             }
             db.delete_meta_data(id);
         }
@@ -294,9 +385,16 @@ pub fn extract_for_store(
     let (mut keys, mut values) = (Vec::new(), Vec::new());
 
     let start = thread_cpu_clock();
-    let status = drive(config, false, &mut reader, &mut frontend, &mut features, |fingerprints| {
-        writers::postings(id, fingerprints, &mut keys, &mut values);
-    });
+    let status = drive(
+        config,
+        false,
+        &mut reader,
+        &mut frontend,
+        &mut features,
+        |fingerprints| {
+            writers::postings(id, fingerprints, &mut keys, &mut values);
+        },
+    );
     if status == Status::Error {
         drop(reader);
         return Ok(Err(()));
@@ -321,12 +419,17 @@ impl Extracted {
     /// Writes the postings and metadata to the index and prints the summary
     /// line, as [`process`] does at the end of a recording. The reported CPU
     /// time is the extracting thread's plus the time spent writing.
-    pub fn store(self, runner: &mut Runner) {
+    pub fn store<D: Backend>(self, runner: &mut Runner<D>) {
         let write_start = thread_cpu_clock();
         let db = runner.db.as_mut().expect("store mode opens the index"); // INFALLIBLE: Runner::new
         db.store(&self.keys, &self.values);
         db.store_meta_data(self.id, &self.meta);
         let cpu_time = self.extract_cpu_time + (thread_cpu_clock() - write_start);
-        report_summary(Mode::Store, self.fingerprints, self.audio_duration, cpu_time);
+        report_summary(
+            Mode::Store,
+            self.fingerprints,
+            self.audio_duration,
+            cpu_time,
+        );
     }
 }

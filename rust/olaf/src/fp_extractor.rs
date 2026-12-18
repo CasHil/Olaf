@@ -18,6 +18,8 @@
 //! Combines event points into fingerprints and hashes them
 //! (`olaf_fp_extractor.c`).
 
+use alloc::vec::Vec;
+
 use crate::config::Config;
 use crate::ep_extractor::EventPoint;
 

@@ -1,0 +1,17 @@
+Info: using the mem configuration
+Mem DB for '1051039', 20.036s duration, 510 fingerprints, 1051039 identifier
+Start listening for incoming raw audio samples piped in over STDIN.
+Time: 1.616s  fps: 30 
+Time: 3.216s  fps: 60 
+Time: 4.816s  fps: 120 
+Time: 6.416s  fps: 150 
+Time: 8.016s  fps: 180 
+Time: 9.616s  fps: 240 
+Time: 11.216s  fps: 270 
+Time: 12.816s  fps: 300 
+Time: 14.416s  fps: 360 
+Time: 16.016s  fps: 390 
+Time: 17.616s  fps: 450 
+Time: 19.216s  fps: 480 
+FFT capacity reached: 0 dropped peaks, 378 fingerprint overflows
+Matched 527 fp's from 20.0s (26 fp/s) in [..]

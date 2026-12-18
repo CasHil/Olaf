@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["delete", "@hungarian-dance", "hungarian-dance"]
+status.code = 0

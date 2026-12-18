@@ -18,27 +18,114 @@
 //! Olaf: Overly Lightweight Acoustic Fingerprinting, ported from C to Rust.
 //!
 //! This crate is a faithful port of the C core in `src/` (the FFT pipeline,
-//! the LMDB index, the matcher and the CSV cache) and of the standalone raw
-//! audio CLI `olaf_c` (`src/olaf.c`). It keeps the extraction profile, hash
-//! layout and on-disk database format, so an index written by one version
-//! can be queried by the other.
+//! the LMDB index, the in-memory index, the matcher and the CSV cache) and of
+//! the standalone raw audio CLIs `olaf_c` and `olaf_mem` (`src/olaf.c`). It
+//! keeps the extraction profile, hash layout and on-disk database format, so
+//! an index written by one version can be queried by the other.
+//!
+//! Without default features the crate is `no_std` (it needs `alloc`), for
+//! microcontrollers such as the ESP32: the FFT front end, the feature
+//! extractor, the matcher and the in-memory index work without an operating
+//! system. Messages the C code prints to `stderr` go to [`diag`].
 //!
 //! Copyright (C) 2019-2025 Joren Six. Licensed under the GNU Affero General
 //! Public License, version 3 or later. See `LICENSE` in the repository root.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
+
+#[macro_use]
+pub mod diag;
+
 pub mod cfmt;
 pub mod config;
-pub mod db;
 pub mod ep_extractor;
 pub mod features;
 pub mod fp_extractor;
 pub mod hash_table;
+pub mod index;
+pub mod listener;
 pub mod matcher;
 pub mod max_filter;
-pub mod out;
+pub mod mem;
+pub mod meta;
 pub mod pffft;
-pub mod processor;
-pub mod reader;
 pub mod spectral;
 pub mod window;
+
+#[cfg(feature = "lmdb")]
+pub mod db;
+#[cfg(feature = "std")]
+pub mod out;
+#[cfg(feature = "std")]
+pub mod processor;
+#[cfg(feature = "std")]
+pub mod reader;
+#[cfg(feature = "std")]
 pub mod writers;
+
+/// Small float helpers that use the standard library when it is there and
+/// `libm` otherwise. `sqrt` rounds correctly either way. For `cosf` and
+/// `sinf` a test checks that `libm` gives the platform's results for every
+/// twiddle factor the 1024-point FFT uses.
+pub(crate) mod math {
+    pub fn sqrt(x: f64) -> f64 {
+        #[cfg(feature = "std")]
+        let r = x.sqrt();
+        #[cfg(not(feature = "std"))]
+        let r = libm::sqrt(x);
+        r
+    }
+    pub fn cosf(x: f32) -> f32 {
+        #[cfg(feature = "std")]
+        let r = x.cos();
+        #[cfg(not(feature = "std"))]
+        let r = libm::cosf(x);
+        r
+    }
+    pub fn sinf(x: f32) -> f32 {
+        #[cfg(feature = "std")]
+        let r = x.sin();
+        #[cfg(not(feature = "std"))]
+        let r = libm::sinf(x);
+        r
+    }
+
+    #[cfg(test)]
+    #[allow(clippy::float_cmp, reason = "exact expected values")]
+    mod tests {
+        #[test]
+        fn square_root() {
+            assert_eq!(super::sqrt(6.25), 2.5);
+            assert_eq!(super::sqrt(0.0), 0.0);
+        }
+    }
+}
+
+/// Helpers for the unit tests.
+#[cfg(all(test, feature = "std"))]
+pub(crate) mod test_util {
+    use std::sync::mpsc::{channel, RecvTimeoutError};
+    use std::time::Duration;
+
+    /// Runs `f` on its own thread. If it takes more than ten seconds, the
+    /// whole test program stops with a failure: a search or chain walk that
+    /// loops forever would otherwise keep the test run waiting for good.
+    pub fn time_limited<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+        let (done, finished) = channel();
+        let worker = std::thread::spawn(move || {
+            let result = f();
+            let _ = done.send(());
+            result
+        });
+        if let Err(RecvTimeoutError::Timeout) = finished.recv_timeout(Duration::from_secs(10)) {
+            eprintln!("a test ran for more than ten seconds; stopping");
+            std::process::exit(1);
+        }
+        match worker.join() {
+            Ok(result) => result,
+            Err(panic) => std::panic::resume_unwind(panic),
+        }
+    }
+}

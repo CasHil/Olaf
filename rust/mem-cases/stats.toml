@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["stats"]
+status.code = 0

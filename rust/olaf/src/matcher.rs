@@ -18,13 +18,12 @@
 //! Matches query fingerprints against the index and reports aligned matches
 //! (`olaf_fp_matcher.c`).
 
-use crate::cfmt::fx;
+use alloc::{vec, vec::Vec};
+
 use crate::config::Config;
-use crate::cprint;
-use crate::db::Db;
 use crate::fp_extractor::{hash, Fingerprint};
 use crate::hash_table::HashTable;
-use crate::out;
+use crate::index::Index;
 
 #[derive(Clone, Copy, Debug)]
 struct MatchResult {
@@ -56,19 +55,34 @@ pub fn radius(c: &Config, key: u64) -> i32 {
     radius
 }
 
-/// Accumulated votes for one query.
-pub struct Matcher<'a> {
+/// One reported match, the arguments of `Olaf_FP_Matcher_Result_Callback`.
+/// An empty result (no match) has a count of 0 and an empty path.
+#[derive(Clone, Copy, Debug)]
+pub struct Match<'p> {
+    pub match_count: i32,
+    pub query_start: f32,
+    pub query_stop: f32,
+    pub path: &'p [u8],
+    pub match_identifier: u32,
+    pub reference_start: f32,
+    pub reference_stop: f32,
+}
+
+/// Accumulated votes for one query. Results go to `on_result`, as the C
+/// matcher hands them to its callback.
+pub struct Matcher<'a, F: FnMut(&Match<'_>)> {
     config: &'a Config,
     results: HashTable<MatchResult>,
     db_results: Vec<u64>,
     max_age: i32,
     print_interval: i32,
     last_print_at: i32,
+    on_result: F,
 }
 
-impl<'a> Matcher<'a> {
-    /// A matcher with these settings.
-    pub fn new(config: &'a Config) -> Matcher<'a> {
+impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
+    /// A matcher with these settings that reports to `on_result`.
+    pub fn new(config: &'a Config, on_result: F) -> Matcher<'a, F> {
         Matcher {
             config,
             results: HashTable::new(),
@@ -76,6 +90,7 @@ impl<'a> Matcher<'a> {
             max_age: config.duration_blocks(config.keep_matches_for),
             print_interval: config.duration_blocks(config.print_result_every),
             last_print_at: 0,
+            on_result,
         }
     }
 
@@ -107,18 +122,18 @@ impl<'a> Matcher<'a> {
         }
     }
 
-    fn match_single(&mut self, db: &mut Db, query_t1: u32, key: u64) {
+    fn match_single<I: Index + ?Sized>(&mut self, db: &mut I, query_t1: u32, key: u64) {
         let range = radius(self.config, key);
         let lo = key.wrapping_sub(range as i64 as u64);
         let hi = key.wrapping_add(range as i64 as u64);
-        let mut results = std::mem::take(&mut self.db_results);
+        let mut results = core::mem::take(&mut self.db_results);
         let n = db.find(lo, hi, &mut results);
         let max = self.config.max_db_collisions;
         if self.config.verbose {
-            eprintln!("Matched fp hash {key} with database at q t1 {query_t1}, search range {range}.\n\tNumber of results: {n} \n\tMax num results: {max} ");
+            crate::ceprintln!("Matched fp hash {key} with database at q t1 {query_t1}, search range {range}.\n\tNumber of results: {n} \n\tMax num results: {max} ");
         }
         if n >= max {
-            eprintln!("Expected less results for fp hash {key}, Number of results: {n}, search range {range}, max: {max} ");
+            crate::ceprintln!("Expected less results for fp hash {key}, Number of results: {n}, search range {range}, max: {max} ");
         }
         let allow_new = self.config.number_of_eps_per_fp != 3 || n <= 1024;
         for &value in results.iter().take(n.min(max)) {
@@ -126,7 +141,9 @@ impl<'a> Matcher<'a> {
             let id = value as u32;
             if self.config.verbose {
                 let delta = query_t1 as i32 - reference_t1 as i32;
-                eprintln!("\taudio id: {id}\n\tref t1: {reference_t1} \n\tdelta qt1-ft1: {delta} ");
+                crate::ceprintln!(
+                    "\taudio id: {id}\n\tref t1: {reference_t1} \n\tdelta qt1-ft1: {delta} "
+                );
             }
             self.tally(query_t1 as i32, reference_t1 as i32, id, allow_new);
         }
@@ -135,7 +152,11 @@ impl<'a> Matcher<'a> {
 
     /// Matches one batch of fingerprints, printing interim results and
     /// forgetting old matches when the settings ask for it.
-    pub fn match_fingerprints(&mut self, db: &mut Db, fingerprints: &[Fingerprint]) {
+    pub fn match_fingerprints<I: Index + ?Sized>(
+        &mut self,
+        db: &mut I,
+        fingerprints: &[Fingerprint],
+    ) {
         for f in fingerprints {
             self.match_single(db, f.time_index1 as u32, hash(f));
         }
@@ -153,8 +174,8 @@ impl<'a> Matcher<'a> {
         }
     }
 
-    /// Prints the best matches as CSV, or an empty result.
-    pub fn print_results(&mut self, db: &mut Db) {
+    /// Reports the best matches, or one empty result.
+    pub fn print_results<I: Index + ?Sized>(&mut self, db: &mut I) {
         let c = self.config;
         let required_runs = if c.number_of_eps_per_fp == 3 {
             3.min(c.min_match_count)
@@ -194,26 +215,85 @@ impl<'a> Matcher<'a> {
                     .find_meta_data(id)
                     .map(|row| row.path)
                     .unwrap_or_default();
-                print_result(
-                    m.match_count,
+                (self.on_result)(&Match {
+                    match_count: m.match_count,
                     query_start,
                     query_stop,
-                    &path,
-                    id,
+                    path: &path,
+                    match_identifier: id,
                     reference_start,
                     reference_stop,
-                );
+                });
             }
         }
         if best.is_empty() {
-            print_result(0, 0.0, 0.0, b"", 0, 0.0, 0.0);
+            (self.on_result)(&Match {
+                match_count: 0,
+                query_start: 0.0,
+                query_stop: 0.0,
+                path: b"",
+                match_identifier: 0,
+                reference_start: 0.0,
+                reference_stop: 0.0,
+            });
         }
     }
 }
 
 /// Prints one CSV result line (`olaf_fp_matcher_callback_print_result`).
-pub fn print_result(count: i32, qs: f32, qe: f32, path: &[u8], id: u32, rs: f32, re: f32) {
-    cprint!("{}, {}, {}, ", count, fx(qs, 2), fx(qe, 2));
-    out::write_bytes(path);
-    cprint!(", {}, {}, {}\n", id, fx(rs, 2), fx(re, 2));
+#[cfg(feature = "std")]
+pub fn print_result(m: &Match<'_>) {
+    use crate::cfmt::fx;
+    crate::cprint!(
+        "{}, {}, {}, ",
+        m.match_count,
+        fx(m.query_start, 2),
+        fx(m.query_stop, 2)
+    );
+    crate::out::write_bytes(m.path);
+    crate::cprint!(
+        ", {}, {}, {}\n",
+        m.match_identifier,
+        fx(m.reference_start, 2),
+        fx(m.reference_stop, 2)
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::meta::Metadata;
+
+    /// One hit: id 7 at reference hop 10.
+    struct OneHit;
+
+    impl Index for OneHit {
+        fn find(&mut self, _start: u64, _stop: u64, results: &mut [u64]) -> usize {
+            results[0] = (10 << 32) | 7;
+            1
+        }
+        fn find_meta_data(&mut self, _id: u32) -> Option<Metadata> {
+            None
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn verbose_matching_prints_the_time_difference() {
+        crate::test_util::time_limited(|| {
+            let mut config = Config::esp_32();
+            config.verbose = true;
+            let ((), captured) = crate::out::capture(|| {
+                let mut matcher = Matcher::new(&config, |_: &Match<'_>| {});
+                matcher.match_single(&mut OneHit, 25, 1000);
+            });
+            assert!(
+                captured
+                    .stderr
+                    .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n"),
+                "{}",
+                captured.stderr
+            );
+        });
+    }
 }

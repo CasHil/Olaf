@@ -122,9 +122,3 @@ pub fn eprint_line(args: std::fmt::Arguments<'_>) {
         None => eprintln!("{args}"),
     })
 }
-
-/// `eprintln!` that can be captured per thread (see [`capture`]).
-#[macro_export]
-macro_rules! ceprintln {
-    ($($arg:tt)*) => { $crate::out::eprint_line(format_args!($($arg)*)) };
-}

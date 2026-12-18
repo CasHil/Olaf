@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["tofile=cache.csv", "print", "@solo-trumpet", "trumpet", "--", "store_cached", "cache.csv", "missing.csv"]
+status.code = 0

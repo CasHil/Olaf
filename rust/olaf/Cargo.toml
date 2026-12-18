@@ -2,20 +2,34 @@
 name = "olaf"
 version = "0.1.0"
 edition = "2021"
-description = "Rust port of the Olaf C core and its standalone raw-audio CLI (olaf_c)"
+description = "Rust port of Olaf: the C core, its raw-audio CLIs (olaf_c, olaf_mem) and a no_std core for microcontrollers"
 license = "AGPL-3.0-or-later"
 publish = false
 build = "build.rs"
 
+[features]
+default = ["std", "lmdb"]
+# Standard library: files, standard input and output, the CLI helpers.
+std = ["dep:libc"]
+# The LMDB index (vendored C, built by build.rs), as the desktop builds use.
+lmdb = ["std", "dep:cc"]
+
 [[bin]]
 name = "olaf_rs"
 path = "src/main.rs"
+required-features = ["lmdb"]
+
+[[bin]]
+name = "olaf_mem"
+path = "src/bin/olaf_mem.rs"
+required-features = ["std"]
 
 [dependencies]
-libc = "0.2"
+libc = { version = "0.2", optional = true }
+libm = "0.2"
 
 [build-dependencies]
-cc = "1"
+cc = { version = "1", optional = true }
 
 [profile.release]
 opt-level = 3

@@ -18,6 +18,8 @@
 //! Default settings and the configuration checks (`olaf_config.c`,
 //! `olaf_config_internal.h`).
 
+use alloc::string::{String, ToString};
+
 /// Settings shared by every stage of the pipeline. Field names follow the C
 /// `Olaf_Config` struct in snake case.
 #[derive(Clone, Debug)]
@@ -60,12 +62,21 @@ pub struct Config {
 
 impl Config {
     /// Desktop settings (`olaf_config_default`). The database lives in
-    /// `$HOME/.olaf/db/`, or `db` when `HOME` is unset.
+    /// `$HOME/.olaf/db/`, or `db` when `HOME` is unset. Without the `std`
+    /// feature there is no `HOME`, as on an ESP32, so it is always `db`.
+    #[must_use]
     pub fn default_desktop() -> Config {
-        let db_folder = match std::env::var_os("HOME") {
-            Some(home) => format!("{}/.olaf/db/", home.to_string_lossy()),
+        #[cfg(feature = "std")]
+        let home = std::env::var_os("HOME");
+        #[cfg(not(feature = "std"))]
+        let home: Option<String> = None;
+        let db_folder = match home {
+            #[cfg(feature = "std")]
+            Some(home) => alloc::format!("{}/.olaf/db/", home.to_string_lossy()),
+            #[cfg(not(feature = "std"))]
+            Some(_) => unreachable!(),
             None => {
-                eprint!("No home directory found, will use './db' as db folder");
+                no_home_message();
                 "db".to_string()
             }
         };
@@ -107,6 +118,7 @@ impl Config {
     }
 
     /// Embedded settings (`olaf_config_esp_32`).
+    #[must_use]
     pub fn esp_32() -> Config {
         let mut c = Config::default_desktop();
         c.verbose = false;
@@ -131,7 +143,20 @@ impl Config {
         c
     }
 
+    /// In-memory index settings (`olaf_config_mem`): the embedded settings,
+    /// but more results and no streaming (results after the whole file).
+    #[must_use]
+    pub fn mem() -> Config {
+        let mut c = Config::esp_32();
+        c.max_results = 10;
+        c.print_result_every = 0.0;
+        c.keep_matches_for = 0.0;
+        c.verbose = false;
+        c
+    }
+
     /// Converts seconds to analysis hops (`olaf_config_duration_blocks`).
+    #[must_use]
     pub fn duration_blocks(&self, seconds: f32) -> i32 {
         (seconds as f64 * self.audio_sample_rate as f64 / self.audio_step_size as f64) as i32
     }
@@ -256,6 +281,7 @@ impl Config {
     }
 
     /// The first problem with these settings, as `olaf_config_error` reports it.
+    #[must_use]
     pub fn error(&self) -> Option<&'static str> {
         self.ep_error()
             .or_else(|| self.fp_error())
@@ -268,9 +294,32 @@ impl Config {
         match self.error() {
             None => true,
             Some(e) => {
-                eprintln!("Invalid Olaf configuration: {e}");
+                crate::ceprintln!("Invalid Olaf configuration: {e}");
                 false
             }
         }
+    }
+}
+
+/// C prints this without a newline, so the next message continues the line.
+fn no_home_message() {
+    let message = "No home directory found, will use './db' as db folder";
+    #[cfg(feature = "std")]
+    eprint!("{message}");
+    #[cfg(not(feature = "std"))]
+    crate::diag::emit_raw(format_args!("{message}"));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn check_reports_invalid_settings() {
+        let mut c = Config::esp_32();
+        assert!(c.check());
+        c.audio_block_size = 512;
+        assert!(c.error().is_some());
+        assert!(!c.check());
     }
 }

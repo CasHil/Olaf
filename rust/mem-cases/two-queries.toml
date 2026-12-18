@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["query", "@drese-midi:2:8", "a", "@vibe-ace", "b"]
+status.code = 0

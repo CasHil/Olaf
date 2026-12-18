@@ -3,9 +3,9 @@ name: Rust port
 on:
   push:
     branches: [ "master" ]
-    paths: [ "rust/**", "src/vendored/lmdb/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "src/**", ".github/workflows/rust.yml" ]
   pull_request:
-    paths: [ "rust/**", "src/vendored/lmdb/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "src/**", ".github/workflows/rust.yml" ]
 
 permissions:
   contents: read
@@ -43,6 +43,54 @@ jobs:
         run: python3 ../ci/clippy_ratchet.py
       - name: Tests, including the 63 cases recorded from C
         run: cargo test --locked
+
+  # The in-memory index, the no_std core and the ESP32 sketch's audio path,
+  # each compared byte for byte with the C build.
+  embedded:
+    # The C side is built here too. Ubuntu 24.04 (gcc 13, glibc 2.39) is
+    # where the byte-for-byte comparison was established. On 26.04 the C
+    # build alone prints some magnitudes one digit apart in the sixth
+    # decimal (its toolchain's float math; not traced yet), while the Rust
+    # build still matches the cases recorded from C on 24.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install && rustup target add thumbv7em-none-eabihf riscv32imc-unknown-none-elf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/olaf
+            rust/nostd-check
+      - name: no_std builds
+        run: |
+          for t in thumbv7em-none-eabihf riscv32imc-unknown-none-elf; do
+            cargo build --release --no-default-features --lib --target $t
+          done
+      - name: Corpus
+        run: ../bench/fetch_corpus.sh
+      - name: In-memory index against C
+        run: ../bench/mem_check.sh
+      - name: ESP32 sketch audio path against C
+        working-directory: .
+        run: |
+          make mem
+          rust/bench/esp32_check.sh
+
+  esp32c3-firmware:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust/esp32/firmware
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain and target
+        run: rustup update stable && rustup target add riscv32imc-unknown-none-elf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/esp32/firmware
+      - name: Matcher and Wi-Fi microphone for the ESP32-C3
+        run: cargo build --release --target riscv32imc-unknown-none-elf --no-default-features --features esp32c3,wifi --bins
 
   deny:
     runs-on: ubuntu-latest

@@ -150,29 +150,11 @@ use ffi::*;
 /// Size of the stored metadata row: `float duration`, padding, `long
 /// fingerprints` and `char path[512]`, as laid out by a 64-bit C compiler.
 pub const METADATA_BYTES: usize = 528;
-const PATH_BYTES: usize = 512;
 
-/// Duration, fingerprint count and path of an indexed recording
-/// (`Olaf_Resource_Metadata`).
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Metadata {
-    pub duration: f32,
-    pub fingerprints: i64,
-    /// Path bytes, without the terminating NUL, at most 511 bytes.
-    pub path: Vec<u8>,
-}
+pub use crate::meta::Metadata;
+use crate::meta::PATH_BYTES;
 
 impl Metadata {
-    /// A row with `path` cut to 511 bytes, as `snprintf` into `char[512]` does.
-    pub fn new(duration: f32, fingerprints: i64, path: &[u8]) -> Metadata {
-        let n = path.len().min(PATH_BYTES - 1);
-        Metadata {
-            duration,
-            fingerprints,
-            path: path[..n].to_vec(),
-        }
-    }
-
     fn to_bytes(&self) -> [u8; METADATA_BYTES] {
         let mut b = [0u8; METADATA_BYTES];
         b[0..4].copy_from_slice(&self.duration.to_ne_bytes());
@@ -193,11 +175,6 @@ impl Metadata {
             fingerprints: i64::from_ne_bytes(fp),
             path: path[..end].to_vec(),
         }
-    }
-
-    /// The path as text, for printing. Bytes are written as they are.
-    pub fn path_lossy(&self) -> std::borrow::Cow<'_, str> {
-        String::from_utf8_lossy(&self.path)
     }
 }
 
@@ -649,7 +626,7 @@ impl Db {
     }
 
     pub fn destroy(self) {
-        self.finish(true)
+        self.finish(true);
     }
 
     /// Discards changes and closes the index.
@@ -693,39 +670,26 @@ impl Drop for Db {
     }
 }
 
-/// Jenkins one-at-a-time hash over the bytes of `key`. Bytes are added as
-/// signed `char`s, as on x86 C compilers.
-pub fn string_hash(key: &[u8]) -> u32 {
-    let mut hash: u32 = 0;
-    for &b in key {
-        hash = hash.wrapping_add(b as i8 as i32 as u32);
-        hash = hash.wrapping_add(hash << 10);
-        hash ^= hash >> 6;
+pub use crate::meta::{identifier_id, string_hash};
+
+impl crate::index::Index for Db {
+    fn find(&mut self, start: u64, stop: u64, results: &mut [u64]) -> usize {
+        Db::find(self, start, stop, results)
     }
-    hash = hash.wrapping_add(hash << 3);
-    hash ^= hash >> 11;
-    hash = hash.wrapping_add(hash << 15);
-    hash
+
+    fn find_meta_data(&mut self, id: u32) -> Option<Metadata> {
+        Db::find_meta_data(self, id)
+    }
 }
 
-/// The numeric id of a recording: a decimal name below 2^32 without a leading
-/// zero is used as is; anything else is hashed with [`string_hash`].
-pub fn identifier_id(identifier: &[u8]) -> u32 {
-    let len = identifier.len();
-    if len == 0 || (len > 1 && identifier[0] == b'0') || len > 10 {
-        return string_hash(identifier);
+impl crate::index::Store for Db {
+    fn store(&mut self, keys: &[u64], values: &[u64]) {
+        Db::store(self, keys, values);
     }
-    let mut value: u64 = 0;
-    for &c in identifier {
-        if !c.is_ascii_digit() {
-            return string_hash(identifier);
-        }
-        value = value * 10 + (c - b'0') as u64;
-        if value > 0xFFFF_FFFF {
-            return string_hash(identifier);
-        }
+
+    fn store_meta_data(&mut self, id: u32, meta: &Metadata) {
+        Db::store_meta_data(self, id, meta);
     }
-    value as u32
 }
 
 #[allow(dead_code)]

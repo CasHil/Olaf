@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["store", "@vibe-ace", "vibe-ace"]
+status.code = 0

@@ -21,7 +21,7 @@
 //! glibc. Only non-finite values differ: glibc prints `inf`, `-inf`, `nan` and
 //! `-nan` (a NaN with its sign bit set, which `0.0 / 0.0` yields on x86).
 
-use std::fmt;
+use core::fmt;
 
 /// A float printed like `printf("%.Nf")`.
 pub struct Fixed(pub f64, pub usize);

@@ -1,0 +1,3 @@
+bin.name = "olaf_mem"
+args = ["query", "/nonexistent.raw", "x.mp3"]
+status.code = 0

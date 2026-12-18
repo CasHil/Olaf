@@ -40,18 +40,48 @@
 //! this keeps its prime sizes, its growth rule (enlarge when more than a
 //! third full) and its chains (new entries at the head).
 
+use alloc::{vec, vec::Vec};
+
 const PRIMES: [u32; 24] = [
     193, 389, 769, 1543, 3079, 6151, 12289, 24593, 49157, 98317, 196613, 393241, 786433, 1572869,
     3145739, 6291469, 12582917, 25165843, 50331653, 100663319, 201326611, 402653189, 805306457,
     1610612741,
 ];
 
-/// A `u64`-keyed table. Each chain is stored tail first, so the last element
-/// of a bucket is the head of its C chain.
+/// No entry: the end of a chain, or an empty bucket.
+const NIL: u32 = u32::MAX;
+
+struct Node<V> {
+    key: u64,
+    value: V,
+    next: u32,
+}
+
+/// A `u64`-keyed table. Like the C table, each bucket is a singly linked
+/// chain with new entries at its head. The nodes live in one slab and freed
+/// nodes are reused, so memory stays at the peak number of entries plus four
+/// bytes per bucket, which matters on a microcontroller.
 pub struct HashTable<V> {
-    table: Vec<Vec<(u64, V)>>,
+    heads: Vec<u32>,
+    nodes: Vec<Node<V>>,
+    free: u32,
     entries: u32,
     prime_index: usize,
+}
+
+/// Buckets after the `prime_index`-th enlargement: the next prime, and ten
+/// per entry once the primes run out, as in c-algorithms.
+fn bucket_count(prime_index: usize, entries: u32) -> usize {
+    match PRIMES.get(prime_index) {
+        Some(&p) => p as usize,
+        None => entries as usize * 10,
+    }
+}
+
+/// The slab index of a node. A table never holds 2^32 entries: the
+/// buckets alone would not fit in memory.
+fn node_id(i: usize) -> u32 {
+    u32::try_from(i).expect("fewer than 2^32 entries")
 }
 
 #[inline]
@@ -68,79 +98,107 @@ impl<V> Default for HashTable<V> {
 impl<V> HashTable<V> {
     /// An empty table of 193 buckets.
     pub fn new() -> HashTable<V> {
-        let mut t = HashTable {
-            table: Vec::new(),
+        HashTable {
+            heads: vec![NIL; PRIMES[0] as usize],
+            nodes: Vec::new(),
+            free: NIL,
             entries: 0,
             prime_index: 0,
-        };
-        t.allocate();
-        t
-    }
-
-    fn allocate(&mut self) {
-        let size = if self.prime_index < PRIMES.len() {
-            PRIMES[self.prime_index] as usize
-        } else {
-            self.entries as usize * 10
-        };
-        self.table = (0..size).map(|_| Vec::new()).collect();
+        }
     }
 
     fn index(&self, key: u64) -> usize {
-        (hash(key) % self.table.len() as u32) as usize
+        (hash(key) % self.heads.len() as u32) as usize
     }
 
     fn enlarge(&mut self) {
-        let old = std::mem::take(&mut self.table);
         self.prime_index += 1;
-        self.allocate();
-        for chain in old {
-            // Walk each old chain from its head, linking every entry at the
-            // head of its new chain.
-            for (key, value) in chain.into_iter().rev() {
-                let i = self.index(key);
-                self.table[i].push((key, value));
+        let size = bucket_count(self.prime_index, self.entries);
+        let old = core::mem::replace(&mut self.heads, vec![NIL; size]);
+        // Walk each old chain from its head, linking every entry at the head
+        // of its new chain, as the C table does.
+        for head in old {
+            let mut n = head;
+            while n != NIL {
+                let next = self.nodes[n as usize].next;
+                let i = self.index(self.nodes[n as usize].key);
+                self.nodes[n as usize].next = self.heads[i];
+                self.heads[i] = n;
+                n = next;
             }
         }
     }
 
     /// The value for `key`.
     pub fn get_mut(&mut self, key: u64) -> Option<&mut V> {
-        let i = self.index(key);
-        self.table[i]
-            .iter_mut()
-            .find(|(k, _)| *k == key)
-            .map(|(_, v)| v)
+        let mut n = self.heads[self.index(key)];
+        while n != NIL {
+            if self.nodes[n as usize].key == key {
+                return Some(&mut self.nodes[n as usize].value);
+            }
+            n = self.nodes[n as usize].next;
+        }
+        None
     }
 
     /// Inserts a key that is not in the table yet.
     pub fn insert_new(&mut self, key: u64, value: V) {
-        if (self.entries as u64 * 3) / self.table.len() as u64 > 0 {
+        if (self.entries as u64 * 3) / self.heads.len() as u64 > 0 {
             self.enlarge();
         }
         let i = self.index(key);
-        self.table[i].push((key, value));
+        let next = self.heads[i];
+        let n = if self.free == NIL {
+            self.nodes.push(Node { key, value, next });
+            node_id(self.nodes.len() - 1)
+        } else {
+            let n = self.free;
+            self.free = self.nodes[n as usize].next;
+            self.nodes[n as usize] = Node { key, value, next };
+            n
+        };
+        self.heads[i] = n;
         self.entries += 1;
     }
 
-    /// Visits every entry in C iteration order.
+    /// Visits every entry in C iteration order: bucket by bucket, each chain
+    /// from its head.
     pub fn iter(&self) -> impl Iterator<Item = (u64, &V)> {
-        self.table
-            .iter()
-            .flat_map(|chain| chain.iter().rev().map(|(k, v)| (*k, v)))
+        self.heads.iter().flat_map(move |&head| {
+            let mut n = head;
+            core::iter::from_fn(move || {
+                if n == NIL {
+                    return None;
+                }
+                let node = &self.nodes[n as usize];
+                n = node.next;
+                Some((node.key, &node.value))
+            })
+        })
     }
 
     /// Removes the entries for which `remove` returns true.
     pub fn remove_where(&mut self, mut remove: impl FnMut(&V) -> bool) {
-        let mut removed = 0;
-        for chain in &mut self.table {
-            chain.retain(|(_, v)| {
-                let r = remove(v);
-                removed += r as u32;
-                !r
-            });
+        for b in 0..self.heads.len() {
+            let mut prev = NIL;
+            let mut n = self.heads[b];
+            while n != NIL {
+                let next = self.nodes[n as usize].next;
+                if remove(&self.nodes[n as usize].value) {
+                    if prev == NIL {
+                        self.heads[b] = next;
+                    } else {
+                        self.nodes[prev as usize].next = next;
+                    }
+                    self.nodes[n as usize].next = self.free;
+                    self.free = n;
+                    self.entries -= 1;
+                } else {
+                    prev = n;
+                }
+                n = next;
+            }
         }
-        self.entries -= removed;
     }
 
     /// Number of entries.
@@ -151,5 +209,56 @@ impl<V> HashTable<V> {
     /// Whether the table is empty.
     pub fn is_empty(&self) -> bool {
         self.entries == 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn colliding_keys_share_a_chain() {
+        crate::test_util::time_limited(|| {
+            let mut t = HashTable::new();
+            // 193 buckets: these three land in the same one.
+            for (i, key) in [5u64, 5 + 193, 5 + 2 * 193].into_iter().enumerate() {
+                t.insert_new(key, i);
+            }
+            assert_eq!(t.len(), 3);
+            assert_eq!(t.get_mut(5).copied(), Some(0));
+            assert_eq!(t.get_mut(5 + 193).copied(), Some(1));
+            assert_eq!(t.get_mut(5 + 2 * 193).copied(), Some(2));
+            assert_eq!(t.get_mut(6), None);
+            t.remove_where(|&v| v == 1);
+            assert_eq!(t.len(), 2);
+            assert_eq!(t.get_mut(5 + 193), None);
+            t.insert_new(7, 9);
+            assert_eq!(t.get_mut(7).copied(), Some(9));
+            assert_eq!(t.get_mut(5 + 2 * 193).copied(), Some(2));
+            let mut keys: Vec<u64> = t.iter().map(|(k, _)| k).collect();
+            keys.sort_unstable();
+            assert_eq!(keys, [5, 7, 5 + 2 * 193]);
+        });
+    }
+
+    #[test]
+    fn grows_and_keeps_every_entry() {
+        crate::test_util::time_limited(|| {
+            let mut t = HashTable::new();
+            for key in 0..5000u64 {
+                t.insert_new(key * 7919, key);
+            }
+            assert_eq!(t.len(), 5000);
+            for key in 0..5000u64 {
+                assert_eq!(t.get_mut(key * 7919).copied(), Some(key));
+            }
+        });
+    }
+
+    #[test]
+    fn bucket_counts() {
+        assert_eq!(bucket_count(0, 0), 193);
+        assert_eq!(bucket_count(1, 100), 389);
+        assert_eq!(bucket_count(PRIMES.len(), 7), 70);
     }
 }
