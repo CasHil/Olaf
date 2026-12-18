@@ -34,6 +34,7 @@ session() { # olaf.com label
 		echo "[exit $status]"
 	done | tr -d '\r' | sed -E \
 		-e "s#$work/$label#/WORK#g" \
+		-e "s#[^ ']*[\\/]$label[\\/]home#/WORK/home#g" \
 		-e 's/ in [0-9.]+s \([0-9]+ times realtime\)/ in [..]/g' > "$work/$label.txt"
 }
 session "$rust_ape" rust

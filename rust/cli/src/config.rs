@@ -598,10 +598,8 @@ pub fn read_or_default(home: Option<&str>, path: &str) -> Result<Config> {
     };
     let parsed = match std::fs::File::open(path) {
         Ok(file) => {
-            config.config_path = Some(
-                std::fs::canonicalize(path)
-                    .map_or_else(|_| path.to_owned(), |p| p.to_string_lossy().into_owned()),
-            );
+            config.config_path =
+                Some(crate::util::realpath(path).unwrap_or_else(|| path.to_owned()));
             let mut contents = Vec::new();
             use std::io::Read as _;
             file.take(1024 * 1024 + 1).read_to_end(&mut contents)?;

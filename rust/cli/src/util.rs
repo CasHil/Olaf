@@ -105,6 +105,7 @@ pub fn join(a: &str, b: &str) -> String {
 
 /// Zig's `std.fs.path.resolve` for POSIX paths: `.` and `..` folded,
 /// separators collapsed, without touching the file system.
+#[cfg_attr(windows, allow(dead_code))]
 pub fn resolve(base: &str, path: &str) -> String {
     let full = if path.starts_with('/') {
         path.to_owned()
@@ -127,12 +128,36 @@ pub fn resolve(base: &str, path: &str) -> String {
 /// The path with symlinks resolved when it exists, else the absolute path
 /// (`canonicalPath`).
 pub fn canonical_path(path: &str) -> Result<String> {
-    if let Ok(p) = std::fs::canonicalize(path) {
-        return Ok(p.to_string_lossy().into_owned());
+    if let Some(p) = realpath(path) {
+        return Ok(p);
     }
     absolute_path(path)
 }
 
+/// `std.fs.realpath`: the path with symlinks resolved, if it exists. On
+/// Windows without the `\\?\` prefix Rust adds (as Zig gives it).
+pub fn realpath(path: &str) -> Option<String> {
+    let p = std::fs::canonicalize(path).ok()?;
+    let p = p.to_string_lossy();
+    if cfg!(windows) {
+        if let Some(unc) = p.strip_prefix(r"\\?\UNC\") {
+            return Some(format!(r"\\{unc}"));
+        }
+        if let Some(local) = p.strip_prefix(r"\\?\") {
+            return Some(local.to_owned());
+        }
+    }
+    Some(p.into_owned())
+}
+
+/// The absolute form of `path` without touching the file system
+/// (`std.fs.path.resolve` against the working folder).
+#[cfg(windows)]
+pub fn absolute_path(path: &str) -> Result<String> {
+    Ok(std::path::absolute(path)?.to_string_lossy().into_owned())
+}
+
+#[cfg(not(windows))]
 pub fn absolute_path(path: &str) -> Result<String> {
     if path.starts_with('/') {
         return Ok(resolve("/", path));
