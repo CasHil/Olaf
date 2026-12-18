@@ -7,7 +7,7 @@ own `v*` tags and CHANGELOG.md are left alone.
 
 First release. A Rust port of all of upstream Olaf as of commit `a2238e7`
 (4.1.2), checked byte for byte against the original builds
-(see [PARITY.md](PARITY.md)):
+(see [PARITY.md](https://github.com/CasHil/olaf-rs/blob/master/rust/PARITY.md)):
 
 - `olaf`, the desktop CLI: every command (store, query, print, has, delete,
   dedup, stats, cache, store_cached, clear, config, to_raw, to_wav), all five
