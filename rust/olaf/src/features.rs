@@ -35,7 +35,8 @@ pub struct Features {
     threshold: usize,
     totals: Totals,
     status: Status,
-    pending: Option<[f32; BINS]>,
+    /// A spectrum is waiting in the peak extractor's input buffer.
+    pending: bool,
     closed: bool,
     failed: bool,
 }
@@ -49,7 +50,7 @@ impl Features {
             threshold: c.event_point_threshold as usize,
             totals: Totals::default(),
             status: Status::NeedInput,
-            pending: None,
+            pending: false,
             closed: false,
             failed: false,
         }
@@ -57,7 +58,8 @@ impl Features {
 
     /// Supplies the next power spectrum.
     pub fn push(&mut self, power: &[f32; BINS]) {
-        self.pending = Some(*power);
+        self.ep.set_input(power);
+        self.pending = true;
     }
 
     /// Marks the end of the input.
@@ -92,11 +94,11 @@ impl Features {
             self.status = Status::Error;
             return self.status;
         }
-        while let Some(power) = self.pending.take() {
+        while std::mem::take(&mut self.pending) {
             let frame = self.totals.frames as i32;
             self.totals.frames += 1;
             let previous = self.ep.event_points.len();
-            self.ep.extract_power(&power, frame);
+            self.ep.extract(frame);
             let count = self.ep.event_points.len();
             let peaks = count - previous;
             self.totals.peaks += peaks;

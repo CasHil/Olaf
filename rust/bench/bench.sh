@@ -5,7 +5,7 @@
 #   rust/bench/bench.sh [runs]
 #
 # Builds both binaries, checks that they give identical output on the corpus,
-# then times six workloads with hyperfine (wall time and peak memory).
+# then times eight workloads with hyperfine (wall time and peak memory).
 # Results go to rust/bench/results/.
 set -euo pipefail
 runs=${1:-20}
@@ -15,14 +15,14 @@ raw="$here/corpus/raw"
 work="$here/work"
 res="$here/results"
 C="$root/bin/olaf_core"
-R="$root/rust/olaf/target/release/olaf_rs"
+R="${OLAF_RS:-$root/rust/olaf/target/release/olaf_rs}"
 
 ls "$raw"/*.raw >/dev/null 2>&1 || { echo "No corpus. Run rust/bench/fetch_corpus.sh first." >&2; exit 1; }
 command -v hyperfine >/dev/null || { echo "Needs hyperfine (cargo install hyperfine)." >&2; exit 1; }
 
 echo "== build"
 (cd "$root" && make -s compile_core >/dev/null && rm -f ./*.o)
-(cd "$root/rust/olaf" && cargo build --release --quiet)
+[ -n "${OLAF_RS:-}" ] || (cd "$root/rust/olaf" && cargo build --release --quiet)
 
 rm -rf "$work"; mkdir -p "$work/queries" "$res"
 
@@ -70,6 +70,10 @@ hf() {
 
 hf print "$runs" \
   -n C "env HOME=$(home_for c) $C print ${store_args[*]}" \
+  -n Rust "env HOME=$(home_for rust) $R print --threads 1 ${store_args[*]}"
+
+hf print-parallel "$runs" \
+  -n C "env HOME=$(home_for c) $C print ${store_args[*]}" \
   -n Rust "env HOME=$(home_for rust) $R print ${store_args[*]}"
 
 hf store "$runs" \
@@ -84,6 +88,10 @@ hf store-parallel "$runs" \
   -n Rust "env HOME=$work/home-bench $R store ${store_args[*]}"
 
 hf query-batch "$runs" \
+  -n C "env HOME=$(home_for c) $C query ${query_args[*]}" \
+  -n Rust "env HOME=$(home_for rust) $R query --threads 1 ${query_args[*]}"
+
+hf query-batch-parallel "$runs" \
   -n C "env HOME=$(home_for c) $C query ${query_args[*]}" \
   -n Rust "env HOME=$(home_for rust) $R query ${query_args[*]}"
 
@@ -103,6 +111,7 @@ hf stats $((runs * 10)) \
   echo "c_stripped_bytes=$(strip -o "$work/c.stripped" "$C" && stat -c %s "$work/c.stripped")"
   echo "rust_stripped_bytes=$(strip -o "$work/r.stripped" "$R" && stat -c %s "$work/r.stripped")"
   echo "cores=$(nproc)"
+  echo "rust_build=${OLAF_RS_LABEL:-default release build}"
   echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')"
   echo "cc=$(cc --version | head -1)"
   echo "rustc=$(rustc --version)"

@@ -13,12 +13,17 @@ target/release/olaf_rs store audio.raw audio.mp3
 target/release/olaf_rs query excerpt.raw excerpt.mp3
 ```
 
-`store` is the one addition to the C interface. It fingerprints several
-recordings in parallel, on all cores by default, and `--threads N` sets the
-number of workers (`--threads 1` behaves exactly like `olaf_c`). The main thread
-still writes every recording to the index in argument order. So the index,
-the messages and the error handling are the same as the sequential run. Only
-the reported CPU times differ.
+The one addition to the C interface is parallelism. `store`, `query` and
+`print` process several recordings at once, on all cores by default.
+`--threads N`, right after the command, sets the number of workers, and
+`--threads 1` behaves exactly like `olaf_c`. The main thread writes each
+recording's output and index entries in argument order. So stdout, stderr,
+the index and the error handling are the same as a sequential run. Only the
+reported CPU times differ.
+
+For a few percent more, `rust/olaf/build_tuned.sh --avx2 --pgo` builds a
+binary tuned for CPUs with AVX2, using profile-guided optimization. The
+output is the same, but that binary won't start on older CPUs.
 
 Like `olaf_c`, `olaf_rs` reads raw audio: 32-bit float, little endian, mono,
 16 kHz. The index lives in `~/.olaf/db/`.
@@ -100,4 +105,5 @@ rust/bench/bench.sh 20       # needs hyperfine
 ```
 
 Results from one run are in `rust/bench/results/summary.md`, with the raw
-hyperfine JSON next to it.
+hyperfine JSON next to it. `rust/bench/results-tuned/` has the same run for
+the AVX2 + PGO build (`OLAF_RS=... OLAF_RS_LABEL=... rust/bench/bench.sh`).

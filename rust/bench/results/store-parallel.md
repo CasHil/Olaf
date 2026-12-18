@@ -1,4 +1,4 @@
 | Command | Mean Wall Time [ms] | Change | Factor |
 |:---|---:|---:|:---|
-| `C` | 334.3 ± 3.9 |  |  |
-| `Rust` | 66.1 ± 1.2 | -80.2% | (5.1x faster) |
+| `C` | 331.4 ± 2.3 |  |  |
+| `Rust` | 63.5 ± 2.5 | -80.8% | (5.2x faster) |

@@ -14,6 +14,16 @@ fn stdout() -> &'static Mutex<BufWriter<Stdout>> {
 
 /// Write formatted text to the shared standard output buffer.
 pub fn write_fmt(args: std::fmt::Arguments<'_>) {
+    let captured = CAPTURE.with(|c| match c.borrow_mut().as_mut() {
+        Some(buf) => {
+            let _ = buf.stdout.write_fmt(args);
+            true
+        }
+        None => false,
+    });
+    if captured {
+        return;
+    }
     let mut out = stdout().lock().unwrap_or_else(|e| e.into_inner());
     // A closed pipe is ignored, as printf ignores EPIPE once SIGPIPE is handled.
     let _ = out.write_fmt(args);
@@ -39,38 +49,64 @@ macro_rules! cprint {
 
 /// Write raw bytes (for example a path that is not UTF-8) to the shared buffer.
 pub fn write_bytes(bytes: &[u8]) {
+    let captured = CAPTURE.with(|c| match c.borrow_mut().as_mut() {
+        Some(buf) => {
+            buf.stdout.extend_from_slice(bytes);
+            true
+        }
+        None => false,
+    });
+    if captured {
+        return;
+    }
     let mut out = stdout().lock().unwrap_or_else(|e| e.into_inner());
     let _ = out.write_all(bytes);
 }
 
+/// Output a worker thread produced while [`capture`] was active.
+#[derive(Default)]
+pub struct Captured {
+    pub stdout: Vec<u8>,
+    pub stderr: String,
+}
+
+impl Captured {
+    /// Writes the captured output: standard output to the shared buffer,
+    /// standard error directly.
+    pub fn emit(&self) {
+        write_bytes(&self.stdout);
+        eprint!("{}", self.stderr);
+    }
+}
+
 thread_local! {
-    static CAPTURE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    static CAPTURE: std::cell::RefCell<Option<Captured>> = const { std::cell::RefCell::new(None) };
 }
 
-/// Write one line to standard error, or to this thread's capture buffer while
-/// [`capture_stderr`] is active. Worker threads use this so the main thread
-/// can print their messages in input order.
-pub fn eprint_line(args: std::fmt::Arguments<'_>) {
-    CAPTURE.with(|c| match c.borrow_mut().as_mut() {
-        Some(buf) => {
-            use std::fmt::Write as _;
-            let _ = buf.write_fmt(args);
-            buf.push('\n');
-        }
-        None => eprintln!("{args}"),
-    })
-}
-
-/// Run `f` with this thread's [`ceprintln!`] output captured. Returns the
-/// result and everything it would have written to standard error.
-pub fn capture_stderr<T>(f: impl FnOnce() -> T) -> (T, String) {
-    let previous = CAPTURE.with(|c| c.borrow_mut().replace(String::new()));
+/// Runs `f` on this thread with [`cprint!`] and [`ceprintln!`] output
+/// captured. Returns the result and the output, so a coordinating thread can
+/// write the output of several workers in a fixed order.
+pub fn capture<T>(f: impl FnOnce() -> T) -> (T, Captured) {
+    let previous = CAPTURE.with(|c| c.borrow_mut().replace(Captured::default()));
     let result = f();
     let captured = CAPTURE.with(|c| std::mem::replace(&mut *c.borrow_mut(), previous));
     (result, captured.unwrap_or_default())
 }
 
-/// `eprintln!` that can be captured per thread (see [`capture_stderr`]).
+/// Write one line to standard error, or to this thread's capture while
+/// [`capture`] is active.
+pub fn eprint_line(args: std::fmt::Arguments<'_>) {
+    CAPTURE.with(|c| match c.borrow_mut().as_mut() {
+        Some(buf) => {
+            use std::fmt::Write as _;
+            let _ = buf.stderr.write_fmt(args);
+            buf.stderr.push('\n');
+        }
+        None => eprintln!("{args}"),
+    })
+}
+
+/// `eprintln!` that can be captured per thread (see [`capture`]).
 #[macro_export]
 macro_rules! ceprintln {
     ($($arg:tt)*) => { $crate::out::eprint_line(format_args!($($arg)*)) };
