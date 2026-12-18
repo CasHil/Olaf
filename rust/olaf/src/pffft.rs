@@ -548,13 +548,14 @@ impl Pffft {
     /// The 1024-point plan with twiddles from [`tables`].
     #[cfg_attr(feature = "std", allow(dead_code))]
     fn from_tables_1024() -> Pffft {
+        // Constants rather than arithmetic on n: decompose(0) never returns.
         let n = 1024;
-        let ncvec = n / 2 / 4;
+        let ncvec = 128; // n / 2 / 4
         let f = |b: &u32| f32::from_bits(*b);
         let ef: Vec<f32> = tables::E_1024.iter().map(f).collect();
         Pffft {
             n,
-            factors: decompose(n / 4),
+            factors: decompose(256),
             e: ef.chunks_exact(4).map(V4::load).collect(),
             twiddle: tables::TWIDDLE_1024.iter().map(f).collect(),
             work1: vec![V4::default(); 2 * ncvec],
