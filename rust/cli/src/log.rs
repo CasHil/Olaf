@@ -39,3 +39,8 @@ pub fn warn(args: std::fmt::Arguments<'_>) {
 pub fn err_scoped(args: std::fmt::Arguments<'_>) {
     line("error(olaf_cli): ", args);
 }
+
+/// A `std.log.scoped(scope)` line: "info(olaf_rest): ...".
+pub fn scoped(level: &str, scope: &str, args: std::fmt::Arguments<'_>) {
+    line(&format!("{level}({scope}): "), args);
+}

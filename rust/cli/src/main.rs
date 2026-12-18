@@ -31,6 +31,8 @@ mod rest;
 mod session;
 mod sha256;
 mod threading;
+mod tui;
+mod ui;
 mod util;
 mod zfmt;
 mod zmath;
@@ -136,9 +138,7 @@ fn run() -> Result<()> {
     std::fs::create_dir_all(config::expand_path(home, &config.cache_folder)?)?;
 
     if argv.len() < 2 {
-        // The interactive browser comes with the REST and UI work.
-        print_help(launcher.as_deref());
-        return Ok(());
+        return tui::run(&config);
     }
     let name = argv[1].as_str();
     if matches!(name, "help" | "--help" | "-h") {
@@ -237,7 +237,7 @@ fn parse_args<'a>(
     cmd: &Command,
     list: &[String],
 ) -> Result<Args<'a>> {
-    let mut args = Args::new(config, home);
+    let mut args = Args::new(config);
     let allowed = &config.allowed_audio_file_extensions;
     let (mut pipe, mut raw_pipe) = (false, false);
     let mut i = 0;

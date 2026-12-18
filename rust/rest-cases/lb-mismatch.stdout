@@ -1,0 +1,97 @@
+$ olaf rest serve --listen 18920 &
+$ olaf rest serve --listen 18921 &
+$ olaf rest serve-lb --listen 18930 &
+> GET /api/healthz
+HTTP/1.1 409 Conflict
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "serve-lb",
+      "ok": false,
+      "status": 409,
+      "error": "incompatible extraction profiles or score versions"
+    }
+  ],
+  "summary": {
+    "status": "down",
+    "endpoints_ok": 0,
+    "endpoints_total": 1
+  }
+}
+> POST /api/store?identifier=x < drese-midi.ogg
+HTTP/1.1 409 Conflict
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "serve-lb",
+      "ok": false,
+      "status": 409,
+      "error": "incompatible extraction profiles or score versions"
+    }
+  ],
+  "summary": {}
+}
+> GET /api/stats
+HTTP/1.1 409 Conflict
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "serve-lb",
+      "ok": false,
+      "status": 409,
+      "error": "incompatible extraction profiles or score versions"
+    }
+  ],
+  "summary": {
+    "song_count": 0,
+    "total_duration_seconds": 0.000,
+    "total_fingerprints": 0,
+    "avg_fingerprints_per_second": 0.000
+  }
+}
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 0 songs
+--- log of olaf rest serve --listen 18921
+info(olaf_rest): database: /WORK/db/127-0-0-1_18921/ (db_folder /WORK/db/ + 127-0-0-1_18921/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18921
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 0 songs
+--- log of olaf rest serve-lb --listen 18930
+info(olaf_rest_lb): 2 backends, store strategy random
+info(olaf_rest_lb): backend http://127.0.0.1:18920: ok
+info(olaf_rest_lb): backend http://127.0.0.1:18921: ok
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18930
+info(olaf_rest_lb): GET /api/healthz -> 409 in [..] ms: failed
+warning(olaf_rest_lb): serve-lb: 409 incompatible extraction profiles or score versions
+info(olaf_rest_lb): POST /api/store identifier=x 75 KB -> 409 in [..] ms: failed
+warning(olaf_rest_lb): serve-lb: 409 incompatible extraction profiles or score versions
+info(olaf_rest_lb): GET /api/stats -> 409 in [..] ms: failed
+warning(olaf_rest_lb): serve-lb: 409 incompatible extraction profiles or score versions

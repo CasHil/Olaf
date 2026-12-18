@@ -1,0 +1,11 @@
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+error(olaf_rest): port 18920 on 127.0.0.1 is already in use (is another olaf rest serve running?)
+error(olaf_rest): -n 2 from port 65535 goes past port 65535
+error(olaf_rest): -n 2 needs rest_append_db_path_with_addr: the instances would share one database
+error(olaf_rest): config: 'rest_listen' must be host:port or a port (e.g. 127.0.0.1:8920 or 8920), got "localhost:1"
+error: config: 'rest_listen' must be host:port or a port (e.g. 127.0.0.1:8920 or 8920), got "localhost:1"
+error(olaf_rest_lb): config: 'rest_lb_store_strategy' must be "random" or "hash", got "round-robin"
+error(olaf_rest_lb): config: 'rest_lb_backends' lists no backends
+error(olaf_rest_lb): config: 'rest_lb_backends' entry "127.0.0.1:8920" is not an http:// or https:// URL
+info(olaf_rest): database: /WORK/db/192-0-2-1_18921/ (db_folder /WORK/db/ + 192-0-2-1_18921/, rest_append_db_path_with_addr)
+error(olaf_rest): cannot listen on 192.0.2.1:18921: error.AddressUnavailable

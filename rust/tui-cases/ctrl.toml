@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["j", "j", "j", "\\x13", "\\x03"]
+fs.sandbox = true

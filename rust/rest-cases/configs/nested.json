@@ -1,0 +1,1 @@
+{"db_folder": "/tmp/olaf-rest-session/db/", "rest_lb_backends": ["http://127.0.0.1:18930", "http://127.0.0.1:18929"], "rest_lb_store_strategy": "hash"}

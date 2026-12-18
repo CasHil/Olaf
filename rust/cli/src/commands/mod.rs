@@ -20,7 +20,7 @@
 
 mod cache;
 mod clear;
-mod files;
+pub mod files;
 mod stats;
 mod transcode;
 
@@ -68,15 +68,10 @@ pub struct Args<'a> {
     pub threshold: Option<u32>,
     pub format: Option<Format>,
     pub config: &'a Config,
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
-    pub home: Option<&'a str>,
 }
 
 impl<'a> Args<'a> {
-    pub fn new(config: &'a Config, home: Option<&'a str>) -> Args<'a> {
+    pub fn new(config: &'a Config) -> Args<'a> {
         Args {
             audio_files: Vec::new(),
             threads: 1,
@@ -95,7 +90,6 @@ impl<'a> Args<'a> {
             threshold: None,
             format: None,
             config,
-            home,
         }
     }
 

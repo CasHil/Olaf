@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["env=ZZ_UNICODE_WIDTH=unicode", "env=TERM=screen", "file=⌚ watch.mp3", "q"]
+fs.sandbox = true

@@ -1,0 +1,556 @@
+--- before the first screen
+\e[?1049h\e[?25l\e[?2004h\e[?2027$p\e[c\e[2J\e[H
+--- screen after start
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H> 📂 \e[1m\e[36m\e[1m\e[36m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-tui-sessi                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H> 📁 \e[1m\e[36m\e[1m\e[36msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-tui-sessi                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-                           \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after s
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Storing: drese-midi.wav                             \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Stored drese-midi.wav                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           5.0s audio in [..]\e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          114 fingerprints  id=2                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after m
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Storing: drese-midi.wav                             \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Stored drese-midi.wav                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           5.0s audio in [..]\e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          114 fingerprints  id=2                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m             Querying: drese-midi.wav                            \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               Match: drese-midi.wav                             \e[K
+\e[17;1H                                       Ref length: 5.0s   sco                            \e[K
+\e[18;1H                                       Query 0.1-4.6s -> ref                             \e[K
+\e[19;1H                                       [#####################                            \e[K
+\e[20;1H                                       0s -> 5s                                          \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after f
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        114 fingerprints  id=2                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Querying: drese-midi.wav                            \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Match: drese-midi.wav                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   sco                            \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref                             \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [#####################                            \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Fragmented query: drese-                            \e[K
+\e[18;1H                                       frag 0-5s: Match: dres                            \e[K
+\e[19;1H                                       Ref length: 5.0s   sco                            \e[K
+\e[20;1H                                       Query 0.1-4.6s -> ref                             \e[K
+\e[21;1H                                       [#####################                            \e[K
+\e[22;1H                                       0s -> 5s                                          \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H> 📄 \e[1m\e[36m\e[1m\e[36mempty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        114 fingerprints  id=2291193508                   \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Querying: drese-midi.wav                            \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Match: drese-midi.wav  (id 2291                   \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   score: 117 f                   \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref 0.1-4.6s                    \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [#########################...]                    \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Fragmented query: drese-midi.wav                    \e[K
+\e[18;1H                                       frag 0-5s: Match: drese-midi.wa                   \e[K
+\e[19;1H                                       Ref length: 5.0s   score: 117 f                   \e[K
+\e[20;1H                                       Query 0.1-4.6s -> ref 0.1-4.6s                    \e[K
+\e[21;1H                                       [#########################...]                    \e[K
+\e[22;1H                                       0s -> 5s                                          \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H> 📄 \e[1m\e[36m\e[1m\e[36mhungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        114 fingerprin                                    \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Querying: drese-                                    \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Match: drese-m                                    \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.                                    \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s                                    \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [#############                                    \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Fragmented query                                    \e[K
+\e[18;1H                                       frag 0-5s: Mat                                    \e[K
+\e[19;1H                                       Ref length: 5.                                    \e[K
+\e[20;1H                                       Query 0.1-4.6s                                    \e[K
+\e[21;1H                                       [#############                                    \e[K
+\e[22;1H                                       0s -> 5s                                          \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H> 📄 \e[1m\e[36m\e[1m\e[36mhungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        114 fingerprints                                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Querying: drese-mi                                  \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Match: drese-mid                                  \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s                                  \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -                                  \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [###############                                  \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Fragmented query:                                   \e[K
+\e[18;1H                                       frag 0-5s: Match                                  \e[K
+\e[19;1H                                       Ref length: 5.0s                                  \e[K
+\e[20;1H                                       Query 0.1-4.6s -                                  \e[K
+\e[21;1H                                       [###############                                  \e[K
+\e[22;1H                                       0s -> 5s                                          \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H> 📄 \e[1m\e[36m\e[1m\e[36mhungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        114 fingerprints                                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Querying: drese-midi                                \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Match: drese-midi.                                \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s                                  \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s ->                                 \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [#################                                \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Fragmented query: dr                                \e[K
+\e[18;1H                                       frag 0-5s: Match:                                 \e[K
+\e[19;1H                                       Ref length: 5.0s                                  \e[K
+\e[20;1H                                       Query 0.1-4.6s ->                                 \e[K
+\e[21;1H                                       [#################                                \e[K
+\e[22;1H                                       0s -> 5s                                          \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after m
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        1                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     5.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 114                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     22.8                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H> 📄 \e[1m\e[36m\e[1m\e[36mhungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        Match: drese-midi.                                \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m               Ref length: 5.0s                                  \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           Query 0.1-4.6s ->                                 \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           [#################                                \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          0s -> 5s                                          \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m             Fragmented query: dr                                \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               frag 0-5s: Match:                                 \e[K
+\e[17;1H                                       Ref length: 5.0s                                  \e[K
+\e[18;1H                                       Query 0.1-4.6s ->                                 \e[K
+\e[19;1H                                       [#################                                \e[K
+\e[20;1H                                       0s -> 5s                                          \e[K
+\e[21;1H                                     Querying: hungarian-                                \e[K
+\e[22;1H                                       no matches                                        \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after s
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H> 📄 \e[1m\e[36m\e[1m\e[36mhungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: dr                                \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match:                                 \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s                                  \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s ->                                 \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [#################                                \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-                                \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-d                                \e[K
+\e[20;1H                                       Stored hungarian-d                                \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints                                  \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H> 📄 \e[1m\e[36m\e[1m\e[36mnot-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: drese-mid                         \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: drese-m                         \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   score:                         \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref 0.1                         \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [########################                         \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-dance.o                         \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-dance.og                         \e[K
+\e[20;1H                                       Stored hungarian-dance.og                         \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id=1283                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: drese                             \e[K
+\e[12;1H> 📄 \e[1m\e[36m\e[1m\e[36msolo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: dre                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   sc                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref                             \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [####################                             \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-dan                             \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-danc                             \e[K
+\e[20;1H                                       Stored hungarian-danc                             \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id=                             \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: drese                             \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: dre                             \e[K
+\e[13;1H> 📄 \e[1m\e[36m\e[1m\e[36msolo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   sc                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref                             \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [####################                             \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-dan                             \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-danc                             \e[K
+\e[20;1H                                       Stored hungarian-danc                             \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id=                             \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: dres                              \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: dr                              \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   s                              \e[K
+\e[14;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> re                              \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [###################                              \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-da                              \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-dan                              \e[K
+\e[20;1H                                       Stored hungarian-dan                              \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id                              \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: drese-mid                         \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: drese-m                         \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   score:                         \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref 0.1                         \e[K
+\e[15;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [########################                         \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-dance.o                         \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-dance.og                         \e[K
+\e[20;1H                                       Stored hungarian-dance.og                         \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id=1283                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        2                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     25.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 655                                   \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     26.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        0s -> 5s                                          \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m             Fragmented query: drese-mid                         \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           frag 0-5s: Match: drese-m                         \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m           Ref length: 5.0s   score:                         \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Query 0.1-4.6s -> ref 0.1                         \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               [########################                         \e[K
+\e[16;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               0s -> 5s                                          \e[K
+\e[17;1H                                     Querying: hungarian-dance.o                         \e[K
+\e[18;1H                                       no matches                                        \e[K
+\e[19;1H                                     Storing: hungarian-dance.og                         \e[K
+\e[20;1H                                       Stored hungarian-dance.og                         \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       541 fingerprints  id=1283                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after s
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        3                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     45.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 1270                                  \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     28.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        Query 0.1-4.6s -> ref 0.1                         \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m               [########################                         \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           0s -> 5s                                          \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m         Querying: hungarian-dance.o                         \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          no matches                                        \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m             Storing: hungarian-dance.og                         \e[K
+\e[16;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               Stored hungarian-dance.og                         \e[K
+\e[17;1H                                       20.0s audio in [..]\e[K
+\e[18;1H                                       541 fingerprints  id=1283                         \e[K
+\e[19;1H                                     Storing: vibe-ace.ogg                               \e[K
+\e[20;1H                                       Stored vibe-ace.ogg                               \e[K
+\e[21;1H                                       20.0s audio in [..]\e[K
+\e[22;1H                                       615 fingerprints  id=2864                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after m
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        3                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     45.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 1270                                  \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     28.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        Stored hungarian-dance.og                         \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m               20.0s audio in [..]\e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           541 fingerprints  id=1283                         \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m         Storing: vibe-ace.ogg                               \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Stored vibe-ace.ogg                               \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               20.0s audio in [..]\e[K
+\e[16;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               615 fingerprints  id=2864                         \e[K
+\e[17;1H                                     Querying: vibe-ace.ogg                              \e[K
+\e[18;1H                                       Match: vibe-ace.ogg  (id                          \e[K
+\e[19;1H                                       Ref length: 20.0s   score                         \e[K
+\e[20;1H                                       Query 0.1-19.5s -> ref 0.                         \e[K
+\e[21;1H                                       [########################                         \e[K
+\e[22;1H                                       0s -> 20s                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after Q
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        3                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     45.0s                                 \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 1270                                  \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     28.2                                  \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m        Stored hungarian-dance.og                         \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m               20.0s audio in [..]\e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m           541 fingerprints  id=1283                         \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m         Storing: vibe-ace.ogg                               \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m          Stored vibe-ace.ogg                               \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m               20.0s audio in [..]\e[K
+\e[16;1H> 📄 \e[1m\e[36m\e[1m\e[36mvibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m               615 fingerprints  id=2864                         \e[K
+\e[17;1H                                     Querying: vibe-ace.ogg                              \e[K
+\e[18;1H                                       Match: vibe-ace.ogg  (id                          \e[K
+\e[19;1H                                       Ref length: 20.0s   score                         \e[K
+\e[20;1H                                       Query 0.1-19.5s -> ref 0.                         \e[K
+\e[21;1H                                       [########################                         \e[K
+\e[22;1H                                       0s -> 20s                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- after the last screen
+\e[?2004l\e[?25h\e[?1049l\e[0m
+--- exit 0
+--- log
