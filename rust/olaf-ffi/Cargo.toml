@@ -1,0 +1,31 @@
+[package]
+name = "olaf-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "libolaf.so in Rust: the C interface of upstream's `make lib`, so the Python wrapper runs unchanged"
+license = "AGPL-3.0-or-later"
+publish = false
+
+# Its own workspace and lock file, like rust/nostd-check and rust/esp32.
+[workspace]
+
+[lib]
+# The library file is libolaf.so, the name the Python wrapper links against.
+name = "olaf"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+olaf_core = { package = "olaf", path = "../olaf" }
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

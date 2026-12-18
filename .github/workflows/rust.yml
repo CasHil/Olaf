@@ -99,6 +99,43 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: rust/olaf/Cargo.toml
+      - name: The same policy for libolaf.so in Rust
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          # rust/olaf-ffi/deny.toml is a link to rust/olaf/deny.toml.
+          manifest-path: rust/olaf-ffi/Cargo.toml
+
+  # libolaf.so in Rust: upstream's Python wrapper, built once against the C
+  # headers, run with the C library and with the Rust one, compared byte for
+  # byte (rust/bench/python_check.sh).
+  python-wrapper:
+    # As for the embedded job: where the comparison with C was established.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/olaf-ffi
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install  # the version pinned in rust-toolchain.toml
+      - uses: astral-sh/setup-uv@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/olaf-ffi
+      - name: Format the Rust files this change touches
+        run: |
+          base=${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+          git diff --relative --name-only --diff-filter=d "$base...HEAD" -- '*.rs' | xargs -r rustfmt --check --edition 2021
+      - name: Clippy (default lints fail)
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests (struct layouts)
+        run: cargo test --locked
+      - name: Corpus
+        run: ../bench/fetch_corpus.sh
+      - name: The wrapper with the C and the Rust library
+        run: ../bench/python_check.sh
 
   mutants:
     if: github.event_name == 'pull_request'

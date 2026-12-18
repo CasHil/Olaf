@@ -1,0 +1,87 @@
+=== pairs
+Combining event points into fingerprints: 
+	 idx: 0, t:10, f:100, u:0, mag:1.5000
+	 idx: 1, t:12, f:140, u:0, mag:2.2500
+	 idx: 2, t:14, f:90, u:0, mag:0.7500
+	 idx: 3, t:15, f:120, u:0, mag:3.0000
+	 idx: 4, t:20, f:200, u:0, mag:1.0000
+	 idx: 5, t:22, f:160, u:0, mag:0.5000
+	 idx: 6, t:30, f:110, u:0, mag:2.0000
+	 idx: 7, t:31, f:150, u:0, mag:1.2500
+FP hash: 42774786 
+	t1: 10, f1: 100, m1: 1.500
+	t2: 12, f2: 140, m2: 2.250
+	t3: 12, f3: 140, m3: 2.250
+FP hash: 9220164 
+	t1: 10, f1: 100, m1: 1.500
+	t2: 14, f2: 90, m2: 0.750
+	t3: 14, f3: 90, m3: 0.750
+FP hash: 21803269 
+	t1: 10, f1: 100, m1: 1.500
+	t2: 15, f2: 120, m2: 3.000
+	t3: 15, f3: 120, m3: 3.000
+Warning: Fingerprint maximum index 3 reached, fingerprints are ignored, consider increasing config->maxFingerprints if you see this often. 
+New EP index 5, cutoffTime 14 
+idx:0, t:15, f:120, u:1, mag:3.0000
+idx:1, t:20, f:200, u:0, mag:1.0000
+idx:2, t:22, f:160, u:0, mag:0.5000
+idx:3, t:30, f:110, u:0, mag:2.0000
+idx:4, t:31, f:150, u:0, mag:1.2500
+Combining event points into fingerprints: 
+	 idx: 0, t:15, f:120, u:1, mag:3.0000
+	 idx: 1, t:20, f:200, u:0, mag:1.0000
+	 idx: 2, t:22, f:160, u:0, mag:0.5000
+	 idx: 3, t:30, f:110, u:0, mag:2.0000
+	 idx: 4, t:31, f:150, u:0, mag:1.2500
+New EP index 5, cutoffTime 14 
+idx:0, t:15, f:120, u:1, mag:3.0000
+idx:1, t:20, f:200, u:0, mag:1.0000
+idx:2, t:22, f:160, u:0, mag:0.5000
+idx:3, t:30, f:110, u:0, mag:2.0000
+idx:4, t:31, f:150, u:0, mag:1.2500
+=== triplets
+Combining event points into fingerprints: 
+	 idx: 0, t:10, f:100, u:0, mag:1.5000
+	 idx: 1, t:12, f:140, u:0, mag:2.2500
+	 idx: 2, t:14, f:90, u:0, mag:0.7500
+	 idx: 3, t:15, f:120, u:0, mag:3.0000
+	 idx: 4, t:20, f:200, u:0, mag:1.0000
+	 idx: 5, t:22, f:160, u:0, mag:0.5000
+	 idx: 6, t:30, f:110, u:0, mag:2.0000
+	 idx: 7, t:31, f:150, u:0, mag:1.2500
+FP hash: 558670228 
+	t1: 10, f1: 100, m1: 1.500
+	t2: 15, f2: 120, m2: 3.000
+	t3: 30, f3: 110, m3: 2.000
+FP hash: 1384948101 
+	t1: 10, f1: 100, m1: 1.500
+	t2: 12, f2: 140, m2: 2.250
+	t3: 15, f3: 120, m3: 3.000
+Warning: Fingerprint maximum index 2 reached, fingerprints are ignored.
+New EP index 8, cutoffTime -2 
+idx:0, t:10, f:100, u:0, mag:1.5000
+idx:1, t:12, f:140, u:0, mag:2.2500
+idx:2, t:14, f:90, u:0, mag:0.7500
+idx:3, t:15, f:120, u:0, mag:3.0000
+idx:4, t:20, f:200, u:0, mag:1.0000
+idx:5, t:22, f:160, u:0, mag:0.5000
+idx:6, t:30, f:110, u:0, mag:2.0000
+idx:7, t:31, f:150, u:0, mag:1.2500
+Combining event points into fingerprints: 
+	 idx: 0, t:10, f:100, u:0, mag:1.5000
+	 idx: 1, t:12, f:140, u:0, mag:2.2500
+	 idx: 2, t:14, f:90, u:0, mag:0.7500
+	 idx: 3, t:15, f:120, u:0, mag:3.0000
+	 idx: 4, t:20, f:200, u:0, mag:1.0000
+	 idx: 5, t:22, f:160, u:0, mag:0.5000
+	 idx: 6, t:30, f:110, u:0, mag:2.0000
+	 idx: 7, t:31, f:150, u:0, mag:1.2500
+New EP index 8, cutoffTime -2 
+idx:0, t:10, f:100, u:0, mag:1.5000
+idx:1, t:12, f:140, u:0, mag:2.2500
+idx:2, t:14, f:90, u:0, mag:0.7500
+idx:3, t:15, f:120, u:0, mag:3.0000
+idx:4, t:20, f:200, u:0, mag:1.0000
+idx:5, t:22, f:160, u:0, mag:0.5000
+idx:6, t:30, f:110, u:0, mag:2.0000
+idx:7, t:31, f:150, u:0, mag:1.2500
