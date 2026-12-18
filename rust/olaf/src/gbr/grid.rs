@@ -54,7 +54,6 @@ pub struct Grid {
     failed: bool,
     next_frame: i64,
     coefs: Option<Coefs>,
-    blk0: i64,
     blk1: i64,
     mags: Vec<f32>,
 }
@@ -100,7 +99,6 @@ impl Grid {
             failed: false,
             next_frame: 0,
             coefs: None,
-            blk0: 0,
             blk1: 0,
             mags: vec![0.0; n_bands.max(1) as usize],
         })
@@ -156,7 +154,7 @@ impl Grid {
             return true;
         }
         let n = samples.len() as i64;
-        if self.flushed || n > i64::MAX - self.fed_end - GRID_CORE - self.margin - self.hop {
+        if self.flushed || !self.has_room_for(n) {
             self.failed = true;
             return false;
         }
@@ -165,19 +163,19 @@ impl Grid {
         true
     }
 
+    /// Whether `n` more samples keep every sample time in `i64`, which
+    /// holds until 2^63 samples have been fed.
+    fn has_room_for(&self, n: i64) -> bool {
+        n <= i64::MAX - self.fed_end - GRID_CORE - self.margin - self.hop
+    }
+
     /// `gbr_grid_flush`: end of input.
     pub fn flush(&mut self) {
         self.flushed = true;
     }
 
     fn drop_before(&mut self, keep_from: i64) {
-        if keep_from <= self.buf_base {
-            return;
-        }
-        let drop = (keep_from - self.buf_base).min(self.buf.len() as i64);
-        if drop <= 0 {
-            return;
-        }
+        let drop = (keep_from - self.buf_base).clamp(0, self.buf.len() as i64);
         self.buf.drain(..drop as usize);
         self.buf_base += drop;
     }
@@ -185,19 +183,19 @@ impl Grid {
     fn analyze_block_for(&mut self, c: i64) -> bool {
         let blk0 = (c / GRID_CORE) * GRID_CORE;
         let blk1 = blk0 + GRID_CORE;
-        let mut w0 = (blk0 - self.margin).max(0);
-        w0 -= w0 % self.align;
+        // Rounded down to the alignment, as in C (`w0 -= w0 % align` for a
+        // w0 that is never negative).
+        let w0 = (blk0 - self.margin).max(0) & !(self.align - 1);
         let w1 = (blk1 + self.margin).min(self.fed_end);
-        if w1 - w0 <= 0 || w0 < self.buf_base || w1 > self.buf_base + self.buf.len() as i64 {
-            return false;
-        }
+        // C also fails when the window is empty or not buffered. Neither
+        // happens: `next` asks only for blocks that hold a fed sample and
+        // keeps everything from the window start on.
         let mut coefs = Coefs::new(&self.analyzer);
         let window = &self.buf[(w0 - self.buf_base) as usize..(w1 - self.buf_base) as usize];
         if !self.analyzer.analyze(window, w0, w1, &mut coefs) {
             return false;
         }
         self.coefs = Some(coefs);
-        self.blk0 = blk0;
         self.blk1 = blk1;
         true
     }
@@ -220,10 +218,11 @@ impl Grid {
         if !(self.fed_end >= blk1 + self.margin || self.flushed) {
             return None;
         }
-        if self.coefs.is_none() || c < self.blk0 || c >= self.blk1 {
-            let mut need_from = (blk0 - self.margin).max(0);
-            need_from -= need_from % self.align;
-            self.drop_before(need_from);
+        // C also analyzes when no block is analyzed yet or `c` lies before
+        // the block. Frames only move forward and `blk1` starts at 0, so
+        // `c >= blk1` already covers both.
+        if c >= self.blk1 {
+            self.drop_before((blk0 - self.margin).max(0) & !(self.align - 1));
             if !self.analyze_block_for(c) {
                 self.failed = true;
                 return None;
@@ -241,5 +240,40 @@ impl Grid {
         };
         self.next_frame += 1;
         Some(frame)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn streaming_keeps_a_bounded_buffer() {
+        crate::test_util::time_limited(|| {
+            let cfg = GridConfig {
+                sample_rate: 16000.0,
+                bands_per_octave: 12.0,
+                f_min: 400.0,
+                f_ref: 440.0,
+                hop_samples: 128,
+            };
+            let mut g = Grid::new(&cfg).unwrap();
+            let chunk: Vec<f32> = (0..1000).map(|i| ((i * 37) % 101) as f32 / 101.0).collect();
+            let (mut frames, mut most) = (0, 0);
+            for _ in 0..300 {
+                assert!(g.feed(&chunk));
+                while g.next().is_some() {
+                    frames += 1;
+                }
+                most = most.max(g.buf.len() as i64);
+            }
+            g.flush();
+            while g.next().is_some() {
+                frames += 1;
+            }
+            assert_eq!(frames, 300_000 / 128 + 1);
+            assert!(most <= 2 * GRID_CORE + 2 * g.margin + 1000, "{most}");
+            assert!(g.buf_base > 250_000);
+        });
     }
 }

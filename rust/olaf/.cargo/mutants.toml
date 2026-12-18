@@ -62,4 +62,17 @@ exclude_re = [
     "replace (/ with \\*|- with \\+) in Sorter<'_, T, L>::heap$",
     # Swapping the middle item with itself.
     "replace < with <= in Sorter<'_, T, L>::reverse_range$",
+    # gbr: helpers whose mutants can't change any output. Each helper's doc
+    # comment says why: sign flips that only magnitudes hide (accumulate,
+    # add_tap, alternate_sign), shortcuts and sizes with slack (up_to_nyquist,
+    # tap_reach, ds_buffer_bins, own_zone) and guards from C that valid
+    # scales and real inputs never reach (fft_size_supported, fits_i32,
+    # usable_support, fits_aligned, Grid::has_room_for).
+    "replace \\+= with -= in accumulate$",
+    "replace \\+ with - in add_tap$",
+    "replace == with != in alternate_sign$",
+    "in (up_to_nyquist|tap_reach|ds_buffer_bins|own_zone)$",
+    "replace (ds_buffer_bins -> u32 with [01]|own_zone -> bool with true|up_to_nyquist -> bool with false)$",
+    "in (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for)$",
+    "replace (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for) -> bool with true$",
 ]

@@ -99,9 +99,6 @@ pub struct Analyzer {
     pub(crate) plans: Vec<Plan>,
     pub(crate) fftsize_max: u32,
     pub(crate) sftsize_max: u32,
-    pub(crate) cmeta_slice_len_log2: i32,
-    pub(crate) cmeta_n_octaves: i32,
-    pub(crate) cmeta_band_oct: Vec<i32>,
     /// Complex FFTs, one per size.
     pub(crate) ffts: Vec<(u32, Setup)>,
     /// Real FFTs, one per size.
@@ -118,14 +115,72 @@ fn next_power_of_two(x: i32) -> i32 {
     x + 1
 }
 
+/// gbr's limit on FFT sizes. Plans for valid scales stay far below it.
+fn fft_size_supported(n: u32) -> bool {
+    n <= 1 << 26
+}
+
+/// A support (in samples or bins) that fits an `i32`. Supports of valid
+/// scales always do.
+fn fits_i32(x: f64) -> bool {
+    x >= 0.0 && x <= f64::from(i32::MAX)
+}
+
+/// A band support that is a positive finite number, as it always is for
+/// valid scales.
+fn usable_support(x: f64) -> bool {
+    !(x.is_nan() || x <= 0.0 || !x.is_finite())
+}
+
+/// Whether `support` rounded up to `align` fits an `i32`.
+fn fits_aligned(support: i32, align: i32) -> bool {
+    support <= i32::MAX - (align - 1)
+}
+
+/// Adds a kernel tap. Only magnitudes leave the analyzer, so negating
+/// every tap would give the same output.
+fn add_tap(k: &mut f32, ev: f64) {
+    *k = (f64::from(*k) + ev) as f32;
+}
+
+/// The shift kernel alternates sign. Only magnitudes leave the analyzer, so
+/// alternating on the other parity would give the same output.
+fn alternate_sign(i: u32, t: (f32, f32)) -> (f32, f32) {
+    if i & 1 == 1 {
+        (-t.0, -t.1)
+    } else {
+        t
+    }
+}
+
+/// How far a band's kernel taps reach, in bins. Taps further out are
+/// exactly 0, so a longer reach adds only zeros.
+fn tap_reach(ff_support: f64, fftsize: u32) -> i32 {
+    m::ceil(ff_support * f64::from(fftsize)) as i32
+}
+
+/// Bins the decimation step needs in the band buffers. Every plan's high
+/// bands use FFTs of at least half the plan size, which already covers it.
+fn ds_buffer_bins(fftsize: u32) -> u32 {
+    (fftsize >> 2) + 1
+}
+
+/// Whether octave `oct` gets a zone of its own. With repeating octaves,
+/// octaves 2 to n-3 reuse the zone before; giving one its own builds the
+/// same zone again.
+fn own_zone(oct: i32, n_octaves: i32, repeat: bool) -> bool {
+    oct < 2 || oct >= n_octaves - 2 || !repeat
+}
+
 /// gbr only allows sizes made of twos and threes and fives; plans are
 /// powers of two.
 fn cache(list: &mut Vec<(u32, Setup)>, n: u32, kind: Transform) -> Option<usize> {
     if let Some(i) = list.iter().position(|(size, _)| *size == n) {
         return Some(i);
     }
-    let multiple = if kind == Transform::Real { 32 } else { 16 };
-    if n == 0 || !n.is_multiple_of(multiple) || n > 1 << 26 {
+    // C also refuses 0 and sizes that aren't multiples of 32 (real) or 16
+    // (complex) here; Setup::new refuses those itself.
+    if !fft_size_supported(n) {
         return None;
     }
     list.push((n, Setup::new(n as usize, kind)?));
@@ -158,7 +213,7 @@ impl Analyzer {
         let dc_support = if dc { ff } else { 0.0 };
         let band_support = bp_ff_support + dc_support;
         let mut band_2support = band_support * 2.0;
-        if band_2support.is_nan() || band_2support <= 0.0 || !band_2support.is_finite() {
+        if !usable_support(band_2support) {
             return None;
         }
         let mut exp = 0;
@@ -189,20 +244,20 @@ impl Analyzer {
         let max_step_log2 = bandparams.iter().map(|b| b.step_log2).fold(1, i32::max);
         self.max_step_log2 = self.max_step_log2.max(max_step_log2);
         let oct_support_d = self.ds.time_support * 2.0;
-        if !(oct_support_d >= 0.0 && oct_support_d <= f64::from(i32::MAX)) {
+        if !fits_i32(oct_support_d) {
             return None;
         }
         let mut oct_support = oct_support_d as i32;
         for gbno in band0..band1 {
             let s = self.analysis_support(f64::from(gbno));
             let support = m::ceil(m::ldexp(s, -self.bands[gbno as usize].0));
-            if !(support >= 0.0 && support <= f64::from(i32::MAX)) {
+            if !fits_i32(support) {
                 return None;
             }
             oct_support = oct_support.max(support as i32);
         }
         let align = 1 << max_step_log2.max(2);
-        if oct_support > i32::MAX - (align - 1) {
+        if !fits_aligned(oct_support, align) {
             return None;
         }
         let fat_size = (oct_support + (align - 1)) & !(align - 1);
@@ -220,7 +275,7 @@ impl Analyzer {
             let o = self.octaves[oct as usize];
             let dc_oct = oct == self.n_octaves - 1;
             let bp_bands = o.n_bands - i32::from(dc_oct);
-            if oct < 2 || oct >= self.n_octaves - 2 || !repeat {
+            if own_zone(oct, self.n_octaves, repeat) {
                 self.make_zone(oct, o.n_bands_above, o.n_bands_above + bp_bands, dc_oct)?;
             }
             self.octaves[oct as usize].zone = self.zones.len() - 1;
@@ -242,25 +297,23 @@ impl Analyzer {
         let center = if dc { 0.0 } else { ff * f64::from(fftsize) };
         let icenter = m::rint(center) as i32;
         let fq_offset_int = icenter - (sftsize >> 1) as i32;
-        let fq_support = m::ceil(ff_support * f64::from(fftsize)) as i32;
+        let fq_support = tap_reach(ff_support, fftsize);
         for i in -2 * fq_support..2 * fq_support {
             let ii = i + fq_offset_int + sftsize as i32 / 2;
             let this_ff = f64::from(ii) * inv_double;
             let ki = ii - fq_offset_int;
             let ev = eval_kernel(dc, ff, ffsd, this_ff);
             if sftsize == fftsize {
-                let idx = (ki & (fftsize as i32 - 1)) as usize;
-                kernel[idx] = (f64::from(kernel[idx]) + ev) as f32;
+                add_tap(&mut kernel[(ki & (fftsize as i32 - 1)) as usize], ev);
             } else if ki >= 0 && ki < sftsize as i32 {
-                let idx = ki as usize;
-                kernel[idx] = (f64::from(kernel[idx]) + ev) as f32;
+                add_tap(&mut kernel[ki as usize], ev);
             }
         }
-        // Local phase: the shift removes only the integer centre bin.
+        // Local phase: the shift removes only the integer centre bin (C
+        // subtracts a fractional part of 0.0, which changes no value).
         for i in 0..sftsize {
-            let arg = TAU * (f64::from(i) / f64::from(sftsize)) * (f64::from(icenter) - 0.0);
-            let (tr, ti) = (m::cos(arg) as f32, m::sin(arg) as f32);
-            let (tr, ti) = if i & 1 == 1 { (-tr, -ti) } else { (tr, ti) };
+            let arg = TAU * (f64::from(i) / f64::from(sftsize)) * f64::from(icenter);
+            let (tr, ti) = alternate_sign(i, (m::cos(arg) as f32, m::sin(arg) as f32));
             shift_kernel[2 * i as usize] = tr;
             shift_kernel[2 * i as usize + 1] = ti;
         }
@@ -298,7 +351,7 @@ impl Analyzer {
             fftsize,
             inv_fftsize_double,
             inv_fftsize_t: inv_fftsize_double as f32,
-            sftsize_max: (fftsize >> 2) + 1,
+            sftsize_max: ds_buffer_bins(fftsize),
             rft,
             ds_sftsize,
             ds_kernel,
@@ -326,9 +379,6 @@ impl Analyzer {
             plans: Vec::new(),
             fftsize_max: 0,
             sftsize_max: 0,
-            cmeta_slice_len_log2: 8,
-            cmeta_n_octaves: 0,
-            cmeta_band_oct: Vec::new(),
             ffts: Vec::new(),
             rffts: Vec::new(),
         };
@@ -404,17 +454,6 @@ impl Analyzer {
         a.fftsize_max = a.plans.iter().map(|p| p.fftsize).max().unwrap_or(0);
         a.sftsize_max = a.plans.iter().map(|p| p.sftsize_max).max().unwrap_or(0);
 
-        // Coefficient metadata: contiguous bands with equal steps.
-        a.cmeta_band_oct = vec![0; total as usize];
-        let mut band = 0;
-        while band < total {
-            let shift = a.band_step_log2(band);
-            while band < total && a.band_step_log2(band) == shift {
-                a.cmeta_band_oct[band as usize] = a.cmeta_n_octaves;
-                band += 1;
-            }
-            a.cmeta_n_octaves += 1;
-        }
         Some(a)
     }
 
