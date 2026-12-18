@@ -112,6 +112,35 @@ jobs:
       - name: Tests, including the cases recorded from upstream's CLI
         run: cargo test --locked
 
+  # Upstream's own test suite (zig build test), with its functional tests
+  # running the Rust CLI over the Panako test dataset.
+  upstream-tests:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - name: FFmpeg source (submodule)
+        run: git submodule update --init --depth 1 targets/cli/vendored/ffmpeg/upstream
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.17.1'
+      - run: rustup toolchain install
+        working-directory: rust/cli
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/cli
+      - name: Build the Rust CLI
+        working-directory: rust/cli
+        run: cargo build --release --locked
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/dataset
+          key: panako-test-dataset-v1
+      - name: Upstream's tests against the Rust CLI
+        run: rust/ci/upstream_tests.sh rust/cli/target/release/olaf "$RUNNER_TEMP/dataset"
+
   # The container image (rust/docker), compared with upstream's image
   # (rust/docker-cases): settings, files and what containers print.
   docker:
