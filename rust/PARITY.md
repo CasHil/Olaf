@@ -18,7 +18,7 @@ same files on disk, checked against the C or Zig build.
 | Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | done (`rust/wasm`) | 3 |
 | Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | to do | 4 |
 | Offline inspector WASM | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | to do | 4 |
-| C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | to do | 5 |
+| C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | done: `rust/olaf-ffi` (the wrapper runs unchanged; `rust/bench/python_check.sh`) | 5 |
 | Desktop CLI `olaf`: store, query, print, delete, has, dedup, stats, cache, store_cached, clear, config, to_raw, to_wav, folders, lists, `--with-ids`, fragments, JSON/CSV/human output, JSON config with presets | `targets/cli` (Zig) | to do | 6 |
 | Audio decoding for the desktop CLI | vendored FFmpeg n9.1 audio subset (LGPL) | to do | 6 |
 | REST server, load balancer, REST client commands, browser UI (upload, results, live microphone) | `targets/cli/rest`, `targets/cli/ui` | to do | 7 |
@@ -56,6 +56,11 @@ same files on disk, checked against the C or Zig build.
    against the C build for every preset over the test corpus.
 5. **C ABI.** A `cdylib` exporting the functions the Python wrapper uses.
    Check: the wrapper's example produces the same output with either library.
+   Done: `rust/olaf-ffi` exports all 63 functions the wrapper's CFFI build
+   declares (every function of the nine headers it parses).
+   `rust/bench/python_check.sh` runs the wrapper and every function with both
+   libraries and compares stdout, stderr, exit status and the index records.
+   See `rust/olaf-ffi/README.md`.
 6. **Desktop CLI.** Port the Zig CLI command by command. Check: record the Zig
    binary with rust-anything and replay against the Rust binary.
 7. **Servers and interfaces.** REST API, load balancer and the UIs. Check:

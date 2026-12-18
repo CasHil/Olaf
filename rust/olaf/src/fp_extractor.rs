@@ -37,6 +37,35 @@ pub struct Fingerprint {
     pub magnitude3: f32,
 }
 
+/// `olaf_fp_extractor_print` without its last newline.
+impl core::fmt::Display for Fingerprint {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        use crate::cfmt::fx;
+        writeln!(f, "FP hash: {} ", hash(self))?;
+        writeln!(
+            f,
+            "\tt1: {}, f1: {}, m1: {}",
+            self.time_index1,
+            self.frequency_bin1,
+            fx(self.magnitude1, 3)
+        )?;
+        writeln!(
+            f,
+            "\tt2: {}, f2: {}, m2: {}",
+            self.time_index2,
+            self.frequency_bin2,
+            fx(self.magnitude2, 3)
+        )?;
+        write!(
+            f,
+            "\tt3: {}, f3: {}, m3: {}",
+            self.time_index3,
+            self.frequency_bin3,
+            fx(self.magnitude3, 3)
+        )
+    }
+}
+
 impl Fingerprint {
     fn from_points(a: &EventPoint, b: &EventPoint, c: &EventPoint) -> Fingerprint {
         Fingerprint {
@@ -109,7 +138,12 @@ pub struct FpExtractor {
     pub total_fp_extracted: usize,
     /// Capacity hits during combination.
     pub overflows: usize,
-    warn: bool,
+    /// Print the first capacity warning. The C stand-alone extractor
+    /// (`olaf_fp_extractor_new`) starts with it on; the feature stream off.
+    pub warn: bool,
+    /// Print each pass, as the stand-alone C extractor does with
+    /// `config->verbose`. Off in the feature stream.
+    pub verbose: bool,
     eps_per_fp: i32,
     min_time: i32,
     max_time: i32,
@@ -166,6 +200,7 @@ impl FpExtractor {
             total_fp_extracted: 0,
             overflows: 0,
             warn: false,
+            verbose: false,
             eps_per_fp: c.number_of_eps_per_fp,
             min_time: c.min_time_distance,
             max_time: c.max_time_distance,
@@ -242,6 +277,11 @@ impl FpExtractor {
                     self.fingerprints[slot] = fp;
                 }
             }
+            if self.verbose {
+                for f in &self.fingerprints[start..] {
+                    crate::ceprintln!("{f}");
+                }
+            }
         }
     }
 
@@ -289,19 +329,29 @@ impl FpExtractor {
                         }
                     } else {
                         let (a, b) = (events[i], events[j]);
-                        self.fingerprints.push(Fingerprint::from_points(&a, &b, &b));
+                        let fp = Fingerprint::from_points(&a, &b, &b);
+                        self.fingerprints.push(fp);
                         events[i].usages += 1;
                         events[j].usages += 1;
+                        if self.verbose {
+                            crate::ceprintln!("{fp}");
+                        }
                     }
                 }
             }
         }
     }
 
-    /// Combines the pending event points at hop `frame` into
+    /// Appends the fingerprints of the pending event points at hop `frame` to
     /// [`Self::fingerprints`], then drops points that can no longer be used.
+    /// Like C, it appends: callers clear the batch once they have used it.
     pub fn extract(&mut self, points: &mut Vec<EventPoint>, frame: i32) {
-        self.fingerprints.clear();
+        if self.verbose {
+            crate::ceprintln!("Combining event points into fingerprints: ");
+            for (i, p) in points.iter().enumerate() {
+                crate::ceprintln!("\t idx: {i}, {p}");
+            }
+        }
         if self.eps_per_fp == 2 {
             self.extract_pairs(points, frame);
         } else {
@@ -320,6 +370,120 @@ impl FpExtractor {
             points.retain(keep);
         }
         self.total_fp_extracted += self.fingerprints.len();
+        if self.verbose {
+            crate::ceprintln!("New EP index {}, cutoffTime {cutoff} ", points.len());
+            for (i, p) in points.iter().enumerate() {
+                crate::ceprintln!("idx:{i}, {p}");
+            }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "std"))]
+mod tests {
+    use super::*;
+
+    /// The event points of `rust/bench/record_fp_verbose.py`.
+    fn points() -> Vec<EventPoint> {
+        [
+            (100, 10, 1.5),
+            (140, 12, 2.25),
+            (90, 14, 0.75),
+            (120, 15, 3.0),
+            (200, 20, 1.0),
+            (160, 22, 0.5),
+            (110, 30, 2.0),
+            (150, 31, 1.25),
+        ]
+        .iter()
+        .map(|&(frequency_bin, time_index, magnitude)| EventPoint {
+            frequency_bin,
+            time_index,
+            magnitude,
+            usages: 0,
+        })
+        .collect()
+    }
+
+    /// Two passes of a verbose stand-alone extractor with a small buffer, the
+    /// second appending to the first's batch, as the C extractor does.
+    fn passes(config: &Config, max_fingerprints: usize) -> (FpExtractor, Vec<EventPoint>, String) {
+        let mut c = config.clone();
+        c.verbose = true;
+        c.max_fingerprints = max_fingerprints;
+        let mut fp = FpExtractor::new(&c, 2);
+        fp.warn = true;
+        fp.verbose = true;
+        let mut points = points();
+        let ((), captured) = crate::out::capture(|| {
+            fp.extract(&mut points, 60);
+            fp.extract(&mut points, 80);
+        });
+        (fp, points, captured.stderr)
+    }
+
+    /// The part of the C recording for one case.
+    fn recorded(label: &str) -> &'static str {
+        let all = include_str!("../../fixtures/fp-extractor-verbose.txt");
+        let start = all.find(&format!("=== {label}\n")).unwrap() + label.len() + 5;
+        let end = all[start..].find("=== ").map_or(all.len(), |n| start + n);
+        &all[start..end]
+    }
+
+    #[test]
+    fn verbose_pairs_print_like_c() {
+        crate::test_util::time_limited(|| {
+            let (fp, points, stderr) = passes(&Config::esp_32(), 3);
+            assert_eq!(stderr, recorded("pairs"));
+            // C: 3 then still 3 (the batch is full), 6 counted, 5 points left.
+            assert_eq!(fp.fingerprints.len(), 3);
+            assert_eq!(fp.total_fp_extracted, 6);
+            let left: Vec<_> = points
+                .iter()
+                .map(|p| (p.frequency_bin, p.time_index, p.usages))
+                .collect();
+            assert_eq!(
+                left,
+                [
+                    (120, 15, 1),
+                    (200, 20, 0),
+                    (160, 22, 0),
+                    (110, 30, 0),
+                    (150, 31, 0)
+                ]
+            );
+            let hashes: Vec<_> = fp.fingerprints.iter().map(hash).collect();
+            assert_eq!(hashes, [42_774_786, 9_220_164, 21_803_269]);
+        });
+    }
+
+    #[test]
+    fn verbose_triplets_print_like_c() {
+        crate::test_util::time_limited(|| {
+            let (fp, points, stderr) = passes(&Config::default_desktop(), 2);
+            assert_eq!(stderr, recorded("triplets"));
+            assert_eq!(fp.fingerprints.len(), 2);
+            assert_eq!(fp.total_fp_extracted, 4);
+            assert_eq!(points.len(), 8);
+            let hashes: Vec<_> = fp.fingerprints.iter().map(hash).collect();
+            assert_eq!(hashes, [558_670_228, 1_384_948_101]);
+        });
+    }
+
+    #[test]
+    fn quiet_by_default() {
+        crate::test_util::time_limited(|| {
+            // The feature stream's extractor: no pass log and no capacity
+            // warning, though this pass overflows.
+            let mut c = Config::esp_32();
+            c.max_fingerprints = 3;
+            let mut fp = FpExtractor::new(&c, 2);
+            let mut points = points();
+            let ((), captured) = crate::out::capture(|| fp.extract(&mut points, 60));
+            assert_eq!(captured.stderr, "");
+            assert_eq!(fp.fingerprints.len(), 3);
+            assert_eq!(fp.overflows, 21);
+        });
     }
 }
 
