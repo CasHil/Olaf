@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["sort", "cache", "--threads", "3", ".", "--", "sort", "store_cached", "--", "stats"]
+fs.sandbox = true

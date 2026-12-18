@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["nope", "--", "help", "nope", "--", "rest", "nope", "--", "rest"]
+fs.sandbox = true

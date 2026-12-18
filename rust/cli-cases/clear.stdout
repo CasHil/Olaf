@@ -1,0 +1,48 @@
+$ olaf store drese-midi.ogg
+[exit 0]
+$ olaf clear input=n
+'olaf clear' takes no audio files (got 'input=n').
+[exit 2]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           1
+  Audio duration       0:00:20.0
+  Fingerprints         523
+  Fingerprints/second  26.15
+  Database size        60.00 KiB
+  Storage per hour     10.55 MiB
+[exit 0]
+$ olaf clear input=y
+'olaf clear' takes no audio files (got 'input=y').
+[exit 2]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           1
+  Audio duration       0:00:20.0
+  Fingerprints         523
+  Fingerprints/second  26.15
+  Database size        60.00 KiB
+  Storage per hour     10.55 MiB
+[exit 0]
+$ olaf store drese-midi.ogg
+[exit 0]
+$ olaf clear -f
+Deleted 2 file(s) from /WORK/home/.olaf/db/
+Deleted 0 file(s) from /WORK/home/.olaf/cache
+Deleted 0 file(s) from /WORK/tmp/olaf_raw_audio_cache
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           0
+  Audio duration       0:00:00.0
+  Fingerprints         0
+  Fingerprints/second  0.00
+  Database size        0.00 B
+  Storage per hour     0.00 B
+[exit 0]
+$ olaf clear input=\n
+'olaf clear' takes no audio files (got 'input=\n').
+[exit 2]

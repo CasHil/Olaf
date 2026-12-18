@@ -1,0 +1,184 @@
+$ olaf help to_wav
+Olaf 2026.01.02 - Overly Lightweight Audio Fingerprinting
+The following commands are valid:
+
+to_wav
+  Converts audio to single channel wav, written next to the input as <name>.wav.
+  olaf to_wav [-f] [--threads n] audio_files...
+    -f, --force  Convert again when the output file already exists.
+    --threads n  The number of threads to use.
+
+to_raw
+  Converts audio to RAW format (f32le, mono, target_sample_rate) for debugging.
+  Writes olaf_audio_<name>.raw into the current directory.
+  olaf to_raw [-f] [--threads n] audio_files...
+    -f, --force  Convert again when the output file already exists.
+    --threads n  The number of threads to use.
+
+stats
+  Summarize the indexed collection. File limits never change the totals.
+  olaf stats [--files] [--limit n] [--db] [--verbose] [--format human|json|csv]
+    --files                  List recordings in database order.
+    --limit n                Show the first n recordings (implies --files).
+    --db                     Include LMDB page size, tree depth and entry count.
+    --verbose                Include both --files and --db (also with config
+                             verbose=true).
+    --format human|json|csv  Output format (default: human). CSV ends with a
+                             summary row.
+    -h, --help               Show this help.
+
+store
+  Use --with-ids - <identifier> for stdin. Extracts and stores fingerprints into
+  an index. If --with-ids is provided, it will store audio with user provided
+  identifiers. Already indexed files are skipped when skip_duplicates is set
+  (default).
+  olaf store [--stdin-format f32le] [-f] [--threads n]
+             [--format <human|csv|json>] [audio_file...] | --with-ids
+             [[audio_file audio_identifier] ...]
+    -f, --force                Re-store files that are already indexed.
+    --threads n                The number of threads to use.
+    --format <human|csv|json>  Per-file summary format on stderr (default:
+                               human).
+
+config
+  Prints the current configuration in use.
+  olaf config
+
+query
+  Use - for stdin. Query for fingerprint matches.
+  olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+             [--format <csv|json>] [audio_file...] | --with-ids
+             [[audio_file audio_identifier]...]
+    --fragmented         Chop queries into fragments of
+                         fragment_duration_in_seconds (default 30s, 5s overlap)
+                         and match each fragment.
+    --threads n          The number of threads to use.
+    --no-identity-match  Identity matches are not reported.
+    --format <csv|json>  Output format (default: csv).
+
+has
+  Check whether audio is in the database: a fragmented query per file, a match
+  when the best match_count reaches has_min_match_count (default 20). JSON by
+  default, with the container tags of the matched file.
+  olaf has [--threshold n] [--threads n] [--format <json|text>] [audio_file...]
+           | --with-ids [[audio_file audio_identifier]...]
+    --threshold n         The match_count needed for a match.
+    --threads n           The number of threads to use.
+    --format <json|text>  Output format (default: json).
+
+clear
+  Delete the database and/or cached fingerprints. Deletes the database files
+  (data.mdb, lock.mdb) and cached fingerprints (*.tdb, *.meta) after
+  confirmation. Other files in those folders are left alone.
+  olaf clear [-f]
+    -f, --force  Delete without confirmation prompts.
+
+delete
+  Delete fingerprints from the database by audio identifier.
+  olaf delete [audio_file...] | --with-ids [[audio_file audio_identifier] ...]
+
+print
+  Use - for stdin. Print JSON Lines for one audio file using the configured
+  preset. The axis record precedes peaks and fingerprint hashes. Frame indices
+  are in hops and frequencies are in Hz.
+  olaf print [--stdin-format f32le] [--verbose] audio_file
+    --verbose  Include a spectrum record for every frame.
+
+cache
+  Use --with-ids - <identifier> for stdin. Extracts fingerprints and caches them
+  in text files for later storage.
+  olaf cache [--stdin-format f32le] [-f] [--threads n] audio_files...
+    -f, --force  Re-cache files that are already cached.
+    --threads n  The number of threads to use for parallel extraction.
+
+store_cached
+  Stores fingerprints cached in text files into the database. After caching
+  fingerprints with 'olaf cache audio_files...' use store_cached to index them.
+  olaf store_cached [-f]
+    -f, --force  Store files that are already indexed (skip_duplicates skips
+                 them by default).
+
+dedup
+  Find duplicate audio content in a folder. Each file is stored, then queried
+  against the index with self-matches filtered out.
+  olaf dedup [-f] [--fragmented] [--threads n] [--skip-store]
+             [--format <human|csv|json>] audio_files...
+    -f, --force                Re-store files that are already indexed.
+    --fragmented               Chop queries into fragments of
+                               fragment_duration_in_seconds (default 30s, 5s
+                               overlap) and match each fragment.
+    --threads n                The number of threads to use (store and query
+                               steps).
+    --skip-store               Skip the store step (use when the index already
+                               contains the folder).
+    --format <human|csv|json>  Store records on stderr as with store; query
+                               results as csv (human) or json.
+
+rest
+  REST API: 'serve' a database, 'serve-lb' a load balancer over several, and
+  'store' / 'query' / 'has' through one of them.
+  olaf rest <serve|serve-lb|store|query|has> ...
+
+rest serve
+  Serve the REST API for this database on rest_listen (default 127.0.0.1:8920):
+  POST /api/store?identifier=id, POST /api/query, GET /api/stats, GET
+  /api/healthz.
+  The database is db_folder/<host>_<port>/ (rest_append_db_path_with_addr).
+  olaf rest serve [--listen host:port|port] [-n count]
+    --listen host:port|port  Listen there instead of rest_listen (a port alone:
+                             127.0.0.1).
+    -n count                 Serve count instances, on consecutive ports, each
+                             with its own database (backends for serve-lb).
+
+rest serve-lb
+  Serve the REST API on rest_lb_listen (default 127.0.0.1:9920), answered by the
+  `olaf rest serve` instances in rest_lb_backends: a store goes to one of them
+  (rest_lb_store_strategy); query, stats and health go to all, with the results
+  of every instance in one response.
+  olaf rest serve-lb [--listen host:port|port]
+    --listen host:port|port  Listen there instead of rest_lb_listen (a port
+                             alone: 127.0.0.1).
+
+rest store
+  Store audio through an olaf rest serve (or serve-lb) endpoint, printing what
+  'olaf store' prints.
+  olaf rest store [url] [--threads n] [-f] [--format <human|csv|json>]
+                  [audio_file...] | --with-ids
+                  [[audio_file audio_identifier]...]
+    url                        The endpoint, e.g. http://127.0.0.1:8920
+                               (default: the olaf rest serve on config
+                               rest_listen).
+    --threads n                The number of files sent at the same time.
+    -f, --force                Re-store audio that is already indexed.
+    --format <human|csv|json>  Store record format (default: human).
+
+rest query
+  Query through an olaf rest serve (or serve-lb) endpoint, printing what 'olaf
+  query' prints.
+  olaf rest query [url] [--fragmented] [--threads n] [--format <csv|json>]
+                  [audio_file...] | --with-ids
+                  [[audio_file audio_identifier]...]
+    url                  The endpoint, e.g. http://127.0.0.1:8920 (default: the
+                         olaf rest serve on config rest_listen).
+    --fragmented         Match fragments of the endpoint's
+                         fragment_duration_in_seconds.
+    --threads n          The number of files sent at the same time.
+    --no-identity-match  Identity matches are not reported.
+    --format <csv|json>  Output format (default: csv).
+
+rest has
+  'olaf has' through an olaf rest serve (or serve-lb) endpoint, with the same
+  output.
+  olaf rest has [url] [--threshold n] [--threads n] [--format <json|text>]
+                [audio_file...] | --with-ids [[audio_file audio_identifier]...]
+    url                   The endpoint, e.g. http://127.0.0.1:8920 (default: the
+                          olaf rest serve on config rest_listen).
+    --threshold n         The match_count needed for a match (default:
+                          has_min_match_count).
+    --threads n           The number of files sent at the same time.
+    --format <json|text>  Output format (default: json).
+[exit 0]
+$ olaf to_wav --help
+Unknown option '--help' for 'olaf to_wav'.
+olaf to_wav [-f] [--threads n] audio_files...
+[exit 2]

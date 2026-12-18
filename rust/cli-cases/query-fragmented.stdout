@@ -1,0 +1,52 @@
+$ olaf store vibe-ace.ogg drese-midi.ogg
+[exit 0]
+$ olaf query --fragmented vibe-ace-cut.opus drese-midi.ogg
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 71 ,0.120 ,5.472, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.120, 9.472
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 26 ,0.088 ,3.232, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.096, 7.240
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 15 ,0.656 ,5.264, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.968, 5.576
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.088 ,0.552, /WORK/cwd/vibe-ace.ogg, 3601056326, 18.864, 19.328
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.304 ,2.360, /WORK/cwd/vibe-ace.ogg, 3601056326, 15.632, 17.688
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,0.656 ,5.192, /WORK/cwd/vibe-ace.ogg, 3601056326, 8.352, 12.888
+1 ,2 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.400, 1.224
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+2 ,2 ,/WORK/cwd/drese-midi.ogg, 0.000, 530 ,0.128 ,19.504, /WORK/cwd/drese-midi.ogg, 2593350605, 0.128, 19.504
+2 ,2 ,/WORK/cwd/drese-midi.ogg, 0.000, 7 ,3.720 ,4.272, /WORK/cwd/drese-midi.ogg, 2593350605, 3.536, 4.088
+[exit 0]
+$ olaf query --fragmented --format json drese-midi.ogg
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/drese-midi.ogg",
+  "query_offset": 0.000,
+  "query_fingerprints": 873,
+  "query_duration_seconds": 20.000,
+  "fingerprints_per_second": 43.650,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 530,
+      "query_start": 0.128,
+      "query_stop": 19.504,
+      "path": "/WORK/cwd/drese-midi.ogg",
+      "match_identifier": 2593350605,
+      "reference_start": 0.128,
+      "reference_stop": 19.504
+    },
+    {
+      "match_count": 7,
+      "query_start": 3.720,
+      "query_stop": 4.272,
+      "path": "/WORK/cwd/drese-midi.ogg",
+      "match_identifier": 2593350605,
+      "reference_start": 3.536,
+      "reference_stop": 4.088
+    }
+  ]
+}
+[exit 0]
+$ olaf store vibe-ace.ogg drese-midi.ogg
+[exit 0]
+$ olaf query --fragmented vibe-ace-cut.opus drese-midi.ogg
+[exit 1]

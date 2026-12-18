@@ -1,0 +1,17 @@
+$ olaf store vibe-ace.mp3
+[exit 0]
+$ olaf query vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 35 ,0.120 ,2.520, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.120, 6.520
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 21 ,0.088 ,2.272, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.096, 6.280
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.400, 1.224
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.400, 1.224
+[exit 0]

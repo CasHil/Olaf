@@ -1,0 +1,6 @@
+$ olaf store not-audio.mp3 empty.wav drese-midi.ogg
+[exit 1]
+$ olaf store --format json not-audio.mp3
+[exit 1]
+$ olaf store --format csv empty.wav
+[exit 1]

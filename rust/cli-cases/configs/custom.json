@@ -1,0 +1,11 @@
+{
+  "db_folder": "~/custom-db",
+  "cache_folder": "~/custom-cache",
+  "min_match_count": 3,
+  "max_results": 2,
+  "fragment_duration_in_seconds": 3,
+  "fragment_overlap_in_seconds": 1,
+  "has_min_match_count": 5,
+  "skip_duplicates": false,
+  "allowed_audio_file_extensions": [".ogg", ".mp3"]
+}

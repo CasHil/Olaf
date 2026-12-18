@@ -1,0 +1,8 @@
+$ olaf clear -f
+Deleted 0 file(s) from /WORK/home/.olaf/db/
+Deleted 0 file(s) from /WORK/home/.olaf/cache
+temp folder does not exist: /WORK/tmp/olaf_raw_audio_cache
+[exit 0]
+$ olaf clear input=yes
+'olaf clear' takes no audio files (got 'input=yes').
+[exit 2]

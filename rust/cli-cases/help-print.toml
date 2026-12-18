@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["help", "print", "--", "print", "--help"]
+fs.sandbox = true

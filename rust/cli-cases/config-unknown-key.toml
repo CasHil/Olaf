@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=unknown-key", "config", "--", "stats"]
+fs.sandbox = true

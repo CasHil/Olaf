@@ -1,0 +1,371 @@
+$ olaf rest serve --listen 18920 &
+> GET /api/nope
+HTTP/1.1 404 Not Found
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown path; use /api/store, /api/query, /api/stats or /api/healthz",
+  "results": [],
+  "summary": {}
+}
+> GET /
+HTTP/1.1 404 Not Found
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown path; use /api/store, /api/query, /api/stats or /api/healthz",
+  "results": [],
+  "summary": {}
+}
+> POST /api/stats < -
+HTTP/1.1 405 Method Not Allowed
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "/api/stats expects GET",
+  "results": [],
+  "summary": {}
+}
+> GET /api/store
+HTTP/1.1 405 Method Not Allowed
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "/api/store expects POST",
+  "results": [],
+  "summary": {}
+}
+> PUT /api/query < -
+HTTP/1.1 405 Method Not Allowed
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "/api/query expects POST",
+  "results": [],
+  "summary": {}
+}
+> POST /api/store?x=1 < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown parameter 'x' for /api/store",
+  "results": [],
+  "summary": {}
+}
+> POST /api/store < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "/api/store needs an 'identifier' parameter",
+  "results": [],
+  "summary": {}
+}
+> POST /api/store?identifier= < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "/api/store needs an 'identifier' parameter",
+  "results": [],
+  "summary": {}
+}
+> POST /api/store?identifier=e&force=maybe < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "parameter 'force' expects true or false, got 'maybe'",
+  "results": [],
+  "summary": {}
+}
+> POST /api/query?force < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown parameter 'force' for /api/query",
+  "results": [],
+  "summary": {}
+}
+> GET /api/stats?identifier=x
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown parameter 'identifier' for /api/stats",
+  "results": [],
+  "summary": {}
+}
+> POST /api/store?identifier=e < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "empty body: send the audio file as the request body",
+  "results": [],
+  "summary": {}
+}
+> POST /api/query < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "empty body: send the audio file as the request body",
+  "results": [],
+  "summary": {}
+}
+> raw POST /api/query HTTP/1.1\r\ncontent-length: 9999999999\r\n\r\n
+HTTP/1.1 413 Payload Too Large
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "audio larger than rest_max_body_mb (536870912 bytes)",
+  "results": [],
+  "summary": {}
+}
+> raw POST /api/query HTTP/1.1\r\ntransfer-encoding: chunked\r\nconnection: close\r\n\r\n4\r\nabcd\r\n0\r\n\r\n
+HTTP/1.1 422 Unprocessable Entity
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": false,
+      "status": 422,
+      "error": "could not decode the audio (ffmpeg failed)"
+    }
+  ],
+  "summary": {
+    "match_count": 0,
+    "matches": []
+  }
+}
+> raw POST /api/nope HTTP/1.1\r\nexpect: 100-continue\r\ncontent-length: 5\r\n\r\n
+HTTP/1.1 404 Not Found
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown path; use /api/store, /api/query, /api/stats or /api/healthz",
+  "results": [],
+  "summary": {}
+}
+> raw POST /api/query HTTP/1.1\r\nexpect: 100-continue\r\ncontent-length: 5\r\nconnection: close\r\n\r\nhello
+HTTP/1.1 100 Continue
+
+HTTP/1.1 422 Unprocessable Entity
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": false,
+      "status": 422,
+      "error": "could not decode the audio (ffmpeg failed)"
+    }
+  ],
+  "summary": {
+    "match_count": 0,
+    "matches": []
+  }
+}
+> raw GET /api/nope HTTP/1.1\r\n\r\nGET /api/healthz HTTP/1.0\r\n\r\n
+HTTP/1.1 404 Not Found
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown path; use /api/store, /api/query, /api/stats or /api/healthz",
+  "results": [],
+  "summary": {}
+}
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "status": "ok",
+    "endpoints_ok": 1,
+    "endpoints_total": 1
+  }
+}
+> raw POST /api/nope HTTP/1.1\r\ncontent-length: 3\r\n\r\nabcGET /api/healthz HTTP/1.1\r\nconnection: close\r\n\r\n
+HTTP/1.1 404 Not Found
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown path; use /api/store, /api/query, /api/stats or /api/healthz",
+  "results": [],
+  "summary": {}
+}
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "status": "ok",
+    "endpoints_ok": 1,
+    "endpoints_total": 1
+  }
+}
+> raw GET /api/healthz HTTP/1.1\r\ncontent-length: 1\r\ncontent-length: 1\r\n\r\n
+> raw BREW /api/healthz HTTP/1.1\r\n\r\n
+> raw GET /api/healthz HTTP/2\r\n\r\n
+> raw hello\r\n\r\n
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): GET /api/nope -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+info(olaf_rest): GET / -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+info(olaf_rest): POST /api/stats -> 405: /api/stats expects GET
+info(olaf_rest): GET /api/store -> 405: /api/store expects POST
+info(olaf_rest): PUT /api/query -> 405: /api/query expects POST
+info(olaf_rest): POST /api/store?x=1 -> 400: unknown parameter 'x' for /api/store
+info(olaf_rest): POST /api/store -> 400: /api/store needs an 'identifier' parameter
+info(olaf_rest): POST /api/store?identifier= -> 400: /api/store needs an 'identifier' parameter
+info(olaf_rest): POST /api/store?identifier=e&force=maybe -> 400: parameter 'force' expects true or false, got 'maybe'
+info(olaf_rest): POST /api/query?force -> 400: unknown parameter 'force' for /api/query
+info(olaf_rest): GET /api/stats?identifier=x -> 400: unknown parameter 'identifier' for /api/stats
+info(olaf_rest): POST /api/query -> 413: audio larger than rest_max_body_mb (536870912 bytes)
+stream: Invalid data found when processing input
+info(olaf_rest): POST /api/query 1 KB -> 422 in [..] ms: failed
+warning(olaf_rest): local: 422 could not decode the audio (ffmpeg failed)
+info(olaf_rest): POST /api/nope -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+stream: Invalid data found when processing input
+info(olaf_rest): POST /api/query 1 KB -> 422 in [..] ms: failed
+warning(olaf_rest): local: 422 could not decode the audio (ffmpeg failed)
+info(olaf_rest): GET /api/nope -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): POST /api/nope -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok

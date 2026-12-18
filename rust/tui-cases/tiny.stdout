@@ -1,0 +1,26 @@
+--- before the first screen
+\e[?1049h\e[?25l\e[?2004h\e[?2027$p\e[c\e[2J\e[H
+--- screen after start
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m  Database                                                      \e[K
+\e[2;1H                           --------                                                      \e[K
+\e[3;1H                           Songs:        0                                               \e[K
+\e[4;1H                           Duration:     0.0s                                            \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m  Database                                                      \e[K
+\e[2;1H                           --------                                                      \e[K
+\e[3;1H                           Songs:        0                                               \e[K
+\e[4;1H                           Duration:     0.0s                                            \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m  Database                                                      \e[K
+\e[2;1H                           --------                                                      \e[K
+\e[3;1H                           Songs:        0                                               \e[K
+\e[4;1H                           Duration:     0.0s                                            \e[K
+--- screen after q
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m  Database                                                      \e[K
+\e[2;1H                           --------                                                      \e[K
+\e[3;1H                           Songs:        0                                               \e[K
+\e[4;1H                           Duration:     0.0s                                            \e[K
+--- after the last screen
+\e[?2004l\e[?25h\e[?1049l\e[0m
+--- exit 0
+--- log

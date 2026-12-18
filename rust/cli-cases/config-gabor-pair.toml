@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=gabor-pair", "config", "--", "stats"]
+fs.sandbox = true

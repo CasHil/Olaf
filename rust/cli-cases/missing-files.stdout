@@ -1,0 +1,8 @@
+$ olaf query missing.ogg
+[exit 1]
+$ olaf store missing.ogg nothing/
+[exit 1]
+$ olaf has missing.ogg
+[exit 1]
+$ olaf delete missing.ogg
+[exit 1]

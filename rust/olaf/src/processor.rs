@@ -115,6 +115,8 @@ pub enum Mode {
     Store,
     Delete,
     Print,
+    /// Writes fingerprints and metadata to cache files.
+    Cache,
 }
 
 /// Shared state for a sequence of recordings: settings, mode and index.
@@ -132,8 +134,23 @@ impl<D: Backend> Runner<D> {
             return None;
         }
         let db = match mode {
-            Mode::Print => None,
-            _ => Some(D::open(&config.db_folder, mode == Mode::Query)),
+            Mode::Print | Mode::Cache => {
+                if config.verbose {
+                    crate::ceprintln!("No DB needed in PRINT or CACHE mode");
+                }
+                None
+            }
+            _ => {
+                let readonly = mode == Mode::Query;
+                if config.verbose {
+                    crate::ceprintln!(
+                        "Open DB at in readonly mode {} folder '{}'",
+                        i32::from(readonly),
+                        config.db_folder
+                    );
+                }
+                Some(D::open(&config.db_folder, readonly))
+            }
         };
         Some(Runner { config, mode, db })
     }
@@ -251,6 +268,7 @@ fn report_summary(mode: Mode, fingerprints: usize, audio_duration: f64, cpu_time
         Mode::Query => "Matched",
         Mode::Delete => "Deleted",
         Mode::Print => "Printed",
+        Mode::Cache => "Cached",
     };
     let per_second = fingerprints as f64 / audio_duration;
     crate::ceprintln!(
@@ -312,6 +330,7 @@ pub fn process<D: Backend>(
                     }
                 }
                 Mode::Print => writers::write_fingerprints(fingerprints),
+                Mode::Cache => {}
             }
         },
     );
@@ -321,8 +340,8 @@ pub fn process<D: Backend>(
     }
     let totals = *features.totals();
     report_overflows(&totals);
-    let audio_duration = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
-    let meta = || Metadata::new(audio_duration as f32, totals.fingerprints as i64, orig_path);
+    let audio_duration = seconds(reader.total_samples_read(), config.audio_sample_rate);
+    let meta = || recording(audio_duration, totals.fingerprints, orig_path);
 
     match mode {
         Mode::Query => {
@@ -344,7 +363,7 @@ pub fn process<D: Backend>(
             }
             db.delete_meta_data(id);
         }
-        Mode::Print => {}
+        Mode::Print | Mode::Cache => {}
     }
 
     let cpu_time = cpu_clock() - start;
@@ -355,6 +374,153 @@ pub fn process<D: Backend>(
         cpu_time,
         fingerprints: totals.fingerprints,
     }))
+}
+
+/// Duration of `samples` at `rate` samples per second.
+fn seconds(samples: usize, rate: i32) -> f64 {
+    samples as f64 / f64::from(rate)
+}
+
+/// The metadata row of a processed recording.
+fn recording(audio_duration: f64, fingerprints: usize, path: &[u8]) -> Metadata {
+    Metadata::new(audio_duration as f32, fingerprints as i64, path)
+}
+
+/// Where [`run`] reports and writes.
+#[derive(Default)]
+pub struct RunOptions<'a> {
+    /// Printed to standard output before every block of query results.
+    pub header: Option<&'a [u8]>,
+    /// Leave out the summary line on standard error.
+    pub suppress_summary: bool,
+    /// Receives query results; `None` prints them as `olaf_c` does.
+    pub on_result: Option<&'a mut dyn FnMut(&crate::matcher::Match<'_>)>,
+    /// Cache mode: the fingerprint file and the metadata file.
+    pub cache: Option<(&'a mut dyn std::io::Write, &'a mut dyn std::io::Write)>,
+}
+
+/// The fingerprint header of print and cache mode.
+fn write_header<W: std::io::Write>(mode: Mode, cache: Option<&mut W>) {
+    match (mode, cache) {
+        (Mode::Print, _) => writers::write_header(),
+        (Mode::Cache, Some(fps)) => {
+            let _ = writers::write_header_to(fps);
+        }
+        _ => {}
+    }
+}
+
+/// Processes one recording from `reader`, identified by `orig_path`, the
+/// way `olaf_stream_processor_run` does with the options the stream
+/// processor's setters give. `None` when reading or extracting failed; the
+/// caller then aborts the index.
+pub fn run<D: Backend>(
+    runner: &mut Runner<D>,
+    mut reader: Reader,
+    orig_path: &[u8],
+    opts: RunOptions<'_>,
+) -> Option<Summary> {
+    let config = runner.config.clone();
+    let mode = runner.mode;
+    let hop = usize::try_from(config.audio_step_size).ok()?;
+    let id = identifier_id(orig_path);
+    let mut features = Features::new(&config, mode == Mode::Query);
+    let mut frontend = Spectral::new(hop, config.sqrt_magnitude)?;
+    let mut on_result = opts.on_result;
+    let mut matcher = (mode == Mode::Query).then(|| {
+        Matcher::new(&config, |m: &crate::matcher::Match<'_>| {
+            match on_result.as_mut() {
+                Some(f) => f(m),
+                None => print_result(m),
+            }
+        })
+    });
+    if let Some(m) = matcher.as_mut() {
+        m.set_header(opts.header);
+    }
+    let is_stdin = orig_path == b"stdin";
+    // Like C's fprintf, a failed cache write is not an error here: callers
+    // see it when they flush or close the files.
+    let mut cache = opts.cache;
+    let mut db_writer = match (mode, runner.db.as_mut()) {
+        (Mode::Store | Mode::Delete, Some(db)) => Some(db.writer(id)),
+        _ => None,
+    };
+    write_header(mode, cache.as_mut().map(|(fps, _)| fps));
+
+    let start = cpu_clock();
+    let status = drive(
+        &config,
+        is_stdin,
+        &mut reader,
+        &mut frontend,
+        &mut features,
+        |fingerprints| {
+            let db = runner.db.as_mut();
+            match mode {
+                Mode::Query => {
+                    if let (Some(m), Some(db)) = (matcher.as_mut(), db) {
+                        m.match_fingerprints(db, fingerprints);
+                    }
+                }
+                Mode::Store | Mode::Delete => {
+                    if let (Some(w), Some(db)) = (db_writer.as_mut(), db) {
+                        db.append(w, fingerprints, mode == Mode::Store);
+                    }
+                }
+                Mode::Print => writers::write_fingerprints(fingerprints),
+                Mode::Cache => {
+                    if let Some((fps, _)) = cache.as_mut() {
+                        let _ = writers::write_fingerprints_to(*fps, fingerprints);
+                    }
+                }
+            }
+        },
+    );
+    if status == Status::Error {
+        return None;
+    }
+    let totals = *features.totals();
+    report_overflows(&totals);
+    let audio_duration = seconds(reader.total_samples_read(), config.audio_sample_rate);
+    let meta = recording(audio_duration, totals.fingerprints, orig_path);
+    match mode {
+        Mode::Query => {
+            if let (Some(m), Some(db)) = (matcher.as_mut(), runner.db.as_mut()) {
+                m.print_header();
+                m.print_results(db);
+            }
+        }
+        Mode::Store | Mode::Delete => {
+            let store = mode == Mode::Store;
+            let db = runner.db.as_mut()?;
+            if let Some(w) = db_writer.take() {
+                db.finish(w, store);
+            }
+            if store {
+                db.store_meta_data(id, &meta);
+            } else {
+                db.delete_meta_data(id);
+            }
+        }
+        Mode::Print => {}
+        Mode::Cache => {
+            if let Some((_, meta_file)) = cache.as_mut() {
+                let _ = writers::write_meta_to(*meta_file, &meta);
+            }
+        }
+    }
+    drop(matcher);
+    let cpu_time = cpu_clock() - start;
+    if !opts.suppress_summary {
+        report_summary(mode, totals.fingerprints, audio_duration, cpu_time);
+    }
+    drop(reader);
+    Some(Summary {
+        audio_duration,
+        cpu_time,
+        fingerprints: totals.fingerprints,
+    })
 }
 
 /// Fingerprints of one recording, extracted for storing but not yet written.
@@ -401,14 +567,14 @@ pub fn extract_for_store(
     }
     let totals = *features.totals();
     report_overflows(&totals);
-    let audio_duration = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
+    let audio_duration = seconds(reader.total_samples_read(), config.audio_sample_rate);
     let extract_cpu_time = thread_cpu_clock() - start;
     drop(reader);
     Ok(Ok(Extracted {
         id,
         keys,
         values,
-        meta: Metadata::new(audio_duration as f32, totals.fingerprints as i64, orig_path),
+        meta: recording(audio_duration, totals.fingerprints, orig_path),
         audio_duration,
         fingerprints: totals.fingerprints,
         extract_cpu_time,
@@ -433,3 +599,7 @@ impl Extracted {
         );
     }
 }
+
+#[cfg(all(test, feature = "lmdb"))]
+#[path = "processor_tests.rs"]
+mod tests;

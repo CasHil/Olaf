@@ -1,0 +1,4 @@
+$ olaf config
+[exit 1]
+$ olaf stats
+[exit 1]

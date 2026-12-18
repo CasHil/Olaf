@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["nohome", "stats", "--", "nohome", "store", "drese-midi.ogg", "--", "nohome", "help"]
+fs.sandbox = true

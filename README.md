@@ -20,7 +20,7 @@ CLI, the browser and ESP32 builds, documentation, releases and a paper.
 | | Olaf | olaf-rs |
 |---|---|---|
 | Fingerprinting core | C | Rust ([`rust/olaf`](rust/olaf)) |
-| Command line | Zig desktop CLI (`olaf`) that decodes any audio, plus the minimal C tool `olaf_c` | `olaf_rs`, a drop-in for `olaf_c`: raw 16 kHz mono f32 input, same commands, same output |
+| Command line | Zig desktop CLI (`olaf`) that decodes any audio, plus the minimal C tool `olaf_c` | `olaf` in Rust ([`rust/cli`](rust/cli)): the desktop CLI's commands, config and output, decoding with the same vendored FFmpeg, the REST server, load balancer and web pages, and the terminal browser (only `https://` endpoints are not supported). `olaf_rs`, a drop-in for `olaf_c`: raw 16 kHz mono f32 input, same commands, same output |
 | Index | LMDB | The same vendored LMDB (C), compiled from Rust's build script. Index files work with both. |
 | Threads | One | `store`, `query` and `print` use all cores (`--threads N`) |
 | Browser (WASM), ESP32 | Yes | Not ported |
@@ -120,6 +120,10 @@ rust/bench/bench.sh 20         # needs hyperfine; builds olaf_c too
   samples, very short and odd-length files.
 - **Index compatibility.** An index built by either tool is queried by the
   other.
+- **Desktop CLI.** `rust/bench/record_cli_cases.sh` records upstream's Zig
+  `olaf` on 63 sessions (every command and output format, configs and
+  presets, decoding errors, stdin, threads) and `cargo test` in `rust/cli`
+  replays them against the Rust `olaf`.
 
 More detail on the port is in [rust/README.md](rust/README.md).
 
@@ -201,7 +205,8 @@ copyright.
 | `rust/olaf/src/hash_table.rs`, following C Algorithms | ISC, notice kept in the file. Also distributed under the AGPL as part of the program. |
 | `rust/olaf/src/gbr.rs` and `rust/olaf/src/gbr/`, translated from gbr (the Gaborator) | AGPL-3.0-only, as gbr is. A build with them is distributed under AGPL version 3. |
 | `src/vendored/lmdb/` | OpenLDAP Public License, unchanged |
-| Benchmark and test scripts (`rust/bench/*.sh`, `rust/bench/*.py`, `rust/olaf_session.sh`) | Contain no Olaf code. Available under the [MIT license](rust/bench/LICENSE-MIT) as well as the AGPL. |
+| `targets/cli/vendored/ffmpeg/` (FFmpeg n9.1, a submodule), linked into `rust/cli` | LGPL-2.1-or-later, unchanged |
+| Benchmark and test scripts (`rust/bench/*.sh`, `rust/bench/*.py`, `rust/olaf_session.sh`, `rust/cli/cli_session.sh`) | Contain no Olaf code. Available under the [MIT license](rust/bench/LICENSE-MIT) as well as the AGPL. |
 | Test clips in `rust/fixtures/` | CC BY 3.0, CC BY 4.0 or public domain, see [ATTRIBUTION.md](rust/fixtures/ATTRIBUTION.md) |
 
 Other third-party components of the original tree keep their own licenses, as

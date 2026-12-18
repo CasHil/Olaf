@@ -1,0 +1,39 @@
+$ olaf store vibe-ace.ogg
+[exit 0]
+$ olaf dedup --fragmented --skip-store .
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,12 ,/WORK/cwd/drese-midi.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+2 ,12 ,/WORK/cwd/drese-midi.wav, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+4 ,12 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+5 ,12 ,/WORK/cwd/hungarian-dance.flac, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+6 ,12 ,/WORK/cwd/hungarian-dance.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+8 ,12 ,/WORK/cwd/solo-trumpet.m4a, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+9 ,12 ,/WORK/cwd/solo-trumpet.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 71 ,0.120 ,5.472, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.120, 9.472
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 26 ,0.088 ,3.232, /WORK/cwd/vibe-ace.ogg, 3601056326, 4.096, 7.240
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 15 ,0.656 ,5.264, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.968, 5.576
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.088 ,0.552, /WORK/cwd/vibe-ace.ogg, 3601056326, 18.864, 19.328
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 7 ,0.304 ,2.360, /WORK/cwd/vibe-ace.ogg, 3601056326, 15.632, 17.688
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,0.656 ,5.192, /WORK/cwd/vibe-ace.ogg, 3601056326, 8.352, 12.888
+10 ,12 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.400, 1.224
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+11 ,12 ,/WORK/cwd/vibe-ace.mp3, 0.000, 185 ,0.096 ,7.280, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.096, 7.280
+11 ,12 ,/WORK/cwd/vibe-ace.mp3, 0.000, 15 ,0.096 ,5.936, /WORK/cwd/vibe-ace.ogg, 3601056326, 3.792, 9.632
+11 ,12 ,/WORK/cwd/vibe-ace.mp3, 0.000, 13 ,0.400 ,3.176, /WORK/cwd/vibe-ace.ogg, 3601056326, 7.768, 10.544
+11 ,12 ,/WORK/cwd/vibe-ace.mp3, 0.000, 8 ,4.096 ,6.976, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.400, 3.280
+11 ,12 ,/WORK/cwd/vibe-ace.mp3, 0.000, 7 ,4.304 ,6.360, /WORK/cwd/vibe-ace.ogg, 3601056326, 15.632, 17.688
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+12 ,12 ,/WORK/cwd/vibe-ace.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 1]
+$ olaf dedup --no-identity-match --skip-store vibe-ace.mp3 vibe-ace.ogg
+'--no-identity-match' is not an option of 'olaf dedup'.
+olaf dedup [-f] [--fragmented] [--threads n] [--skip-store]
+           [--format <human|csv|json>] audio_files...
+[exit 2]

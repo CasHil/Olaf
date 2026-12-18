@@ -1,0 +1,35 @@
+$ olaf cache --threads 3 .
+1/12, /WORK/cwd/drese-midi.ogg, /WORK/home/.olaf/cache/2593350605.tdb
+10/12, /WORK/cwd/vibe-ace-cut.opus, /WORK/home/.olaf/cache/172860851.tdb
+11/12, /WORK/cwd/vibe-ace.mp3, /WORK/home/.olaf/cache/2343541452.tdb
+12/12, /WORK/cwd/vibe-ace.ogg, /WORK/home/.olaf/cache/3601056326.tdb
+2/12, /WORK/cwd/drese-midi.wav, /WORK/home/.olaf/cache/2521852025.tdb
+4/12, /WORK/cwd/hungarian-dance-24.wav, /WORK/home/.olaf/cache/2294570602.tdb
+5/12, /WORK/cwd/hungarian-dance.flac, /WORK/home/.olaf/cache/2886553029.tdb
+6/12, /WORK/cwd/hungarian-dance.ogg, /WORK/home/.olaf/cache/3914107360.tdb
+8/12, /WORK/cwd/solo-trumpet.m4a, /WORK/home/.olaf/cache/2356667062.tdb
+9/12, /WORK/cwd/solo-trumpet.ogg, /WORK/home/.olaf/cache/2054313420.tdb
+[exit 1]
+$ olaf store_cached
+1/10, /WORK/cwd/vibe-ace-cut.opus, stored from cache
+10/10, /WORK/cwd/hungarian-dance.ogg, stored from cache
+2/10, /WORK/cwd/solo-trumpet.ogg, stored from cache
+3/10, /WORK/cwd/hungarian-dance-24.wav, stored from cache
+4/10, /WORK/cwd/vibe-ace.mp3, stored from cache
+5/10, /WORK/cwd/solo-trumpet.m4a, stored from cache
+6/10, /WORK/cwd/drese-midi.wav, stored from cache
+7/10, /WORK/cwd/drese-midi.ogg, stored from cache
+8/10, /WORK/cwd/hungarian-dance.flac, stored from cache
+9/10, /WORK/cwd/vibe-ace.ogg, stored from cache
+Stored 10 cache file(s), skipped 0 already indexed, 0 failed, 0 warning(s)
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           10
+  Audio duration       0:01:36.6
+  Fingerprints         2,521
+  Fingerprints/second  26.09
+  Database size        320.00 KiB
+  Storage per hour     11.64 MiB
+[exit 0]

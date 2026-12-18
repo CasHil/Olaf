@@ -15,3 +15,22 @@ Changes: each file is an excerpt of the time range shown, mixed down to mono,
 resampled to 16 kHz and re-encoded as Ogg Vorbis. The benchmark corpus
 (`rust/bench/fetch_corpus.sh`) is downloaded and decoded locally, not
 redistributed.
+
+## `cli/`
+
+Used by the desktop CLI cases in `rust/cli-cases/`, so that the CLI decodes
+more than one format. Each file is made from the clip of the same name above
+with FFmpeg (`-bitexact`): a shorter excerpt, resampled and re-encoded. The
+same sources and licenses apply.
+
+| File | Made from | Format |
+| --- | --- | --- |
+| `vibe-ace.mp3` | `vibe-ace.ogg`, 8 s | MP3, 44.1 kHz stereo, with title and artist tags |
+| `vibe-ace-cut.opus` | `vibe-ace.ogg`, 6 s | Opus, 48 kHz mono |
+| `hungarian-dance.flac` | `hungarian-dance.ogg`, 4 s | FLAC, 24 kHz mono, with a title tag |
+| `hungarian-dance-24.wav` | `hungarian-dance.ogg`, 3 s | WAV, 24-bit, 22.05 kHz mono |
+| `drese-midi.wav` | `drese-midi.ogg`, 5 s | WAV, 16-bit, 11.025 kHz mono |
+| `solo-trumpet.m4a` | `solo-trumpet.ogg`, 5.3 s | AAC in MP4, 44.1 kHz stereo |
+
+`not-audio.mp3` (random bytes) and `empty.wav` (no bytes) test the errors
+for files that do not decode.

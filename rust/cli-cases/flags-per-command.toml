@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["stats", "--fragmented", "--", "store", "--no-identity-match", "drese-midi.ogg", "--", "to_wav", "--threads", "2", "drese-midi.ogg", "--", "delete", "--format", "json", "drese-midi.ogg", "--", "has", "--fragmented", "drese-midi.ogg", "--", "print", "--format", "json", "drese-midi.ogg", "--", "cache", "--skip-store", "drese-midi.ogg", "--", "dedup", "--listen", "1", ".", "--", "query", "-f", "drese-midi.ogg", "--", "store_cached", "--threads", "2", "--", "store", "-n", "2", "drese-midi.ogg", "--", "query", "--files", "drese-midi.ogg", "--", "query", "--db", "drese-midi.ogg", "--", "query", "--verbose", "drese-midi.ogg"]
+fs.sandbox = true

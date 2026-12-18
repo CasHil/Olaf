@@ -1,0 +1,231 @@
+--- before the first screen
+\e[?1049h\e[?25l\e[?2004h\e[?2027$p\e[c\e[2J\e[H
+--- screen after start
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H> 📂 \e[1m\e[36m\e[1m\e[36m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-tui-sessi                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H> 📁 \e[1m\e[36m\e[1m\e[36msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-tui-sessi                  \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H  📄 drese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf-                           \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after j
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after \e[200~s q\e[201~
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after x\e[200~s ~
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after y\e[201~
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/cwd\e[0m            Database                                            \e[K
+\e[2;1H                                     --------                                            \e[K
+\e[3;1H  📂 \e[1m\e[34m\e[1m\e[34m..\e[0m                              Songs:        0                                     \e[K
+\e[4;1H  📁 \e[1m\e[34m\e[1m\e[34msub\e[0m                             Duration:     0.0s                                  \e[K
+\e[5;1H  📄 drese-midi.ogg\e[0m  \e[38;5;244m\e[38;5;244m74.4K\e[0m           Fingerprints: 0                                     \e[K
+\e[6;1H> 📄 \e[1m\e[36m\e[1m\e[36mdrese-midi.wav\e[0m  \e[38;5;244m\e[38;5;244m107.7K\e[0m          Avg fp/s:     0.0                                   \e[K
+\e[7;1H  📄 empty.wav\e[0m  \e[38;5;244m\e[38;5;244m0B\e[0m                                                                       \e[K
+\e[8;1H  📄 hungarian-dance-24.wav\e[0m  \e[38;5;244m\e[38;5;244m193.9K\e[0m  Results                                             \e[K
+\e[9;1H  📄 hungarian-dance.flac\e[0m  \e[38;5;244m\e[38;5;244m214.7K\e[0m    -------                                             \e[K
+\e[10;1H  📄 hungarian-dance.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.6K\e[0m      messages go to /tmp/olaf                            \e[K
+\e[11;1H  📄 not-audio.mp3\e[0m  \e[38;5;244m\e[38;5;244m2.9K\e[0m                                                                 \e[K
+\e[12;1H  📄 solo-trumpet.m4a\e[0m  \e[38;5;244m\e[38;5;244m43.7K\e[0m                                                             \e[K
+\e[13;1H  📄 solo-trumpet.ogg\e[0m  \e[38;5;244m\e[38;5;244m20.6K\e[0m                                                             \e[K
+\e[14;1H  📄 vibe-ace-cut.opus\e[0m  \e[38;5;244m\e[38;5;244m49.6K\e[0m                                                            \e[K
+\e[15;1H  📄 vibe-ace.mp3\e[0m  \e[38;5;244m\e[38;5;244m94.4K\e[0m                                                                 \e[K
+\e[16;1H  📄 vibe-ace.ogg\e[0m  \e[38;5;244m\e[38;5;244m87.8K\e[0m                                                                 \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after z~
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/home\e[0m  Database                                                     \e[K
+\e[2;1H                            --------                                                     \e[K
+\e[3;1H> 📂 \e[1m\e[36m\e[1m\e[36m..\e[0m                     Songs:        0                                              \e[K
+\e[4;1H                            Duration:     0.0s                                           \e[K
+\e[5;1H                            Fingerprints: 0                                              \e[K
+\e[6;1H                            Avg fp/s:     0.0                                            \e[K
+\e[7;1H                                                                                         \e[K
+\e[8;1H                            Results                                                      \e[K
+\e[9;1H                            -------                                                      \e[K
+\e[10;1H                            messages go to /WORK/home/.olaf/ol           \e[K
+\e[11;1H                                                                                         \e[K
+\e[12;1H                                                                                         \e[K
+\e[13;1H                                                                                         \e[K
+\e[14;1H                                                                                         \e[K
+\e[15;1H                                                                                         \e[K
+\e[16;1H                                                                                         \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- screen after \e
+\e[1;1H\e[1m\e[33m\e[1m\e[33m/WORK/home\e[0m  Database                                                     \e[K
+\e[2;1H                            --------                                                     \e[K
+\e[3;1H> 📂 \e[1m\e[36m\e[1m\e[36m..\e[0m                     Songs:        0                                              \e[K
+\e[4;1H                            Duration:     0.0s                                           \e[K
+\e[5;1H                            Fingerprints: 0                                              \e[K
+\e[6;1H                            Avg fp/s:     0.0                                            \e[K
+\e[7;1H                                                                                         \e[K
+\e[8;1H                            Results                                                      \e[K
+\e[9;1H                            -------                                                      \e[K
+\e[10;1H                            messages go to /WORK/home/.olaf/ol           \e[K
+\e[11;1H                                                                                         \e[K
+\e[12;1H                                                                                         \e[K
+\e[13;1H                                                                                         \e[K
+\e[14;1H                                                                                         \e[K
+\e[15;1H                                                                                         \e[K
+\e[16;1H                                                                                         \e[K
+\e[17;1H                                                                                         \e[K
+\e[18;1H                                                                                         \e[K
+\e[19;1H                                                                                         \e[K
+\e[20;1H                                                                                         \e[K
+\e[21;1H                                                                                         \e[K
+\e[22;1H                                                                                         \e[K
+\e[23;1H                                                                                         \e[K
+\e[24;1H                                                                                         \e[K
+--- after the last screen
+\e[?2004l\e[?25h\e[?1049l\e[0m
+--- exit 0
+--- log

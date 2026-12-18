@@ -1,0 +1,186 @@
+$ olaf rest serve --listen 18920 -n 3 &
+> GET /api/healthz
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "status": "ok",
+    "endpoints_ok": 1,
+    "endpoints_total": 1
+  }
+}
+> POST /api/store?identifier=a < drese-midi.ogg
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "a",
+        "internal_id": 3392050242,
+        "fingerprints": 523,
+        "audio_seconds": 20.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 26.2,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 20.000000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "local",
+    "action": "store",
+    "audio_identifier": "a",
+    "internal_id": 3392050242
+  }
+}
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 0,
+        "total_duration_seconds": 0.000,
+        "total_fingerprints": 0,
+        "avg_fingerprints_per_second": 0.000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "song_count": 0,
+    "total_duration_seconds": 0.000,
+    "total_fingerprints": 0,
+    "avg_fingerprints_per_second": 0.000
+  }
+}
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 0,
+        "total_duration_seconds": 0.000,
+        "total_fingerprints": 0,
+        "avg_fingerprints_per_second": 0.000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "song_count": 0,
+    "total_duration_seconds": 0.000,
+    "total_fingerprints": 0,
+    "avg_fingerprints_per_second": 0.000
+  }
+}
+--- log of olaf rest serve --listen 18920 -n 3 (sorted)
+info(olaf_rest): [127.0.0.1:18920] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18920] GET /api/stats -> 200 in [..] ms: 0 songs
+info(olaf_rest): [127.0.0.1:18920] database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18920] olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): [127.0.0.1:18921] POST /api/store identifier=a 75 KB -> 200 in [..] ms: stored on local (internal_id 3392050242)
+info(olaf_rest): [127.0.0.1:18921] database: /WORK/db/127-0-0-1_18921/ (db_folder /WORK/db/ + 127-0-0-1_18921/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18921] olaf rest serve listening on http://127.0.0.1:18921
+info(olaf_rest): [127.0.0.1:18922] GET /api/stats -> 200 in [..] ms: 0 songs
+info(olaf_rest): [127.0.0.1:18922] database: /WORK/db/127-0-0-1_18922/ (db_folder /WORK/db/ + 127-0-0-1_18922/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18922] olaf rest serve listening on http://127.0.0.1:18922
+info(olaf_rest): rest_lb_backends for these instances: ["http://127.0.0.1:18920","http://127.0.0.1:18921","http://127.0.0.1:18922"]
+$ olaf rest serve --listen 18920 &
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 0,
+        "total_duration_seconds": 0.000,
+        "total_fingerprints": 0,
+        "avg_fingerprints_per_second": 0.000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "song_count": 0,
+    "total_duration_seconds": 0.000,
+    "total_fingerprints": 0,
+    "avg_fingerprints_per_second": 0.000
+  }
+}
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/ (db_folder)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 0 songs

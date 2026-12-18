@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["answer=2027,da1", "file=⌚ watch.mp3", "file=☀ sun.wav", "j", "q"]
+fs.sandbox = true

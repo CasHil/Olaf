@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["cache", "drese-midi.ogg", "vibe-ace.mp3", "--", "cache", "drese-midi.ogg", "--", "cache", "-f", "drese-midi.ogg", "--", "store_cached", "--", "stats", "--", "store_cached", "--", "query", "vibe-ace-cut.opus"]
+fs.sandbox = true

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["sort", "to_raw", "."]
+fs.sandbox = true

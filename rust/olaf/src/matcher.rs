@@ -94,6 +94,7 @@ pub struct Matcher<'a, F: FnMut(&Match<'_>)> {
     print_interval: i32,
     last_print_at: i32,
     on_result: F,
+    header: Option<alloc::vec::Vec<u8>>,
 }
 
 impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
@@ -107,6 +108,21 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
             print_interval: config.duration_blocks(config.print_result_every),
             last_print_at: 0,
             on_result,
+            header: None,
+        }
+    }
+
+    /// Text printed to standard output before every block of results
+    /// (`olaf_fp_matcher_set_header`).
+    pub fn set_header(&mut self, header: Option<&[u8]>) {
+        self.header = header.map(<[u8]>::to_vec);
+    }
+
+    /// Prints the header, if there is one (`olaf_fp_matcher_print_header`).
+    pub fn print_header(&self) {
+        #[cfg(feature = "std")]
+        if let Some(h) = &self.header {
+            crate::out::write_bytes(h);
         }
     }
 
@@ -193,6 +209,7 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
         };
         let now = last.time_index3;
         if self.config.print_result_every != 0.0 && now - self.last_print_at > self.print_interval {
+            self.print_header();
             self.print_results(db);
             self.last_print_at = now;
         }

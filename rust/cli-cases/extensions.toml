@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=custom", "store", ".", "--", "config=custom", "stats", "--files", "--", "config=custom", "dedup", "--skip-store", "."]
+fs.sandbox = true

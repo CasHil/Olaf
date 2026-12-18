@@ -1,0 +1,20 @@
+$ olaf store vibe-ace.mp3
+[exit 0]
+$ olaf store --format csv hungarian-dance.flac
+[exit 0]
+$ olaf store --format json solo-trumpet.m4a drese-midi.wav
+[exit 0]
+$ olaf store vibe-ace.mp3
+[exit 0]
+$ olaf store -f vibe-ace.mp3
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           4
+  Audio duration       0:00:22.3
+  Fingerprints         527
+  Fingerprints/second  23.61
+  Database size        124.00 KiB
+  Storage per hour     19.53 MiB
+[exit 0]

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=custom", "store", "vibe-ace.ogg", "drese-midi.ogg", "hungarian-dance.flac", "--", "config=custom", "stats", "--verbose"]
+fs.sandbox = true

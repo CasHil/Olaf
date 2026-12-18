@@ -19,10 +19,10 @@ same files on disk, checked against the C or Zig build.
 | Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | done (`rust/olaf/src/gbr*`, `gabor*`, `log_peaks.rs`, `geometry.rs`) | 4 |
 | Offline inspector WASM (same exports, so `analysis-worker.js` and `olaf_inspector_wasm_test.mjs` run unchanged) | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | done (`rust/wasm-inspector`) | 4 |
 | C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | done: `rust/olaf-ffi` (the wrapper runs unchanged; `rust/bench/python_check.sh`) | 5 |
-| Desktop CLI `olaf`: store, query, print, delete, has, dedup, stats, cache, store_cached, clear, config, to_raw, to_wav, folders, lists, `--with-ids`, fragments, JSON/CSV/human output, JSON config with presets | `targets/cli` (Zig) | to do | 6 |
-| Audio decoding for the desktop CLI | vendored FFmpeg n9.1 audio subset (LGPL) | to do | 6 |
-| REST server, load balancer, REST client commands, browser UI (upload, results, live microphone) | `targets/cli/rest`, `targets/cli/ui` | to do | 7 |
-| Terminal browser (run `olaf` without arguments) | `targets/cli/tui` | to do | 7 |
+| Desktop CLI `olaf`: store, query, print, delete, has, dedup, stats, cache, store_cached, clear, config, to_raw, to_wav, folders, lists, `--with-ids`, fragments, JSON/CSV/human output, JSON config with presets | `targets/cli` (Zig) | done in `rust/cli`, checked against cases recorded from upstream's build (`rust/cli-cases`, 62 of 63 replayed); `print` waits for phase 4's diagnostics, the Gabor presets for phase 4's backend | 6 |
+| Audio decoding for the desktop CLI | vendored FFmpeg n9.1 audio subset (LGPL) | done: the same FFmpeg source and flags, linked into the Rust binary like LMDB; Zig's own `sin`/`cos`/`exp`/`log` are reproduced so cache files match to the last digit | 6 |
+| REST server, load balancer, REST client commands, browser UI (upload, results, live microphone) | `targets/cli/rest`, `targets/cli/ui` | done in `rust/cli/src/rest` and `rust/cli/src/ui` (the web pages are upstream's HTML, included as is); checked by replaying HTTP sessions recorded from upstream's build (`rust/rest-cases`, 10 sessions: API, rejections, several instances, clients, load balancer, failover, web page). One difference: `https://` endpoints and backends answer `TlsNotSupported`, because the dependency policy (MIT/Apache only) leaves no TLS library | 7 |
+| Terminal browser (run `olaf` without arguments) | `targets/cli/tui` | done in `rust/cli/src/tui`, with the parts of the zigzag library it uses (file picker, key decoding, start-up terminal probes, width tables, diff renderer); checked by replaying terminal sessions recorded from upstream's build in a pseudo-terminal (`rust/tui-cases`, 15 sessions: browsing, store and queries, errors, Ctrl keys, paste, scrolling, small windows, terminal probes). One difference: upstream crashes in folders with about a thousand entries; the port lists them | 7 |
 | Docker image and compose file, Actually Portable Executable | `targets/docker`, `targets/ape` | to do | 8 |
 
 ## Phases
@@ -74,7 +74,13 @@ same files on disk, checked against the C or Zig build.
    libraries and compares stdout, stderr, exit status and the index records.
    See `rust/olaf-ffi/README.md`.
 6. **Desktop CLI.** Port the Zig CLI command by command. Check: record the Zig
-   binary with rust-anything and replay against the Rust binary.
+   binary (`rust/bench/record_cli_cases.sh`, sandboxed by
+   `rust/cli/cli_session.sh`) and replay against the Rust binary
+   (`rust/cli/tests/cases.rs`).
 7. **Servers and interfaces.** REST API, load balancer and the UIs. Check:
-   recorded HTTP exchanges replayed against both servers.
+   HTTP sessions recorded from the Zig binary (`rust/bench/record_rest_cases.sh`,
+   driven by `rust/cli/rest_session.py`) and terminal sessions recorded in a
+   pseudo-terminal (`rust/bench/record_tui_cases.sh`, driven by
+   `rust/cli/tui_session.py`), replayed against the Rust binary
+   (`rust/cli/tests/rest_cases.rs`, `rust/cli/tests/tui_cases.rs`).
 8. **Packaging.** Docker and APE equivalents.

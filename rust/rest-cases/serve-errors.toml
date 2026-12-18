@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=base", "serve=18920", "rest", "serve", "--listen", "18920", "--", "rest", "serve", "--listen", "18920", "--", "rest", "serve", "--listen", "65535", "-n", "2", "--", "config=shared", "rest", "serve", "-n", "2", "--", "config=badlisten", "rest", "serve", "--", "config=badlisten", "rest", "store", "drese-midi.ogg", "--", "config=badstrategy", "rest", "serve-lb", "--", "config=nobackends", "rest", "serve-lb", "--", "config=badbackend", "rest", "serve-lb", "--", "config=base", "rest", "serve", "--listen", "192.0.2.1:18921", "--", "rest", "--", "rest", "serve", "extra.ogg"]
+fs.sandbox = true
