@@ -203,7 +203,10 @@ request that touches `rust/`, on the Rust version pinned in
   C binary, byte for byte. Needs `ffmpeg`.
 - `cargo deny check` (`deny.toml`): known vulnerabilities, licences, sources.
 - `cargo mutants --in-diff` on the lines the pull request changes: every
-  mutant on a changed line must make a test fail.
+  mutant on a changed line must make a test fail. The mutants are split over
+  12 parallel jobs. Mutants that earlier runs caught are skipped while the
+  mutated file and the tests are unchanged (`rust/ci/mutants_cache.py`, kept
+  in the Actions cache). Missed mutants and timeouts always run again.
 
 `rust/olaf-ffi` gets the same formatting, clippy and `cargo deny` checks,
 and the Python wrapper comparison above (the `python-wrapper` job).
