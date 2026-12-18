@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["query", "1051039_34s-54s.mp3"]
+status.code = 0
+fs.sandbox = true

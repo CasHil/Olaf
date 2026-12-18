@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["to_raw", "1051039.mp3"]
+status.code = 0
+fs.sandbox = true

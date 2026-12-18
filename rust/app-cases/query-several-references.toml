@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store", "@drese-midi", "d.ogg", "@vibe-ace", "v.ogg", "@hungarian-dance", "h.ogg", "@solo-trumpet", "s.ogg", "--", "query", "@hungarian-dance", "full.ogg", "@vibe-ace", "full2.ogg"]
+status.code = 0
+fs.sandbox = true

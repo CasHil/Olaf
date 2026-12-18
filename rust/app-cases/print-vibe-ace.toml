@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "@vibe-ace", "vibe-ace.ogg"]
+status.code = 0
+fs.sandbox = true

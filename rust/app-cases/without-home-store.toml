@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["nohome", "store", "@solo-trumpet", "s.ogg", "--", "nohome", "stats"]
+status.code = 0
+fs.sandbox = true

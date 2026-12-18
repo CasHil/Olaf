@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["has", "--threshold", "20", "--format", "text", "recording.wav"]
+status.code = 0
+fs.sandbox = true

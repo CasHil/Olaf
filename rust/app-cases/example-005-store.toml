@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store", "--with-ids", "concert.flac", "concert-42"]
+status.code = 0
+fs.sandbox = true

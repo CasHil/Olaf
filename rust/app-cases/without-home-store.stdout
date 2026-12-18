@@ -1,0 +1,18 @@
+$ olaf store @solo-trumpet s.ogg
+[exit 0]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          1
+> Number of items in databases: 23
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+  3699788919	5.333s	    23fps	4.312fps/s	's.ogg'
+Number of songs (#):	1
+Total duration (s):	5.333
+Avg prints/s (fp/s):	4.312
+
+[exit 0]

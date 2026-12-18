@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["query", "--fragmented", "show.mkv"]
+status.code = 0
+fs.sandbox = true

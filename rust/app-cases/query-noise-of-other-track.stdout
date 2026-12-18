@@ -1,0 +1,6 @@
+$ olaf store @drese-midi drese-midi.ogg
+[exit 0]
+$ olaf query @hungarian-dance:0:10 q.ogg @solo-trumpet t.ogg
+0, 0.00, 0.00, , 0, 0.00, 0.00
+0, 0.00, 0.00, , 0, 0.00, 0.00
+[exit 0]

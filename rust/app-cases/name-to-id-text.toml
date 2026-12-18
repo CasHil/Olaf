@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["name_to_id", "drese-midi.mp3"]
+status.code = 0
+fs.sandbox = true

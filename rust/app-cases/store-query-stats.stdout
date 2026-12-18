@@ -1,0 +1,41 @@
+$ olaf store @drese-midi drese-midi.ogg @vibe-ace vibe-ace.ogg @hungarian-dance hungarian-dance.ogg @solo-trumpet solo-trumpet.ogg
+[exit 0]
+$ olaf query @drese-midi:5:5 q1.ogg @vibe-ace:12:6 q2.ogg @hungarian-dance:3:10 q3.ogg @solo-trumpet:1:4 q4.ogg
+102, 0.15, 4.59, drese-midi.ogg, 463046076, 5.15, 9.59
+120, 0.30, 5.50, vibe-ace.ogg, 2632261357, 12.30, 17.50
+20, 3.17, 5.48, vibe-ace.ogg, 2632261357, 17.02, 19.33
+18, 2.37, 3.66, vibe-ace.ogg, 2632261357, 18.06, 19.34
+18, 0.18, 5.25, vibe-ace.ogg, 2632261357, 12.19, 17.26
+11, 3.40, 5.25, vibe-ace.ogg, 2632261357, 14.36, 16.21
+9, 0.89, 2.37, vibe-ace.ogg, 2632261357, 9.19, 10.67
+8, 2.36, 4.44, vibe-ace.ogg, 2632261357, 17.02, 19.10
+7, 2.82, 5.24, vibe-ace.ogg, 2632261357, 16.44, 18.86
+6, 5.01, 5.50, vibe-ace.ogg, 2632261357, 15.17, 15.66
+277, 0.09, 9.58, hungarian-dance.ogg, 495235413, 3.07, 12.56
+11, 0.10, 1.73, solo-trumpet.ogg, 1260423958, 1.10, 2.73
+[exit 0]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          2
+> Number of items in databases: 1657
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+   463046076	20.000s	   523fps	26.150fps/s	'drese-midi.ogg'
+   495235413	19.983s	   541fps	27.073fps/s	'hungarian-dance.ogg'
+  1260423958	5.333s	    23fps	4.312fps/s	'solo-trumpet.ogg'
+  2632261357	20.001s	   615fps	30.748fps/s	'vibe-ace.ogg'
+Number of songs (#):	4
+Total duration (s):	65.318
+Avg prints/s (fp/s):	26.057
+
+[exit 0]
+$ olaf has drese-midi.ogg vibe-ace.ogg unknown.ogg
+audio file path; internal identifier; duration (s); fingerprints (#)
+drese-midi.ogg;463046076;20.000;523
+vibe-ace.ogg;2632261357;20.001;615
+unknown.ogg;;;
+[exit 0]

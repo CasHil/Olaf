@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "@drese-midi"]
+status.code = 0
+fs.sandbox = true

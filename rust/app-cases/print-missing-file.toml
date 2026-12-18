@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "does-not-exist.raw", "x.mp3"]
+status.code = 0
+fs.sandbox = true

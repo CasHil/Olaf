@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store", "@drese-midi", "drese-midi.ogg", "--", "delete", "@vibe-ace", "vibe-ace.ogg", "--", "stats"]
+status.code = 0
+fs.sandbox = true

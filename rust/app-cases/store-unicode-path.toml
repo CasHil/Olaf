@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store", "@solo-trumpet", "Trompette – Ünïcödé 🎺.ogg", "--", "stats", "--", "query", "@solo-trumpet:2:5", "q.ogg"]
+status.code = 0
+fs.sandbox = true

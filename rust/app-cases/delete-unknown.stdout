@@ -1,0 +1,20 @@
+$ olaf store @drese-midi drese-midi.ogg
+[exit 0]
+$ olaf delete @vibe-ace vibe-ace.ogg
+[exit 214]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          2
+> Number of items in databases: 516
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+   463046076	20.000s	   523fps	26.150fps/s	'drese-midi.ogg'
+Number of songs (#):	1
+Total duration (s):	20.000
+Avg prints/s (fp/s):	26.150
+
+[exit 0]
