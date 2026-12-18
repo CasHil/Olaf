@@ -63,16 +63,9 @@ pub enum Settings<'a> {
     Cache(&'a mut dyn Write, &'a mut dyn Write),
 }
 
+/// Process CPU time in seconds, as C's `clock()` measures it.
 fn cpu_clock() -> f64 {
-    let mut ts = libc::timespec {
-        tv_sec: 0,
-        tv_nsec: 0,
-    };
-    // SAFETY: ts is a valid out pointer.
-    unsafe { libc::clock_gettime(libc::CLOCK_PROCESS_CPUTIME_ID, &raw mut ts) };
-    #[expect(clippy::cast_precision_loss, reason = "C's clock() is a double too")]
-    let t = ts.tv_sec as f64 + (ts.tv_nsec / 1000) as f64 / 1e6;
-    t
+    crate::processor::cpu_clock()
 }
 
 /// Whether a match has fewer votes than `min_match_count` asks for.

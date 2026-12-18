@@ -179,7 +179,7 @@ pub struct Summary {
 }
 
 #[cfg(unix)]
-fn cpu_clock() -> f64 {
+pub(crate) fn cpu_clock() -> f64 {
     // Process CPU time, as C's clock() measures it.
     clock(libc::CLOCK_PROCESS_CPUTIME_ID)
 }
@@ -202,7 +202,7 @@ fn clock(id: libc::clockid_t) -> f64 {
 
 /// C's clock() on Windows: time since the process started, in ms.
 #[cfg(windows)]
-fn cpu_clock() -> f64 {
+pub(crate) fn cpu_clock() -> f64 {
     extern "C" {
         fn clock() -> core::ffi::c_long;
     }
