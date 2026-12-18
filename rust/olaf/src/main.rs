@@ -2,11 +2,15 @@
 //! (`src/olaf.c`). Arguments, output and exit codes match the C program.
 //!
 //! ```text
-//! olaf_rs store audio.raw name [audio.raw name]...
+//! olaf_rs store [--threads N] audio.raw name [audio.raw name]...
 //! olaf_rs query audio.raw name [audio.raw name]...   (or raw audio on stdin)
 //! olaf_rs print audio.raw name | delete audio.raw name
 //! olaf_rs stats | has name... | name_to_id name | store_cached cache.csv...
 //! ```
+//!
+//! `store` is the one addition to the C interface: it fingerprints several
+//! recordings in parallel, on all cores unless `--threads N` says otherwise.
+//! Messages and the index come out the same as with one thread.
 
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStrExt;
@@ -16,7 +20,7 @@ use olaf::config::Config;
 use olaf::cprint;
 use olaf::db::{identifier_id, Db};
 use olaf::out;
-use olaf::processor::{process, Mode, Runner};
+use olaf::processor::{extract_for_store, process, Mode, Runner};
 use olaf::writers;
 
 fn print_help(message: &str) -> ! {
@@ -69,8 +73,80 @@ fn store_cached(args: &[OsString]) -> ! {
     out::exit(0)
 }
 
+/// Removes a leading `--threads N` after `store` and returns N. Defaults to
+/// the number of available cores.
+fn take_threads(args: &mut Vec<OsString>) -> usize {
+    if args.len() >= 4 && args[1].as_bytes() == b"store" && args[2].as_bytes() == b"--threads" {
+        let n = args[3].to_str().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0);
+        let Some(n) = n else {
+            eprintln!("Error: --threads needs a positive number");
+            out::exit(-3);
+        };
+        args.drain(2..4);
+        return n;
+    }
+    std::thread::available_parallelism().map_or(1, |n| n.get())
+}
+
+/// Store mode with fingerprinting spread over `threads` workers. The main
+/// thread owns the index and writes each recording in argument order, so the
+/// index, the messages and the error handling match the sequential loop.
+fn store_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: usize) -> ! {
+    use std::collections::BTreeMap;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::mpsc;
+
+    let config = runner.config.clone();
+    let next_job = AtomicUsize::new(0);
+    let (tx, rx) = mpsc::channel();
+    std::thread::scope(|scope| {
+        for _ in 0..threads.min(jobs.len()) {
+            let tx = tx.clone();
+            let (config, next_job) = (&config, &next_job);
+            scope.spawn(move || loop {
+                let i = next_job.fetch_add(1, Ordering::Relaxed);
+                let Some(&(raw, orig)) = jobs.get(i) else { break };
+                let raw = raw.expect("store reads files, not stdin"); // INFALLIBLE: stdin is query only
+                let (result, messages) = out::capture_stderr(|| extract_for_store(config, raw, orig));
+                if tx.send((i, result, messages)).is_err() {
+                    break;
+                }
+            });
+        }
+        drop(tx);
+
+        let mut pending = BTreeMap::new();
+        for i in 0..jobs.len() {
+            let (result, messages) = loop {
+                if let Some(done) = pending.remove(&i) {
+                    break done;
+                }
+                let (j, result, messages) = rx.recv().expect("a worker owns every job"); // INFALLIBLE: workers send each job they take
+                pending.insert(j, (result, messages));
+            };
+            eprint!("{messages}");
+            match result {
+                Err(e) => {
+                    perror("Olaf stream processor", &e);
+                    runner.destroy();
+                    out::exit(1);
+                }
+                Ok(Err(())) => {
+                    eprintln!("Error reading FFT features");
+                    runner.abort();
+                    out::exit(1);
+                }
+                Ok(Ok(extracted)) => extracted.store(&mut runner),
+            }
+        }
+        runner.destroy();
+        out::exit(0)
+    })
+}
+
 fn main() {
-    let args: Vec<OsString> = std::env::args_os().collect();
+    let mut args: Vec<OsString> = std::env::args_os().collect();
+    let threads = take_threads(&mut args);
     if args.len() < 2 {
         print_help("No filename given\n");
     }
@@ -129,6 +205,9 @@ fn main() {
         }
     }
 
+    if mode == Mode::Store && threads > 1 && jobs.len() > 1 {
+        store_parallel(runner, &jobs, threads);
+    }
     for (raw, orig) in jobs {
         match process(&mut runner, raw, orig) {
             Err(e) => {

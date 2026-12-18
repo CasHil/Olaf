@@ -23,7 +23,7 @@ impl Reader {
             Some(path) => match File::open(path) {
                 Ok(f) => Box::new(BufReader::with_capacity(1 << 16, f)),
                 Err(e) => {
-                    eprintln!("Audio file {path} not found or unreadable.");
+                    crate::ceprintln!("Audio file {path} not found or unreadable.");
                     return Err(e);
                 }
             },
@@ -52,7 +52,7 @@ impl Reader {
                 Ok(n) => got += n,
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(_) => {
-                    eprintln!("Error while reading audio file");
+                    crate::ceprintln!("Error while reading audio file");
                     self.end_of_file_reached = true;
                     self.failed = true;
                     break;
@@ -81,7 +81,7 @@ impl Reader {
 impl Drop for Reader {
     fn drop(&mut self) {
         if !self.end_of_file_reached {
-            eprintln!("Warning: not reached end of file");
+            crate::ceprintln!("Warning: not reached end of file");
         }
     }
 }

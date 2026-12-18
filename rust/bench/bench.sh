@@ -5,7 +5,7 @@
 #   rust/bench/bench.sh [runs]
 #
 # Builds both binaries, checks that they give identical output on the corpus,
-# then times five workloads with hyperfine (wall time and peak memory).
+# then times six workloads with hyperfine (wall time and peak memory).
 # Results go to rust/bench/results/.
 set -euo pipefail
 runs=${1:-20}
@@ -75,6 +75,12 @@ hf print "$runs" \
 hf store "$runs" \
   --prepare "rm -rf $work/home-bench; mkdir -p $work/home-bench/.olaf/db" \
   -n C "env HOME=$work/home-bench $C store ${store_args[*]}" \
+  -n Rust "env HOME=$work/home-bench $R store --threads 1 ${store_args[*]}"
+
+# The Rust store fingerprints files in parallel by default (all cores).
+hf store-parallel "$runs" \
+  --prepare "rm -rf $work/home-bench; mkdir -p $work/home-bench/.olaf/db" \
+  -n C "env HOME=$work/home-bench $C store ${store_args[*]}" \
   -n Rust "env HOME=$work/home-bench $R store ${store_args[*]}"
 
 hf query-batch "$runs" \
@@ -96,6 +102,7 @@ hf stats $((runs * 10)) \
   echo "rust_binary_bytes=$(stat -c %s "$R")"
   echo "c_stripped_bytes=$(strip -o "$work/c.stripped" "$C" && stat -c %s "$work/c.stripped")"
   echo "rust_stripped_bytes=$(strip -o "$work/r.stripped" "$R" && stat -c %s "$work/r.stripped")"
+  echo "cores=$(nproc)"
   echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')"
   echo "cc=$(cc --version | head -1)"
   echo "rustc=$(rustc --version)"

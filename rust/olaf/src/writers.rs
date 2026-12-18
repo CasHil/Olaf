@@ -13,6 +13,21 @@ use crate::fp_extractor::{hash, Fingerprint};
 
 const CAPACITY: usize = 1 << 12;
 
+/// Index value of a fingerprint of recording `id`: first time index in the
+/// upper half, recording id in the lower half.
+fn posting(id: u32, f: &Fingerprint) -> u64 {
+    let t1 = f.time_index1 as i64 as u64;
+    (t1 << 32).wrapping_add(id as u64)
+}
+
+/// Appends the index keys and values of `fingerprints` of recording `id`.
+pub fn postings(id: u32, fingerprints: &[Fingerprint], keys: &mut Vec<u64>, values: &mut Vec<u64>) {
+    for f in fingerprints {
+        keys.push(hash(f));
+        values.push(posting(id, f));
+    }
+}
+
 /// Buffers postings for one recording and writes them in blocks of 4096.
 pub struct DbWriter {
     keys: Vec<u64>,
@@ -50,8 +65,7 @@ impl DbWriter {
                 self.flush(db, store);
             }
             self.keys.push(hash(f));
-            let t1 = f.time_index1 as i64 as u64;
-            self.values.push((t1 << 32).wrapping_add(self.id as u64));
+            self.values.push(posting(self.id, f));
         }
     }
 

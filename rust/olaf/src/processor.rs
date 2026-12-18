@@ -4,7 +4,8 @@
 use crate::cfmt::fx;
 use crate::config::Config;
 use crate::db::{identifier_id, Db, Metadata};
-use crate::features::{Features, Status};
+use crate::features::{Features, Status, Totals};
+use crate::fp_extractor::Fingerprint;
 use crate::matcher::Matcher;
 use crate::reader::Reader;
 use crate::spectral::Spectral;
@@ -65,49 +66,44 @@ pub struct Summary {
 
 fn cpu_clock() -> f64 {
     // Process CPU time, as C's clock() measures it.
+    clock(libc::CLOCK_PROCESS_CPUTIME_ID)
+}
+
+fn thread_cpu_clock() -> f64 {
+    clock(libc::CLOCK_THREAD_CPUTIME_ID)
+}
+
+fn clock(id: libc::clockid_t) -> f64 {
     let mut ts = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,
     };
     // SAFETY: ts is a valid out pointer.
-    unsafe { libc::clock_gettime(libc::CLOCK_PROCESS_CPUTIME_ID, &mut ts) };
+    unsafe { libc::clock_gettime(id, &mut ts) };
     ts.tv_sec as f64 + (ts.tv_nsec / 1000) as f64 / 1e6
 }
 
-/// Processes one recording read from `raw_path` (standard input for `None`)
-/// and identified by `orig_path`. Returns `None` when the audio cannot be
-/// opened (the OS error is in `errno`), `Some(Err(()))` when reading failed.
-pub fn process(
-    runner: &mut Runner,
-    raw_path: Option<&str>,
-    orig_path: &[u8],
-) -> Result<Result<Summary, ()>, std::io::Error> {
-    let config = runner.config.clone();
-    let mode = runner.mode;
+/// Feeds audio from `reader` through the front end and feature extractor and
+/// hands every non-empty batch of fingerprints to `sink`. Returns the final
+/// status (`Done` or `Error`).
+fn drive(
+    config: &Config,
+    is_stdin: bool,
+    reader: &mut Reader,
+    frontend: &mut Spectral,
+    features: &mut Features,
+    mut sink: impl FnMut(&[Fingerprint]),
+) -> Status {
     let hop = config.audio_step_size as usize;
-    let id = identifier_id(orig_path);
-    let mut features = Features::new(&config, mode == Mode::Query);
-    let mut frontend = Spectral::new(hop, config.sqrt_magnitude)
-        .ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
-    let mut matcher = (mode == Mode::Query).then(|| Matcher::new(&config));
-    let mut reader = Reader::new(hop, raw_path)?;
     let mut samples = vec![0f32; config.audio_block_size as usize];
     let mut audio_eof = false;
-    let is_stdin = orig_path == b"stdin";
-
-    let mut db_writer = matches!(mode, Mode::Store | Mode::Delete).then(|| DbWriter::new(id));
-    if mode == Mode::Print {
-        writers::write_header();
-    }
-
-    let start = cpu_clock();
-    let status = loop {
+    loop {
         let status = features.next();
         if status == Status::NeedInput {
             let totals = features.totals();
             if totals.frames != 0 && totals.frames.is_multiple_of(100) && is_stdin {
                 let seconds = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
-                eprintln!("Time: {}s  fps: {} ", fx(seconds, 3), totals.fingerprints);
+                crate::ceprintln!("Time: {}s  fps: {} ", fx(seconds, 3), totals.fingerprints);
             }
             // Read until the front end yields a frame or the input ends.
             loop {
@@ -132,12 +128,70 @@ pub fn process(
             continue;
         }
         if status != Status::Ready {
-            break status;
+            return status;
         }
         let fingerprints = features.fingerprints();
-        if fingerprints.is_empty() {
-            continue;
+        if !fingerprints.is_empty() {
+            sink(fingerprints);
         }
+    }
+}
+
+fn report_overflows(totals: &Totals) {
+    if totals.peak_overflows != 0 || totals.fingerprint_overflows != 0 {
+        crate::ceprintln!(
+            "FFT capacity reached: {} dropped peaks, {} fingerprint overflows",
+            totals.peak_overflows, totals.fingerprint_overflows
+        );
+    }
+}
+
+fn report_summary(mode: Mode, fingerprints: usize, audio_duration: f64, cpu_time: f64) {
+    let ratio = audio_duration / cpu_time;
+    let verb = match mode {
+        Mode::Store => "Stored",
+        Mode::Query => "Matched",
+        Mode::Delete => "Deleted",
+        Mode::Print => "Printed",
+    };
+    let per_second = fingerprints as f64 / audio_duration;
+    crate::ceprintln!(
+        "{} {} fp's from {}s ({} fp/s) in {}s ({} times realtime)",
+        verb,
+        fingerprints,
+        fx(audio_duration, 1),
+        fx(per_second, 0),
+        fx(cpu_time, 3),
+        fx(ratio, 0)
+    );
+}
+
+/// Processes one recording read from `raw_path` (standard input for `None`)
+/// and identified by `orig_path`. Returns `Err` when the audio cannot be
+/// opened, `Ok(Err(()))` when reading failed.
+pub fn process(
+    runner: &mut Runner,
+    raw_path: Option<&str>,
+    orig_path: &[u8],
+) -> Result<Result<Summary, ()>, std::io::Error> {
+    let config = runner.config.clone();
+    let mode = runner.mode;
+    let hop = config.audio_step_size as usize;
+    let id = identifier_id(orig_path);
+    let mut features = Features::new(&config, mode == Mode::Query);
+    let mut frontend = Spectral::new(hop, config.sqrt_magnitude)
+        .ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
+    let mut matcher = (mode == Mode::Query).then(|| Matcher::new(&config));
+    let mut reader = Reader::new(hop, raw_path)?;
+    let is_stdin = orig_path == b"stdin";
+
+    let mut db_writer = matches!(mode, Mode::Store | Mode::Delete).then(|| DbWriter::new(id));
+    if mode == Mode::Print {
+        writers::write_header();
+    }
+
+    let start = cpu_clock();
+    let status = drive(&config, is_stdin, &mut reader, &mut frontend, &mut features, |fingerprints| {
         let db = runner.db.as_mut();
         match mode {
             Mode::Query => {
@@ -152,18 +206,13 @@ pub fn process(
             }
             Mode::Print => writers::write_fingerprints(fingerprints),
         }
-    };
+    });
     if status == Status::Error {
         drop(reader);
         return Ok(Err(()));
     }
     let totals = *features.totals();
-    if totals.peak_overflows != 0 || totals.fingerprint_overflows != 0 {
-        eprintln!(
-            "FFT capacity reached: {} dropped peaks, {} fingerprint overflows",
-            totals.peak_overflows, totals.fingerprint_overflows
-        );
-    }
+    report_overflows(&totals);
     let audio_duration = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
     let meta = || Metadata::new(audio_duration as f32, totals.fingerprints as i64, orig_path);
 
@@ -191,27 +240,76 @@ pub fn process(
     }
 
     let cpu_time = cpu_clock() - start;
-    let ratio = audio_duration / cpu_time;
-    let verb = match mode {
-        Mode::Store => "Stored",
-        Mode::Query => "Matched",
-        Mode::Delete => "Deleted",
-        Mode::Print => "Printed",
-    };
-    let per_second = totals.fingerprints as f64 / audio_duration;
-    eprintln!(
-        "{} {} fp's from {}s ({} fp/s) in {}s ({} times realtime)",
-        verb,
-        totals.fingerprints,
-        fx(audio_duration, 1),
-        fx(per_second, 0),
-        fx(cpu_time, 3),
-        fx(ratio, 0)
-    );
+    report_summary(mode, totals.fingerprints, audio_duration, cpu_time);
     drop(reader);
     Ok(Ok(Summary {
         audio_duration,
         cpu_time,
         fingerprints: totals.fingerprints,
     }))
+}
+
+/// Fingerprints of one recording, extracted for storing but not yet written.
+pub struct Extracted {
+    id: u32,
+    keys: Vec<u64>,
+    values: Vec<u64>,
+    meta: Metadata,
+    audio_duration: f64,
+    fingerprints: usize,
+    extract_cpu_time: f64,
+}
+
+/// The index-free half of [`process`] in store mode: reads and fingerprints
+/// one recording, collecting the postings in memory. Safe to run on any
+/// thread. Same results as [`process`] for the same input.
+pub fn extract_for_store(
+    config: &Config,
+    raw_path: &str,
+    orig_path: &[u8],
+) -> Result<Result<Extracted, ()>, std::io::Error> {
+    let hop = config.audio_step_size as usize;
+    let id = identifier_id(orig_path);
+    let mut features = Features::new(config, false);
+    let mut frontend = Spectral::new(hop, config.sqrt_magnitude)
+        .ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
+    let mut reader = Reader::new(hop, Some(raw_path))?;
+    let (mut keys, mut values) = (Vec::new(), Vec::new());
+
+    let start = thread_cpu_clock();
+    let status = drive(config, false, &mut reader, &mut frontend, &mut features, |fingerprints| {
+        writers::postings(id, fingerprints, &mut keys, &mut values);
+    });
+    if status == Status::Error {
+        drop(reader);
+        return Ok(Err(()));
+    }
+    let totals = *features.totals();
+    report_overflows(&totals);
+    let audio_duration = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
+    let extract_cpu_time = thread_cpu_clock() - start;
+    drop(reader);
+    Ok(Ok(Extracted {
+        id,
+        keys,
+        values,
+        meta: Metadata::new(audio_duration as f32, totals.fingerprints as i64, orig_path),
+        audio_duration,
+        fingerprints: totals.fingerprints,
+        extract_cpu_time,
+    }))
+}
+
+impl Extracted {
+    /// Writes the postings and metadata to the index and prints the summary
+    /// line, as [`process`] does at the end of a recording. The reported CPU
+    /// time is the extracting thread's plus the time spent writing.
+    pub fn store(self, runner: &mut Runner) {
+        let write_start = thread_cpu_clock();
+        let db = runner.db.as_mut().expect("store mode opens the index"); // INFALLIBLE: Runner::new
+        db.store(&self.keys, &self.values);
+        db.store_meta_data(self.id, &self.meta);
+        let cpu_time = self.extract_cpu_time + (thread_cpu_clock() - write_start);
+        report_summary(Mode::Store, self.fingerprints, self.audio_duration, cpu_time);
+    }
 }
