@@ -17,14 +17,15 @@
 
 //! The HTTP client the load balancer and `olaf rest store|query|has` send
 //! requests with (`std.http.Client.fetch`): one connection per request,
-//! "connection: close". Errors are named like Zig's.
+//! "connection: close", over TLS for `https://` (see `tls`). Errors are
+//! named like Zig's.
 
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 
 use crate::rest::http::{head_end, parse_u64, trim};
 
-/// A parsed `http://` URL.
+/// A parsed `http://` or `https://` URL.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Url<'a> {
     pub https: bool,
@@ -168,11 +169,9 @@ pub struct Response {
 pub fn fetch(url: &str, payload: Option<&[u8]>) -> Result<Response, &'static str> {
     let u = parse_url(url)?;
     if u.https {
-        // std.http.Client speaks TLS itself; this port has no TLS stack
-        // (see PARITY.md), so https backends are reported unreachable.
-        return Err("TlsNotSupported");
+        crate::rest::tls::prepare()?;
     }
-    let mut stream = connect(u.host, u.port.unwrap_or(80))?;
+    let stream = connect(u.host, u.port.unwrap_or(if u.https { 443 } else { 80 }))?;
     let target = if u.target.is_empty() { "/" } else { u.target };
     let host = match u.port {
         Some(p) => format!("{}:{p}", u.host),
@@ -191,9 +190,11 @@ pub fn fetch(url: &str, payload: Option<&[u8]>) -> Result<Response, &'static str
     out.extend_from_slice(payload.unwrap_or_default());
     // A server may answer and close before the whole upload is sent (a
     // rejected request): its answer is still read.
-    let wrote = stream.write_all(&out).and_then(|()| stream.flush());
-    let mut data = Vec::new();
-    let read = stream.read_to_end(&mut data);
+    let (wrote, read, data) = if u.https {
+        crate::rest::tls::exchange(&mut crate::rest::tls::connect(u.host, stream)?, &out)
+    } else {
+        exchange(stream, &out)
+    };
     if data.is_empty() {
         return Err(if wrote.is_err() {
             "WriteFailed"
@@ -204,6 +205,16 @@ pub fn fetch(url: &str, payload: Option<&[u8]>) -> Result<Response, &'static str
         });
     }
     parse_response(&data)
+}
+
+fn exchange(
+    mut stream: TcpStream,
+    out: &[u8],
+) -> (std::io::Result<()>, std::io::Result<usize>, Vec<u8>) {
+    let wrote = stream.write_all(out).and_then(|()| stream.flush());
+    let mut data = Vec::new();
+    let read = stream.read_to_end(&mut data);
+    (wrote, read, data)
 }
 
 /// The status and body of a whole response read to the end.
@@ -314,7 +325,10 @@ mod tests {
         let u = parse_url("HTTPS://h/a#frag").unwrap();
         assert!(u.https);
         assert_eq!(u.target, "/a");
-        assert_eq!(fetch("https://127.0.0.1:1/", None), Err("TlsNotSupported"));
+        assert_eq!(
+            fetch("https://127.0.0.1:1/", None),
+            Err("ConnectionRefused")
+        );
     }
 
     #[test]

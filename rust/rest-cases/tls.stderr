@@ -1,0 +1,10 @@
+error(olaf_rest_client): https://127.0.0.1:18925: backend unreachable: TlsInitializationFailed
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.EndpointUnreachable
+1/2 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+2/2 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+error(olaf_rest_client): https://127.0.0.1:18927: backend unreachable: TlsInitializationFailed
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.EndpointUnreachable
+error(olaf_rest_client): https://127.0.0.1:18928: backend unreachable: TlsInitializationFailed
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.EndpointUnreachable
+error(olaf_rest_client): https://127.0.0.1:18929: backend unreachable: ConnectionRefused
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.EndpointUnreachable

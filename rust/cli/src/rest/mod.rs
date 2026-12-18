@@ -27,6 +27,7 @@ pub mod lb;
 pub mod local;
 pub mod params;
 pub mod server;
+pub mod tls;
 
 use crate::commands::Args;
 use crate::error::{Error, Result};
