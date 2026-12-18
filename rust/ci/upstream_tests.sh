@@ -9,17 +9,21 @@
 #
 # Works on a scratch copy of the committed tree, so upstream's files stay
 # untouched; the only change is where build.zig points the tests' `cli`
-# option. Needs zig 0.17.1 and the FFmpeg submodule.
+# option. Needs zig 0.17.1, the FFmpeg submodule, and node and ffmpeg on
+# PATH (the browser and live UI tests).
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 bin=$(realpath "$1")
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'if [ -n "${dataset:-}" ] && [ -d "$work/dataset" ]; then cp -a "$work/dataset/." "$dataset/"; fi; rm -rf "$work"' EXIT
 git -C "$root" archive HEAD | tar -x -C "$work"
 cp -r "$root/targets/cli/vendored/ffmpeg/upstream/." "$work/targets/cli/vendored/ffmpeg/upstream/"
-if [ -n "${2:-}" ]; then
-	mkdir -p "$2"
-	ln -s "$(realpath "$2")" "$work/dataset"
+# The tests compare printed paths with dataset/ inside the tree, so the
+# dataset is copied in (not linked) and copied back for the next run.
+dataset=${2:-}
+if [ -n "$dataset" ]; then
+	mkdir -p "$dataset" "$work/dataset"
+	cp -a "$dataset/." "$work/dataset/"
 fi
 python3 - "$work/build.zig" "$bin" <<'PY'
 import sys

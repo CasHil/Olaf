@@ -140,6 +140,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/dataset
           key: panako-test-dataset-v1
+      - name: ffmpeg for the live UI test
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - name: Upstream's tests against the Rust CLI
         run: rust/ci/upstream_tests.sh rust/cli/target/release/olaf "$RUNNER_TEMP/dataset"
 
