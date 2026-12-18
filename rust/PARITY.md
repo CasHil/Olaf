@@ -25,6 +25,19 @@ same files on disk, checked against the C or Zig build.
 | Terminal browser (run `olaf` without arguments) | `targets/cli/tui` | done in `rust/cli/src/tui`, with the parts of the zigzag library it uses (file picker, key decoding, start-up terminal probes, width tables, diff renderer); checked by replaying terminal sessions recorded from upstream's build in a pseudo-terminal (`rust/tui-cases`, 15 sessions: browsing, store and queries, errors, Ctrl keys, paste, scrolling, small windows, terminal probes). One difference: upstream crashes in folders with about a thousand entries; the port lists them | 7 |
 | Docker image and compose file, Actually Portable Executable | `targets/docker`, `targets/ape` | done in `rust/docker` (same distroless layout; `rust/bench/docker_check.sh` compares the image with upstream's: settings, files and container output, on amd64 and arm64) and `rust/ape` (upstream's launcher with a native Rust build for each of its 9 systems and CPUs, Windows console support included; `rust/bench/ape_check.sh` and `ape_compare.sh` compare with upstream's olaf.com on Linux, macOS and Windows, plus upstream's OpenBSD checks). Upstream's cosmocc-built C library (`ape-core`) has no Rust counterpart, as Rust has no Cosmopolitan target | 8 |
 
+## Final audit (0.1.0)
+
+Upstream has not changed since `a2238e7`, the commit the port follows. Every
+row above is done. Beyond the cases recorded per phase,
+`rust/ci/upstream_tests.sh` (the `upstream-tests` CI job) runs upstream's
+own Zig test suite with its functional tests pointed at the Rust `olaf`:
+store, query, has, stats, cache, dedup, delete, paths, threads, errors, the
+REST server and load balancer, the web UI and the live page, over the Panako
+test dataset. 66 of the 68 tests pass; the other two skip, as they do for
+upstream's build on Linux (the output snapshot was recorded on macOS). What
+is left needs hardware: the classic ESP32 and Wi-Fi firmware on a real board
+(`rust/esp32/README.md`).
+
 ## Phases
 
 1. **Embedded-ready core.** Split the crate so the core is `no_std` with
