@@ -917,11 +917,7 @@ impl Alignment {
                 let mut budget = 21 - (last - first + 1);
                 let bands = high_band - low_band + 1;
                 let tolerance = (13 * q.span) / 100 + 5;
-                let lo = if q.span > tolerance {
-                    q.span - tolerance
-                } else {
-                    1
-                };
+                let lo = (q.span - tolerance).max(1);
                 let hi = (q.span + tolerance).min(MAX_SPAN);
                 for ratio in [r, r - 1, r + 1] {
                     if ratio < first || ratio > last {
@@ -1081,26 +1077,25 @@ impl Alignment {
     /// `check_repeat`: a disjoint refit of the remaining votes, flagging a
     /// comparable alignment elsewhere in the same recording.
     fn check_repeat(&self, v: &mut [Hit], primary: &mut AlignmentResult, step: f64, minimum: u32) {
-        let n = v.len();
-        if primary.count < minimum || ((n as u64) < u64::from(primary.count) + u64::from(minimum)) {
+        // C first skips the refit when too few votes or anchors remain. The
+        // refit's own count and score (at most anchors / all anchors) reject
+        // those cases too, so only the result's count is checked up front.
+        if primary.count < minimum {
             return;
         }
-        let (mut kept, mut anchors) = (0, 0usize);
-        for i in 0..n {
+        let mut kept = 0;
+        for i in 0..v.len() {
             let prediction = primary.time_factor * f64::from(v[i].q) + primary.offset;
             if (f64::from(v[i].r) - prediction).abs() <= 4.0 {
                 continue;
             }
-            if kept == 0 || v[i].q != v[kept - 1].q {
-                anchors += 1;
-            }
             v[kept] = v[i];
             kept += 1;
         }
-        let cutoff = 0.90 * primary.score;
-        if anchors < minimum as usize || (anchors as f64) / (self.anchors.len() as f64) < cutoff {
+        if kept == 0 {
             return;
         }
+        let cutoff = 0.90 * primary.score;
         let other = self.fit(&v[..kept]);
         if other.count < minimum || other.score < cutoff {
             return;
@@ -1149,7 +1144,7 @@ impl Alignment {
         let mut count = 0;
         let mut i = 0;
         while i < v.len() {
-            let mut j = i + 1;
+            let mut j = i;
             while j < v.len() && v[i].id == v[j].id {
                 j += 1;
             }

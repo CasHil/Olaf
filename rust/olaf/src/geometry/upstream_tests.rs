@@ -526,3 +526,118 @@ fn repeats_need_enough_anchors_and_distance() {
         assert_eq!((r.alternative_offset, r.alternative_score), (542.0, 1.0));
     });
 }
+
+/// FFT triplets allow frequency steps up to 255 bins, also with wide bands.
+#[test]
+fn fft_triplets_limit_frequency_steps() {
+    time_limited(|| {
+        let cases: [(i32, i32, u64, u64); 5] = [
+            (255, 0, 1, 17_175_675_018),
+            (255, 1, 1, 17_175_683_466),
+            (255, 511, 0, 0),
+            (256, 0, 0, 0),
+            (300, 1, 0, 0),
+        ];
+        for (b, c, n, hash) in cases {
+            let mut g = Geometry::new(TRIPLET, 300).unwrap();
+            let (mut count, mut h) = (0u64, 0u64);
+            let mut emit = |key: u64, time: u32, _: &[Point]| {
+                count += 1;
+                h = h
+                    .wrapping_mul(31)
+                    .wrapping_add(key)
+                    .wrapping_add(u64::from(time));
+                true
+            };
+            for (t, bin, p) in [(0, 0, 1.0), (5, b, 2.0), (10, c, 3.0)] {
+                assert!(g.peak(t, bin, p, &mut emit));
+            }
+            assert!(g.flush(&mut emit));
+            assert_eq!((count, h), (n, hash), "b {b} c {c}");
+        }
+    });
+}
+
+/// With 12 bands per octave a second saturated ratio still fits the
+/// budget, a third does not.
+#[test]
+fn bounded_budget_with_narrow_bands() {
+    time_limited(|| {
+        for (extra, scans) in [(0, 10), (1, 17), (2, 17)] {
+            let mut db = Oracle::default();
+            let key = encode(30, 42, 35, 20, 40);
+            let fill = |db: &mut Oracle, t: u64, base: u32| {
+                for i in 0..1025 {
+                    db.index(t, base + i);
+                }
+            };
+            fill(&mut db, encode(30, 42, 35, 40, 80), 0);
+            if extra > 0 {
+                fill(&mut db, encode(30, 42, 35, 33, 64), 2000);
+            }
+            if extra > 1 {
+                fill(&mut db, encode(30, 42, 35, 31, 64), 4000);
+            }
+            db.index(key, 123);
+            db.sort();
+            let mut a = Alignment::new(INVARIANT, 12, 5).unwrap();
+            assert!(a.set_lookup(Lookup::Bounded));
+            assert!(a.add(&mut db, key, 0));
+            let s = a.stats();
+            assert_eq!(
+                (s.scans, s.hits, s.suppressed_ranges),
+                (scans, 1, 1 + extra),
+                "extra {extra}"
+            );
+        }
+    });
+}
+
+/// Ten anchors with a primary copy at offset 500 and a second copy
+/// `distance` hops later, `stretch` hops per 100 faster, each added `votes`
+/// times.
+fn rep(
+    distance: i32,
+    stretch: i32,
+    votes: usize,
+    minimum: u32,
+    step: f64,
+) -> (usize, AlignmentResult) {
+    let mut db = Oracle::default();
+    let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+    for i in 0..10 {
+        let key = encode(30, 42, 35 + i * 3, 20, 40);
+        db.index(key, 500 + i as u32 * 100);
+        db.index(key, (500 + i * (100 + stretch) + distance) as u32);
+        for _ in 0..votes {
+            assert!(a.add(&mut db, key, i as u32 * 100));
+        }
+    }
+    db.sort();
+    let mut out = [AlignmentResult::default()];
+    let n = a.results_timed(&mut out, step, minimum);
+    (n, out[0])
+}
+
+#[test]
+fn repeats_compare_offsets_mid_span() {
+    time_limited(|| {
+        // The faster copy wins; 35 hops before it the slow copy is 10 hops
+        // off mid-span, 25 hops before it 20 hops (160 ms) off.
+        let (n, r) = rep(-35, 10, 3, 6, 0.008);
+        assert_eq!(n, 1);
+        assert_eq!(r.time_factor, 1.1);
+        assert!(!r.ambiguous);
+        let (_, r) = rep(-25, 10, 3, 6, 0.008);
+        assert!(r.ambiguous);
+        assert_eq!((r.alternative_offset, r.alternative_score), (500.0, 1.0));
+        // One vote per anchor: exactly enough votes remain for the repeat.
+        let (_, r) = rep(1177, 0, 1, 10, 0.008);
+        assert!(r.ambiguous);
+        assert_eq!((r.alternative_offset, r.alternative_score), (1677.0, 1.0));
+        assert!(!rep(1177, 0, 1, 11, 0.008).1.ambiguous);
+        for step in [-1.0, 0.0, f64::INFINITY, f64::NAN] {
+            assert_eq!(rep(1177, 0, 3, 6, step).0, 0, "step {step}");
+        }
+    });
+}
