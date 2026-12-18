@@ -78,6 +78,7 @@ fn lookup(n: i32) -> Lookup {
     }
 }
 
+#[allow(clippy::too_many_lines, reason = "one command per branch, as in gabor_c.c")]
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
