@@ -937,6 +937,37 @@ mod tests {
         assert_eq!(bits((pa + pb).to_array()), bits((sa + sb).to_array()));
         assert_eq!(bits((pa - pb).to_array()), bits((sa - sb).to_array()));
         assert_eq!(bits((pa * pb).to_array()), bits((sa * sb).to_array()));
+        let pair = |(x, y): (portable::V4, portable::V4)| [bits(x.to_array()), bits(y.to_array())];
+        let lane = |(x, y): (lanes::V4, lanes::V4)| [bits(x.to_array()), bits(y.to_array())];
+        assert_eq!(
+            pair(portable::V4::interleave2(pa, pb)),
+            lane(lanes::V4::interleave2(sa, sb))
+        );
+        assert_eq!(
+            pair(portable::V4::uninterleave2(pa, pb)),
+            lane(lanes::V4::uninterleave2(sa, sb))
+        );
+        assert_eq!(
+            bits(portable::V4::swap_hl(pa, pb).to_array()),
+            bits(lanes::V4::swap_hl(sa, sb).to_array())
+        );
+        let c = [9.0f32, -8.0, 0.5, 2.0e5];
+        let d = [-0.0f32, 6.5, 1.0e10, -3.0];
+        let (mut p0, mut p1, mut p2, mut p3) =
+            (pa, pb, portable::V4::load(&c), portable::V4::load(&d));
+        let (mut s0, mut s1, mut s2, mut s3) = (sa, sb, lanes::V4::load(&c), lanes::V4::load(&d));
+        portable::V4::transpose4(&mut p0, &mut p1, &mut p2, &mut p3);
+        lanes::V4::transpose4(&mut s0, &mut s1, &mut s2, &mut s3);
+        for (p, s) in [(p0, s0), (p1, s1), (p2, s2), (p3, s3)] {
+            assert_eq!(bits(p.to_array()), bits(s.to_array()));
+        }
+        let (mut p, mut s) = (portable::V4::splat(2.5), lanes::V4::splat(2.5));
+        p.set_lane0(-1.0);
+        s.set_lane0(-1.0);
+        assert_eq!(bits(p.to_array()), bits(s.to_array()));
+        let mut out = [0.0f32; 4];
+        p.store(&mut out);
+        assert_eq!(bits(out), bits(s.to_array()));
     }
 
     #[test]
