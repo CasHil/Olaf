@@ -57,6 +57,7 @@ pub mod meta;
 pub mod pffft;
 pub mod spectral;
 pub mod window;
+pub mod zig_sort;
 
 #[cfg(feature = "lmdb")]
 pub mod db;

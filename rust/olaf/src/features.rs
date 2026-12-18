@@ -18,11 +18,10 @@
 //! Pull-based streaming feature extraction (`olaf_features.c`): spectra in,
 //! fingerprint batches out.
 
-use alloc::vec::Vec;
-
 use crate::config::Config;
 use crate::ep_extractor::{EpExtractor, EventPoint, BINS};
 use crate::fp_extractor::{Fingerprint, FpExtractor};
+use alloc::vec::Vec;
 
 /// Result of one pull.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,12 +53,13 @@ pub struct Features {
     threshold: usize,
     totals: Totals,
     status: Status,
-    /// Peaks new in the last `Ready` batch (`Olaf_Feature_Batch.peaks`).
-    new_peaks: Vec<EventPoint>,
     /// A spectrum is waiting in the peak extractor's input buffer.
     pending: bool,
     closed: bool,
     failed: bool,
+    /// The new peaks of the last `Ready` batch, when kept (see
+    /// [`Self::keep_peaks`]).
+    peaks: Option<Vec<EventPoint>>,
 }
 
 impl Features {
@@ -72,10 +72,10 @@ impl Features {
             threshold: c.event_point_threshold as usize,
             totals: Totals::default(),
             status: Status::NeedInput,
-            new_peaks: Vec::new(),
             pending: false,
             closed: false,
             failed: false,
+            peaks: None,
         }
     }
 
@@ -101,6 +101,26 @@ impl Features {
         self.totals.frames = frame;
     }
 
+    /// Keeps the new peaks of every `Ready` batch for [`Self::peaks`]
+    /// (`Olaf_Feature_Batch.peaks`), as the browser module shows them.
+    pub fn keep_peaks(&mut self) {
+        self.peaks.get_or_insert_with(Vec::new);
+    }
+
+    /// The peaks found in the frame of the last `Ready` batch, as they were
+    /// before fingerprints were combined. Empty unless [`Self::keep_peaks`]
+    /// was called.
+    #[must_use]
+    pub fn peaks(&self) -> &[EventPoint] {
+        self.peaks.as_deref().unwrap_or(&[])
+    }
+
+    /// The most recent spectrum (`olaf_features_magnitudes`).
+    #[must_use]
+    pub fn magnitudes(&self) -> &[f32; BINS] {
+        self.ep.magnitudes()
+    }
+
     /// Current totals.
     #[must_use]
     pub fn totals(&self) -> &Totals {
@@ -121,7 +141,9 @@ impl Features {
     )]
     pub fn next(&mut self) -> Status {
         self.fp.fingerprints.clear();
-        self.new_peaks.clear();
+        if let Some(peaks) = &mut self.peaks {
+            peaks.clear();
+        }
         if self.status == Status::Eof || self.status == Status::Error {
             return self.status;
         }
@@ -140,11 +162,11 @@ impl Features {
             self.ep.extract(frame);
             let count = self.ep.event_points.len();
             let peaks = count - previous;
+            if let Some(kept) = &mut self.peaks {
+                kept.extend_from_slice(&self.ep.event_points[previous..count]);
+            }
             self.totals.peaks += peaks;
             self.totals.peak_overflows = self.ep.overflows;
-            // Before combination, which updates usages and drops old points.
-            self.new_peaks
-                .extend_from_slice(&self.ep.event_points[previous..count]);
             if count > self.threshold {
                 self.combine(frame);
                 return Status::Ready;
@@ -167,12 +189,6 @@ impl Features {
         } else {
             Status::Ready
         }
-    }
-
-    /// Peaks first detected in the last `Ready` batch, in bin order.
-    #[must_use]
-    pub fn peaks(&self) -> &[EventPoint] {
-        &self.new_peaks
     }
 
     /// Fingerprints of the last `Ready` batch.

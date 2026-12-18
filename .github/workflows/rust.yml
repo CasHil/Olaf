@@ -3,9 +3,9 @@ name: Rust port
 on:
   push:
     branches: [ "master" ]
-    paths: [ "rust/**", "src/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
   pull_request:
-    paths: [ "rust/**", "src/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
 
 permissions:
   contents: read
@@ -91,6 +91,37 @@ jobs:
           workspaces: rust/esp32/firmware
       - name: Matcher and Wi-Fi microphone for the ESP32-C3
         run: cargo build --release --target riscv32imc-unknown-none-elf --no-default-features --features esp32c3,wifi --bins
+
+  # The browser module: built from rust/wasm, compared call for call with
+  # upstream's C olaf.wasm (built here with zig), then upstream's own test.
+  wasm:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/wasm
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install  # the version and target pinned in rust-toolchain.toml
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Zig for the C module
+        run: pip install ziglang==0.17.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/wasm
+      - name: Clippy, host and wasm32
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test --locked
+      - name: Corpus
+        run: ../bench/fetch_corpus.sh
+      - name: Rust olaf.wasm against C, and upstream's wasm test
+        env:
+          ZIG: python3 -m ziglang
+        run: ../bench/wasm_check.sh
 
   deny:
     runs-on: ubuntu-latest

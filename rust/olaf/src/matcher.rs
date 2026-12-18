@@ -55,6 +55,22 @@ pub fn radius(c: &Config, key: u64) -> i32 {
     radius
 }
 
+/// Sorts results from the most to the fewest matches, as C's `qsort` with
+/// `olaf_fp_sort_results_by_match_count` does. Ties stay in order with
+/// glibc's stable merge sort; the browser module's libc is Zig's, whose
+/// unstable sort orders them its own way.
+fn sort_by_count(results: &mut [MatchResult]) {
+    if cfg!(target_arch = "wasm32") {
+        sort_by_count_zig(results);
+    } else {
+        results.sort_by_key(|m| core::cmp::Reverse(m.match_count));
+    }
+}
+
+fn sort_by_count_zig(results: &mut [MatchResult]) {
+    crate::zig_sort::sort(results, |a, b| a.match_count > b.match_count);
+}
+
 /// One reported match, the arguments of `Olaf_FP_Matcher_Result_Callback`.
 /// An empty result (no match) has a count of 0 and an empty path.
 #[derive(Clone, Copy, Debug)]
@@ -184,14 +200,12 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
         };
         let max = c.max_results;
         let mut best: Vec<MatchResult> = Vec::with_capacity(max);
-        let by_count = |a: &MatchResult, b: &MatchResult| b.match_count.cmp(&a.match_count);
         for (_, m) in self.results.iter() {
             if m.frame_runs < required_runs as u32 || m.match_count < c.min_match_count {
                 continue;
             }
             if best.len() == max {
-                // glibc's qsort is a stable merge sort.
-                best.sort_by(by_count);
+                sort_by_count(&mut best);
                 if m.match_count > best[max - 1].match_count {
                     best[max - 1] = *m;
                 }
@@ -200,7 +214,7 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
             }
         }
         if !best.is_empty() {
-            best.sort_by(by_count);
+            sort_by_count(&mut best);
         }
         let seconds_per_block = c.audio_step_size as f32 / c.audio_sample_rate as f32;
         for m in &best {
@@ -263,6 +277,39 @@ pub fn print_result(m: &Match<'_>) {
 mod tests {
     use super::*;
     use crate::meta::Metadata;
+
+    fn result(match_count: i32, key: u64) -> MatchResult {
+        MatchResult {
+            reference_t1: 0,
+            query_t1: 0,
+            first_reference_t1: 0,
+            last_reference_t1: 0,
+            match_count,
+            frame_runs: 5,
+            key,
+        }
+    }
+
+    #[test]
+    fn zig_order_sorts_by_count_and_orders_ties_like_zig() {
+        let counts = [4, 9, 4, 7, 9, 4, 12, 7];
+        let keys = |r: &[MatchResult]| r.iter().map(|m| m.key).collect::<alloc::vec::Vec<_>>();
+        // Up to 24 results Zig's sort is an insertion sort, so ties keep
+        // their order.
+        let mut few: alloc::vec::Vec<MatchResult> =
+            counts.iter().zip(0..).map(|(&c, k)| result(c, k)).collect();
+        sort_by_count_zig(&mut few);
+        assert_eq!(keys(&few), [6, 1, 4, 3, 7, 0, 2, 5]);
+        // More than 24: pattern-defeating quicksort, ties in an order of its
+        // own (recorded from Zig 0.17.1).
+        let mut many: alloc::vec::Vec<MatchResult> =
+            (0..40).map(|k| result((k * 7 % 5) as i32, k)).collect();
+        sort_by_count_zig(&mut many);
+        assert!(many
+            .windows(2)
+            .all(|w| w[0].match_count >= w[1].match_count));
+        assert_eq!(keys(&many[..8]), [32, 2, 27, 7, 22, 12, 17, 37]);
+    }
 
     /// One hit: id 7 at reference hop 10.
     struct OneHit;

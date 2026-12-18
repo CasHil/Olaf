@@ -217,7 +217,9 @@ pub fn print_index(
         }) else {
             return false;
         };
-        Pipeline::Fft(s, Box::new(Features::new(config, false)))
+        let mut features = Box::new(Features::new(config, false));
+        features.keep_peaks();
+        Pipeline::Fft(s, features)
     };
     let mut head = format!("{{\"type\":\"axis\",\"preset\":\"{preset}\",\"profile\":\"{profile}\",\"sample_rate\":{sr},\"hop\":{hop},\"bands_per_octave\":");
     let (axis, latency, block): (Vec<f64>, i64, i64) = match &pipeline {
