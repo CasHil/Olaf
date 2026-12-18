@@ -40,7 +40,7 @@ pub fn sort<T>(items: &mut [T], mut less: impl FnMut(&T, &T) -> bool) {
         less: &mut less,
     };
     let len = s.items.len();
-    s.pdq(0, len);
+    s.pdq(len);
 }
 
 struct Sorter<'s, T, L: FnMut(&T, &T) -> bool> {
@@ -76,8 +76,9 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
         self.items.swap(a, b);
     }
 
-    fn pdq(&mut self, a: usize, b: usize) {
-        let max_limit = if b > a { (b - a).ilog2() as usize } else { 0 };
+    /// `pdqContext(0, b, context)`: libc's `qsort` sorts whole arrays.
+    fn pdq(&mut self, b: usize) {
+        let max_limit = if b > 0 { b.ilog2() as usize } else { 0 };
         let mut stack = [Range {
             a: 0,
             b: 0,
@@ -87,7 +88,7 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
             partitioned: false,
         }; usize::BITS as usize];
         let mut range = Range {
-            a,
+            a: 0,
             b,
             limit: max_limit,
             leftmost: true,
@@ -128,7 +129,7 @@ impl<T, L: FnMut(&T, &T) -> bool> Sorter<'_, T, L> {
                 {
                     break;
                 }
-                if range.a > a && !self.lt(range.a - 1, pivot) {
+                if range.a > 0 && !self.lt(range.a - 1, pivot) {
                     range.a = self.partition_equal(range.a, range.b, pivot);
                     continue;
                 }
@@ -463,7 +464,7 @@ mod tests {
     use alloc::vec::Vec;
 
     /// Cases recorded from Zig 0.17.1 (rust/zig-sort-cases/record_cases.zig): a
-    /// line `pdq|heap keys...`, then the line `pdq|heap indexes...` with the
+    /// line `pdq|heap|heap3 keys...`, then the line `pdq|heap|heap3 indexes...` with the
     /// original positions in the order Zig left them.
     const CASES: &str = include_str!("../../zig-sort-cases/cases.txt");
 
@@ -483,14 +484,15 @@ mod tests {
                 let (_, expected) = numbers(pair[1]);
                 let mut items: Vec<(i64, i64)> = keys.iter().copied().zip(0..).collect();
                 let less = |a: &(i64, i64), b: &(i64, i64)| a.0 < b.0;
-                if kind == "heap" {
+                if kind.starts_with("heap") {
                     let mut less = less;
                     let len = items.len();
+                    let from = if kind == "heap3" { 3 } else { 0 };
                     Sorter {
                         items: &mut items,
                         less: &mut less,
                     }
-                    .heap(0, len);
+                    .heap(from, len);
                 } else {
                     sort(&mut items, less);
                 }
@@ -498,7 +500,7 @@ mod tests {
                 assert_eq!(order, expected, "{kind} {} keys", keys.len());
                 checked += 1;
             }
-            assert_eq!(checked, 193);
+            assert_eq!(checked, 205);
         });
     }
 
@@ -533,11 +535,34 @@ mod tests {
                         }
                     }
                     8 => 7,
-                    _ => {
+                    9 => {
                         if i % 2 == 0 {
                             i
                         } else {
                             n + i
+                        }
+                    }
+                    10 => {
+                        if i % 7 == 3 {
+                            n - i + 1
+                        } else {
+                            n - i
+                        }
+                    }
+                    11 => r % 2,
+                    12 => {
+                        if r % 3 == 0 {
+                            0
+                        } else {
+                            i
+                        }
+                    }
+                    13 => (n - i) / 2,
+                    _ => {
+                        if i % 5 == 0 {
+                            n
+                        } else {
+                            n - i
                         }
                     }
                 };
@@ -571,7 +596,7 @@ mod tests {
                 assert_eq!(h, expected, "pattern {pattern}, {n} items, seed {seed}");
                 checked += 1;
             }
-            assert_eq!(checked, 1580);
+            assert_eq!(checked, 4740);
         });
     }
 }

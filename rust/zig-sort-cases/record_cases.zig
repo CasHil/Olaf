@@ -31,7 +31,12 @@ pub fn main(init: std.process.Init) !void {
             try idx.append(gpa, @intCast(idx.items.len));
         }
         const c = Ctx{ .keys = keys.items, .idx = idx.items };
-        if (std.mem.eql(u8, kind, "heap")) std.sort.heapContext(0, keys.items.len, c) else std.sort.pdqContext(0, keys.items.len, c);
+        if (std.mem.eql(u8, kind, "heap")) {
+            std.sort.heapContext(0, keys.items.len, c);
+        } else if (std.mem.eql(u8, kind, "heap3")) {
+            // a heap sort of all but the first three items
+            std.sort.heapContext(3, keys.items.len, c);
+        } else std.sort.pdqContext(0, keys.items.len, c);
         try w.interface.print("{s}", .{kind});
         for (idx.items) |i| try w.interface.print(" {d}", .{i});
         try w.interface.print("\n", .{});

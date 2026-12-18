@@ -39,6 +39,11 @@ fn key(p: u32, i: u64, n: u64, x: *u64) i64 {
         7 => if (r % 16 == 0) r % (n + 1) else i,
         8 => 7,
         9 => if (i % 2 == 0) i else n + i,
+        10 => if (i % 7 == 3) n - i + 1 else n - i,
+        11 => r % 2,
+        12 => if (r % 3 == 0) 0 else i,
+        13 => (n - i) / 2,
+        14 => if (i % 5 == 0) n else n - i,
         else => unreachable,
     };
     return @intCast(v);
@@ -52,9 +57,9 @@ pub fn main(init: std.process.Init) !void {
     var n: u64 = 0;
     var extra: usize = 0;
     while (true) {
-        for (0..10) |pi| {
+        for (0..15) |pi| {
             const p: u32 = @intCast(pi);
-            for (1..3) |seed| {
+            for (1..5) |seed| {
                 var x: u64 = 0x9E3779B97F4A7C15 ^ (seed * 1000003 + n * 31 + p);
                 const keys = try gpa.alloc(i64, n);
                 defer gpa.free(keys);

@@ -9,4 +9,34 @@ exclude_re = [
     "(replace emit_raw with|in emit_raw$)",
     # The CPU time in the summary line, which the recorded cases mask.
     "replace [-+] with [-+*/] in Extracted::store$",
+    # zig_sort.rs, a port of Zig's pdqsort: mutants that cannot change the
+    # result (the order Zig leaves ties in is checked against 4,900 inputs
+    # recorded from Zig, and olaf.wasm against C by rust/bench/wasm_check.sh).
+    # The depth limit only reaches the heap-sort fallback on adversarial
+    # inputs far longer than the 50 event points and 20 results C sorts.
+    "replace -= with [+/]= in Sorter<'_, T, L>::pdq$",
+    # Which half is pushed first, and whether it is leftmost, only picks
+    # guarded or unguarded insertion sort; both sort the same way there.
+    "replace < with <= in Sorter<'_, T, L>::pdq$",
+    "replace && with \\|\\| in Sorter<'_, T, L>::pdq$",
+    # The first insertion step compares an item with itself or with the
+    # smaller item left of the range: never a swap.
+    "replace \\+ with \\* in Sorter<'_, T, L>::(unguarded_)?insertion$",
+    # After the scans i == j cannot hold, and the final i/j fix-ups are dead
+    # or already true (i == j + 1 when the block loop ends).
+    "replace > with >= in Sorter<'_, T, L>::partition(_equal)?$",
+    "replace \\+ with [-*] in Sorter<'_, T, L>::partition(_equal)?$",
+    # Stepping back or not stepping over a swapped pair only re-scans items
+    # the next scan skips anyway.
+    "replace \\+= with [-*]= in Sorter<'_, T, L>::partition_equal$",
+    "replace -= with /= in Sorter<'_, T, L>::partition_equal$",
+    # With fewer than two items on a side the shifting loop does not run.
+    "replace - with \\+ in Sorter<'_, T, L>::partial_insertion_sort$",
+    # Only called on ranges longer than 24 items.
+    "replace < with (==|<=) in Sorter<'_, T, L>::break_patterns$",
+    # Starting the heap build at or beyond the last parent only adds
+    # sift-downs of leaves, which return at once.
+    "replace (/ with \\*|- with \\+) in Sorter<'_, T, L>::heap$",
+    # Swapping the middle item with itself.
+    "replace < with <= in Sorter<'_, T, L>::reverse_range$",
 ]
