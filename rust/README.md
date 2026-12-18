@@ -63,6 +63,22 @@ details keep it byte-identical to the desktop build:
 The ESP32 firmware (the matcher and the Wi-Fi microphone sketches, for the
 ESP32 and the ESP32-C3) is in `rust/esp32/`; see its README.
 
+## `libolaf.so` for the Python wrapper
+
+Upstream's `make lib` builds the C core as `bin/libolaf.so`, and the Python
+wrapper in `targets/python-wrapper` compiles a CFFI extension against the C
+headers and links that library. `rust/olaf-ffi` builds a `libolaf.so` from the
+Rust port with the same 63 functions and the same structures, so the wrapper
+runs on it unchanged:
+
+```
+cd rust/olaf-ffi && cargo build --release
+cp target/release/libolaf.so ../../bin/libolaf.so
+cd ../../targets/python-wrapper && uv sync --locked && uv run python ../../support/test/python_wrapper_smoke.py
+```
+
+See `rust/olaf-ffi/README.md`.
+
 ## What was ported
 
 | C | Rust |
@@ -149,6 +165,17 @@ these sizes, and for glibc's `printf` rounding and `inf`/`-nan` spelling.
    identical. `rust/bench/esp32_qemu_check.sh` runs the ESP32-C3 firmware in
    Espressif's QEMU and gets the host's output byte for byte.
 
+7. **The Python wrapper.** `rust/bench/python_check.sh` builds the wrapper's
+   CFFI extension once and runs `rust/bench/python_cases.py` with the C
+   `libolaf.so` and with the Rust one: the wrapper's store, query and the
+   three extraction commands on the corpus, then every one of the 63
+   functions directly, including invalid settings, verbose output, the
+   feature stream's edge cases, the index's profile, range, visit, statistics,
+   import and abort calls, interim results with a header, and the exit when
+   the index folder is missing. stdout (about 470 lines), stderr (about 510),
+   the exit status and every record of the three indexes written (12,851) are
+   identical.
+
 ## Benchmark
 
 ```
@@ -176,7 +203,13 @@ request that touches `rust/`, on the Rust version pinned in
   C binary, byte for byte. Needs `ffmpeg`.
 - `cargo deny check` (`deny.toml`): known vulnerabilities, licences, sources.
 - `cargo mutants --in-diff` on the lines the pull request changes: every
-  mutant on a changed line must make a test fail.
+  mutant on a changed line must make a test fail. The mutants are split over
+  12 parallel jobs. Mutants that earlier runs caught are skipped while the
+  mutated file and the tests are unchanged (`rust/ci/mutants_cache.py`, kept
+  in the Actions cache). Missed mutants and timeouts always run again.
+
+`rust/olaf-ffi` gets the same formatting, clippy and `cargo deny` checks,
+and the Python wrapper comparison above (the `python-wrapper` job).
 
 Changes to the workflow, `deny.toml`, the `[lints]` table or
 `rust/ci/` lower the bar for everything else, so only Casper merges those.

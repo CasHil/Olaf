@@ -35,6 +35,20 @@ pub struct EventPoint {
     pub usages: i32,
 }
 
+/// `olaf_ep_extractor_print_ep` without its newline.
+impl core::fmt::Display for EventPoint {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(
+            f,
+            "t:{}, f:{}, u:{}, mag:{}",
+            self.time_index,
+            self.frequency_bin,
+            self.usages,
+            crate::cfmt::fx(self.magnitude, 4)
+        )
+    }
+}
+
 /// Per-stream peak detector with a rolling history of filtered spectra.
 pub struct EpExtractor {
     rows: usize,
