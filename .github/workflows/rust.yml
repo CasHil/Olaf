@@ -23,7 +23,10 @@ env:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # The gbr tests compare with values C computed with glibc 2.39's libm
+    # (erf, exp, sin); glibc on newer images rounds a few of them
+    # differently, like the C side does there. Same image as the C jobs.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
         with:
