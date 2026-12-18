@@ -48,8 +48,9 @@ pub trait Backend: Index + Store + Sized {
     fn delete_meta_data(&mut self, id: u32);
     /// Commits and closes the index.
     fn destroy(self);
-    /// Discards uncommitted changes and closes the index.
-    fn abort(self);
+    /// Discards uncommitted changes and closes the index. Dropping does
+    /// that for both indexes (LMDB aborts an open transaction on drop).
+    fn abort(self) {}
 }
 
 #[cfg(feature = "lmdb")]
@@ -74,9 +75,6 @@ impl Backend for crate::db::Db {
     fn destroy(self) {
         crate::db::Db::destroy(self);
     }
-    fn abort(self) {
-        crate::db::Db::abort(self);
-    }
 }
 
 /// The in-memory index of `olaf_mem`, on the compiled-in reference. Stored
@@ -88,7 +86,7 @@ impl Backend for crate::mem::MemDb<'static> {
         crate::mem::MemDb::new(crate::mem::reference())
     }
     fn writer(&mut self, _id: u32) -> Self::Writer {
-        crate::mem::MemWriter::new()
+        crate::mem::MemWriter::with_capacity(100_000)
     }
     fn append(&mut self, writer: &mut Self::Writer, fingerprints: &[Fingerprint], store: bool) {
         if store {
@@ -100,7 +98,6 @@ impl Backend for crate::mem::MemDb<'static> {
     }
     fn delete_meta_data(&mut self, _id: u32) {}
     fn destroy(self) {}
-    fn abort(self) {}
 }
 
 impl Store for crate::mem::MemDb<'_> {

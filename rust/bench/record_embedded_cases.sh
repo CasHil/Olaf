@@ -88,6 +88,10 @@ for f in drese-midi vibe-ace hungarian-dance solo-trumpet; do
 	done
 done
 record excerpt-query query @drese-midi:2:8 drese-excerpt
+record odd-args query @drese-midi
+record two-files print @drese-midi drese @solo-trumpet trumpet
+record two-queries query @drese-midi:2:8 a @vibe-ace b
+record store-cached tofile=cache.csv print @solo-trumpet trumpet -- store_cached cache.csv missing.csv
 
 # --- ESP32 sketch cases ---------------------------------------------------
 esp="$rust/esp32-cases"

@@ -12,6 +12,7 @@
  "src/db.rs clippy::missing_panics_doc": 1,
  "src/db.rs clippy::must_use_candidate": 3,
  "src/db.rs clippy::ref_as_ptr": 1,
+ "src/db.rs clippy::semicolon_if_nothing_returned": 1,
  "src/db.rs clippy::struct_field_names": 1,
  "src/db.rs clippy::unreadable_literal": 1,
  "src/db.rs clippy::wildcard_imports": 1,

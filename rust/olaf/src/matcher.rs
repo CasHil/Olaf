@@ -258,3 +258,39 @@ pub fn print_result(m: &Match<'_>) {
         fx(m.reference_stop, 2)
     );
 }
+
+#[cfg(all(test, feature = "std"))]
+mod tests {
+    use super::*;
+    use crate::meta::Metadata;
+
+    /// One hit: id 7 at reference hop 10.
+    struct OneHit;
+
+    impl Index for OneHit {
+        fn find(&mut self, _start: u64, _stop: u64, results: &mut [u64]) -> usize {
+            results[0] = (10 << 32) | 7;
+            1
+        }
+        fn find_meta_data(&mut self, _id: u32) -> Option<Metadata> {
+            None
+        }
+    }
+
+    #[test]
+    fn verbose_matching_prints_the_time_difference() {
+        let mut config = Config::esp_32();
+        config.verbose = true;
+        let ((), captured) = crate::out::capture(|| {
+            let mut matcher = Matcher::new(&config, |_: &Match<'_>| {});
+            matcher.match_single(&mut OneHit, 25, 1000);
+        });
+        assert!(
+            captured
+                .stderr
+                .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n"),
+            "{}",
+            captured.stderr
+        );
+    }
+}

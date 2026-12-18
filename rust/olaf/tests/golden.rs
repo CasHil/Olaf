@@ -21,3 +21,31 @@ fn wildcard_matching() {
     assert!(!line_matches("abc", "abcd"));
     assert!(line_matches("[..]", ""));
 }
+
+/// Runs `olaf_rs` through `rust/olaf_session.sh`; returns stdout and stderr.
+fn session(args: &[&str]) -> (String, String) {
+    let out = std::process::Command::new("sh")
+        .arg(common::rust_dir().join("olaf_session.sh"))
+        .arg(env!("CARGO_BIN_EXE_olaf_rs"))
+        .args(args)
+        .output()
+        .expect("run olaf_session.sh");
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    (text(&out.stdout), text(&out.stderr))
+}
+
+/// `--threads N` is the Rust binary's own option, so no C case covers it.
+#[test]
+fn threads_option() {
+    let files = ["@drese-midi", "a", "@solo-trumpet", "b"];
+    let (serial, _) = session(&[&["print"][..], &files].concat());
+    let (parallel, _) = session(&[&["print", "--threads", "2"][..], &files].concat());
+    // Without the first line, which echoes the arguments.
+    let strip = |s: &str| s.lines().skip(1).collect::<Vec<_>>().join("\n");
+    assert!(serial.lines().count() > 10, "{serial}");
+    assert_eq!(strip(&serial), strip(&parallel));
+
+    let (stdout, stderr) = session(&["print", "--threads", "0", "@drese-midi", "a"]);
+    assert!(stdout.ends_with("[exit 253]\n"), "{stdout}");
+    assert_eq!(stderr, "Error: --threads needs a positive number\n");
+}

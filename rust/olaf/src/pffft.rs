@@ -200,8 +200,14 @@ mod lanes {
     }
 }
 
-#[cfg(not(target_arch = "x86_64"))]
-mod lanes {
+/// The lanes as four floats: used where there is no SSE (ARM, RISC-V,
+/// Xtensa), and compiled everywhere so the tests can compare it with SSE.
+#[cfg_attr(target_arch = "x86_64", allow(dead_code))]
+#[allow(
+    clippy::inline_always,
+    reason = "as the SSE lanes: every call must inline"
+)]
+mod portable {
     use core::ops::{Add, Mul, Sub};
 
     #[derive(Clone, Copy, Debug, Default)]
@@ -269,6 +275,9 @@ mod lanes {
         }
     }
 }
+
+#[cfg(not(target_arch = "x86_64"))]
+use portable as lanes;
 
 use lanes::V4;
 
@@ -809,5 +818,38 @@ mod tests {
                 "bin {k}: {gr},{gi} vs {re},{im}"
             );
         }
+    }
+
+    /// The four-float lanes the embedded targets use give SSE's bits.
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn portable_lanes_match_sse() {
+        let a = [1.5f32, -2.25, 3.0e-3, 7.0e9];
+        let b = [0.1f32, 4.0, -5.5, 1.0e-30];
+        let (pa, pb) = (portable::V4::load(&a), portable::V4::load(&b));
+        let (sa, sb) = (lanes::V4::load(&a), lanes::V4::load(&b));
+        let bits = |v: [f32; 4]| v.map(f32::to_bits);
+        assert_eq!(bits((pa + pb).to_array()), bits((sa + sb).to_array()));
+        assert_eq!(bits((pa - pb).to_array()), bits((sa - sb).to_array()));
+        assert_eq!(bits((pa * pb).to_array()), bits((sa * sb).to_array()));
+    }
+
+    /// The `no_std` plan from tables computes the same spectrum as the
+    /// platform's plan.
+    #[test]
+    fn table_plan_matches_the_platform_plan() {
+        let mut seed = 3u32;
+        let input: Vec<f32> = (0..1024)
+            .map(|_| {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                f32::from_bits(0x3f00_0000 | (seed >> 9)) - 0.75
+            })
+            .collect();
+        let mut want = vec![0.0; 1024];
+        let mut got = vec![0.0; 1024];
+        Pffft::new(1024).unwrap().forward(&input, &mut want);
+        Pffft::from_tables_1024().forward(&input, &mut got);
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&want), bits(&got));
     }
 }

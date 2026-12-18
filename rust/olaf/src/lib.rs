@@ -70,28 +70,35 @@ pub mod writers;
 /// `sinf` a test checks that `libm` gives the platform's results for every
 /// twiddle factor the 1024-point FFT uses.
 pub(crate) mod math {
-    #[cfg(feature = "std")]
     pub fn sqrt(x: f64) -> f64 {
-        x.sqrt()
+        #[cfg(feature = "std")]
+        let r = x.sqrt();
+        #[cfg(not(feature = "std"))]
+        let r = libm::sqrt(x);
+        r
     }
-    #[cfg(not(feature = "std"))]
-    pub fn sqrt(x: f64) -> f64 {
-        libm::sqrt(x)
-    }
-    #[cfg(feature = "std")]
     pub fn cosf(x: f32) -> f32 {
-        x.cos()
+        #[cfg(feature = "std")]
+        let r = x.cos();
+        #[cfg(not(feature = "std"))]
+        let r = libm::cosf(x);
+        r
     }
-    #[cfg(not(feature = "std"))]
-    pub fn cosf(x: f32) -> f32 {
-        libm::cosf(x)
-    }
-    #[cfg(feature = "std")]
     pub fn sinf(x: f32) -> f32 {
-        x.sin()
+        #[cfg(feature = "std")]
+        let r = x.sin();
+        #[cfg(not(feature = "std"))]
+        let r = libm::sinf(x);
+        r
     }
-    #[cfg(not(feature = "std"))]
-    pub fn sinf(x: f32) -> f32 {
-        libm::sinf(x)
+
+    #[cfg(test)]
+    #[allow(clippy::float_cmp, reason = "exact expected values")]
+    mod tests {
+        #[test]
+        fn square_root() {
+            assert_eq!(super::sqrt(6.25), 2.5);
+            assert_eq!(super::sqrt(0.0), 0.0);
+        }
     }
 }

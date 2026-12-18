@@ -31,7 +31,7 @@ use core::fmt::{self, Write};
 
 use crate::cfmt::fx;
 use crate::fp_extractor::{hash, Fingerprint};
-use crate::index::{Index, Store};
+use crate::index::Index;
 use crate::meta::Metadata;
 
 #[allow(clippy::unreadable_literal, reason = "generated from the C header")]
@@ -45,7 +45,7 @@ pub fn try_pack(hash: u64, t: u32) -> Option<u64> {
     if hash > (u64::MAX >> 16) || t > u32::from(u16::MAX) {
         return None;
     }
-    Some((hash << 16) | u64::from(t))
+    Some((hash << 16) + u64::from(t))
 }
 
 /// Splits a packed record into hash and hop (`olaf_db_mem_unpack`).
@@ -282,19 +282,13 @@ pub struct MemWriter {
     failed: bool,
 }
 
-impl Default for MemWriter {
-    fn default() -> MemWriter {
-        MemWriter::new()
-    }
-}
-
 impl MemWriter {
-    /// A writer with room for 100,000 fingerprints, as in C.
+    /// A writer with room for `capacity` fingerprints (100,000 in C).
     #[must_use]
-    pub fn new() -> MemWriter {
+    pub fn with_capacity(capacity: usize) -> MemWriter {
         MemWriter {
             hashes: Vec::new(),
-            capacity: 100_000,
+            capacity,
             failed: false,
         }
     }
@@ -353,23 +347,14 @@ impl MemWriter {
     }
 }
 
-/// [`Store`] for the in-memory index: postings are ignored and metadata is
-/// written as the tail of a reference header, as `olaf_db_store` and
-/// `olaf_db_store_meta_data` of the memory index do. `out` receives the
-/// bytes (standard output in `olaf_mem`).
-pub struct MemStore<O: FnMut(&[u8])> {
-    pub out: O,
-}
-
-impl<O: FnMut(&[u8])> Store for MemStore<O> {
-    fn store(&mut self, _keys: &[u64], _values: &[u64]) {}
-
-    fn store_meta_data(&mut self, id: u32, meta: &Metadata) {
-        write_meta_data(&mut self.out, id, meta);
-    }
-}
-
 #[cfg(test)]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_precision_loss,
+    clippy::float_cmp,
+    reason = "small test data, exact expected values"
+)]
 mod tests {
     use super::*;
 
@@ -407,5 +392,135 @@ mod tests {
         assert_eq!(db.find(13, 20, &mut out), 0);
         assert!(db.find_single(12, 12));
         assert!(!db.find_single(13, 14));
+    }
+
+    #[test]
+    fn packing_limits() {
+        let max_hash = u64::MAX >> 16;
+        assert_eq!(try_pack(max_hash, 65535), Some(u64::MAX));
+        assert_eq!(try_pack(max_hash + 1, 0), None);
+        assert_eq!(try_pack(0, 65535), Some(65535));
+        assert_eq!(try_pack(3, 65536), None);
+        assert_eq!(try_pack(1, 1), Some(0x1_0001));
+    }
+
+    /// Runs `f` on a thread and fails if it takes more than ten seconds, so
+    /// a search that never ends fails the test instead of hanging it.
+    fn within_ten_seconds<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || tx.send(f()).ok());
+        rx.recv_timeout(std::time::Duration::from_secs(10))
+            .expect("finished in time")
+    }
+
+    #[test]
+    fn bsearch_probes_like_glibc() {
+        let array: Vec<u64> = (0..100u64).map(|h| (h * 3) << 16).collect();
+        let found = within_ten_seconds(move || {
+            (0..310u64)
+                .map(|k| bsearch(&array, k << 16))
+                .collect::<Vec<_>>()
+        });
+        for (k, f) in found.iter().enumerate() {
+            let want = (k % 3 == 0 && k < 300).then_some(k / 3);
+            assert_eq!(*f, want, "key {k}");
+        }
+        // Among equal hashes glibc returns the first one its halving hits.
+        let equal = [1u64 << 16, 1 << 16 | 1, 1 << 16 | 2, 1 << 16 | 3, 2 << 16];
+        assert_eq!(
+            within_ten_seconds(move || bsearch(&equal, 1 << 16)),
+            Some(2)
+        );
+        assert_eq!(within_ten_seconds(|| bsearch(&[], 0)), None);
+    }
+
+    #[test]
+    fn metadata_of_the_reference() {
+        let fps = [1u64 << 16, 2 << 16];
+        let mut db = MemDb {
+            reference: Reference {
+                fps: &fps,
+                audio_id: 4,
+                audio_path: b"song.mp3",
+                audio_duration: 12.5,
+            },
+        };
+        let meta = db.find_meta_data(4).expect("metadata");
+        assert_eq!(meta.duration, 12.5);
+        assert_eq!(meta.fingerprints, 2);
+        assert_eq!(meta.path, b"song.mp3");
+        assert!(db.find_meta_data(5).is_none());
+    }
+
+    fn fingerprint(t: i32) -> Fingerprint {
+        Fingerprint {
+            frequency_bin1: 10,
+            time_index1: t,
+            magnitude1: 1.0,
+            frequency_bin2: 20,
+            time_index2: t + 5,
+            magnitude2: 1.0,
+            frequency_bin3: 30,
+            time_index3: t + 9,
+            magnitude3: 1.0,
+        }
+    }
+
+    fn written(writer: MemWriter) -> String {
+        let mut bytes = Vec::new();
+        writer.finish(&mut |b: &[u8]| bytes.extend_from_slice(b));
+        String::from_utf8(bytes).unwrap()
+    }
+
+    #[test]
+    fn writer_refuses_overflow_and_bad_hops() {
+        let mut ok = MemWriter::with_capacity(3);
+        ok.store(&[fingerprint(7), fingerprint(3)]);
+        assert!(!ok.failed());
+        let text = written(ok);
+        let packed = |t: u32| try_pack(hash(&fingerprint(t as i32)), t).unwrap();
+        assert!(
+            text.ends_with(&format!("{{\n{},\n{},\n}};\n", packed(3), packed(7))),
+            "{text}"
+        );
+
+        let mut full = MemWriter::with_capacity(1);
+        full.store(&[fingerprint(1), fingerprint(2)]);
+        assert!(full.failed());
+        assert_eq!(written(full), "");
+
+        let mut negative = MemWriter::with_capacity(10);
+        negative.store(&[fingerprint(-1)]);
+        assert!(negative.failed());
+        let mut late = MemWriter::with_capacity(10);
+        late.store(&[fingerprint(65_536)]);
+        assert!(late.failed());
+        assert_eq!(written(MemWriter::with_capacity(10)), "");
+    }
+
+    #[test]
+    fn find_stops_at_the_buffer_and_ends_on_misses() {
+        static FPS: [u64; 4] = [3 << 16 | 1, 3 << 16 | 2, 3 << 16 | 3, 9 << 16];
+        let reference = Reference {
+            fps: &FPS,
+            audio_id: 9,
+            audio_path: b"x",
+            audio_duration: 1.0,
+        };
+        let mut db = MemDb { reference };
+        let mut two = [0u64; 2];
+        assert_eq!(db.find(3, 3, &mut two), 2);
+        let mut three = [0u64; 3];
+        assert_eq!(db.find(3, 3, &mut three), 3);
+        let misses = within_ten_seconds(move || {
+            let mut db = MemDb { reference };
+            let mut out = [0u64; 4];
+            (
+                db.find(0, 2, &mut out),
+                db.find(4, 8, &mut out),
+                db.find(0, 3, &mut out),
+            )
+        });
+        assert_eq!(misses, (0, 0, 3));
     }
 }

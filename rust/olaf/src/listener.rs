@@ -165,3 +165,82 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
         }
     }
 }
+
+#[cfg(test)]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::float_cmp,
+    reason = "small test data, exact expected values"
+)]
+mod tests {
+    use super::*;
+    use crate::mem::{MemDb, Reference};
+
+    fn listener(config: &Config) -> Listener<'_, MemDb<'static>, impl FnMut(&Match<'_>)> {
+        let reference = Reference {
+            fps: &[],
+            audio_id: 1,
+            audio_path: b"x",
+            audio_duration: 1.0,
+        };
+        Listener::new(config, MemDb::new(reference), |_: &Match<'_>| {}).expect("settings")
+    }
+
+    #[test]
+    fn samples_are_amplified_with_wrap_around() {
+        assert_eq!(i16_sample(100, 40), 4000.0 / 32768.0);
+        assert_eq!(i16_sample(-100, 40), -4000.0 / 32768.0);
+        assert_eq!(i16_sample(-1000, 40), 25536.0 / 32768.0);
+        // 1000 * 40 = 40000 wraps to 40000 - 65536 in an int16_t.
+        assert_eq!(i16_sample(1000, 40), -25536.0 / 32768.0);
+    }
+
+    #[test]
+    fn stops_after_the_last_frame_number() {
+        let config = Config::esp_32();
+        let mut l = listener(&config);
+        let samples: Vec<f32> = (0..4096)
+            .map(|i| ((i * 7 % 13) as f32 - 6.0) / 8.0)
+            .collect();
+        l.push(&samples);
+        assert!(!l.failed());
+        let frames = l.totals().frames;
+        assert!(frames > 0);
+        l.features.skip_to_frame(i32::MAX as usize);
+        l.push(&samples);
+        assert!(l.failed());
+        assert_eq!(l.totals().frames, i32::MAX as usize);
+    }
+
+    #[test]
+    fn rejects_other_block_sizes_and_hops() {
+        let mut config = Config::esp_32();
+        config.audio_step_size = 0;
+        let reference = Reference {
+            fps: &[],
+            audio_id: 1,
+            audio_path: b"x",
+            audio_duration: 1.0,
+        };
+        assert!(Listener::new(&config, MemDb::new(reference), |_: &Match<'_>| {}).is_none());
+    }
+
+    #[test]
+    fn amplitude_spectra_are_roots_of_power() {
+        let mut config = Config::esp_32();
+        let samples: Vec<f32> = (0..2048)
+            .map(|i| ((i * 37 % 101) as f32 - 50.0) / 64.0)
+            .collect();
+        let mut power = listener(&config);
+        power.push(&samples);
+        let p = power.power;
+        config.sqrt_magnitude = true;
+        let mut amplitude = listener(&config);
+        amplitude.push(&samples);
+        for (a, p) in amplitude.power.iter().zip(&p) {
+            assert_eq!(a.to_bits(), (f64::from(*p).sqrt() as f32).to_bits());
+        }
+        assert!(p.iter().any(|&v| v > 1.0));
+    }
+}

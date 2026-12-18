@@ -91,3 +91,41 @@ pub fn identifier_id(identifier: &[u8]) -> u32 {
     let id = value as u32;
     id
 }
+
+#[cfg(test)]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::float_cmp,
+    reason = "small test data, exact expected values"
+)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identifiers() {
+        assert_eq!(identifier_id(b"4294967295"), u32::MAX);
+        assert_ne!(identifier_id(b"4294967296"), 0);
+        assert_eq!(identifier_id(b"4294967296"), string_hash(b"4294967296"));
+        assert_eq!(identifier_id(b"1051039"), 1_051_039);
+        assert_eq!(identifier_id(b"0"), 0);
+        assert_eq!(identifier_id(b"012"), string_hash(b"012"));
+        assert_eq!(identifier_id(b"12345678901"), string_hash(b"12345678901"));
+        assert_eq!(identifier_id(b"12a"), string_hash(b"12a"));
+        assert_eq!(identifier_id(b""), string_hash(b""));
+    }
+
+    #[test]
+    fn hashes_bytes_as_signed_chars() {
+        // C's `olaf_mem name_to_id névé.mp3` (rust/mem-cases/name-to-id-text).
+        assert_eq!(string_hash("névé.mp3".as_bytes()), 2_247_364_182);
+    }
+
+    #[test]
+    fn paths_are_cut_to_511_bytes() {
+        let long = [b'x'; 600];
+        let meta = Metadata::new(1.0, 2, &long);
+        assert_eq!(meta.path.len(), 511);
+        assert_eq!(Metadata::new(1.0, 2, b"ab").path_lossy(), "ab");
+    }
+}

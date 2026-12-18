@@ -69,6 +69,15 @@ pub struct HashTable<V> {
     prime_index: usize,
 }
 
+/// Buckets after the `prime_index`-th enlargement: the next prime, and ten
+/// per entry once the primes run out, as in c-algorithms.
+fn bucket_count(prime_index: usize, entries: u32) -> usize {
+    match PRIMES.get(prime_index) {
+        Some(&p) => p as usize,
+        None => entries as usize * 10,
+    }
+}
+
 /// The slab index of a node. A table never holds 2^32 entries: the
 /// buckets alone would not fit in memory.
 fn node_id(i: usize) -> u32 {
@@ -104,11 +113,7 @@ impl<V> HashTable<V> {
 
     fn enlarge(&mut self) {
         self.prime_index += 1;
-        let size = if self.prime_index < PRIMES.len() {
-            PRIMES[self.prime_index] as usize
-        } else {
-            self.entries as usize * 10
-        };
+        let size = bucket_count(self.prime_index, self.entries);
         let old = core::mem::replace(&mut self.heads, vec![NIL; size]);
         // Walk each old chain from its head, linking every entry at the head
         // of its new chain, as the C table does.
@@ -204,5 +209,52 @@ impl<V> HashTable<V> {
     /// Whether the table is empty.
     pub fn is_empty(&self) -> bool {
         self.entries == 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn colliding_keys_share_a_chain() {
+        let mut t = HashTable::new();
+        // 193 buckets: these three land in the same one.
+        for (i, key) in [5u64, 5 + 193, 5 + 2 * 193].into_iter().enumerate() {
+            t.insert_new(key, i);
+        }
+        assert_eq!(t.len(), 3);
+        assert_eq!(t.get_mut(5).copied(), Some(0));
+        assert_eq!(t.get_mut(5 + 193).copied(), Some(1));
+        assert_eq!(t.get_mut(5 + 2 * 193).copied(), Some(2));
+        assert_eq!(t.get_mut(6), None);
+        t.remove_where(|&v| v == 1);
+        assert_eq!(t.len(), 2);
+        assert_eq!(t.get_mut(5 + 193), None);
+        t.insert_new(7, 9);
+        assert_eq!(t.get_mut(7).copied(), Some(9));
+        assert_eq!(t.get_mut(5 + 2 * 193).copied(), Some(2));
+        let mut keys: Vec<u64> = t.iter().map(|(k, _)| k).collect();
+        keys.sort_unstable();
+        assert_eq!(keys, [5, 7, 5 + 2 * 193]);
+    }
+
+    #[test]
+    fn grows_and_keeps_every_entry() {
+        let mut t = HashTable::new();
+        for key in 0..5000u64 {
+            t.insert_new(key * 7919, key);
+        }
+        assert_eq!(t.len(), 5000);
+        for key in 0..5000u64 {
+            assert_eq!(t.get_mut(key * 7919).copied(), Some(key));
+        }
+    }
+
+    #[test]
+    fn bucket_counts() {
+        assert_eq!(bucket_count(0, 0), 193);
+        assert_eq!(bucket_count(1, 100), 389);
+        assert_eq!(bucket_count(PRIMES.len(), 7), 70);
     }
 }

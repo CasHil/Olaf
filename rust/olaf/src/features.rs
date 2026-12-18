@@ -89,6 +89,12 @@ impl Features {
         self.failed = true;
     }
 
+    /// Jumps the frame counter, for tests of very long streams.
+    #[cfg(test)]
+    pub(crate) fn skip_to_frame(&mut self, frame: usize) {
+        self.totals.frames = frame;
+    }
+
     /// Current totals.
     pub fn totals(&self) -> &Totals {
         &self.totals

@@ -1,0 +1,28 @@
+$ olaf print @solo-trumpet trumpet
+[exit 0]
+$ olaf store_cached cache.csv missing.csv
+
+/** The length of the fingerprint array */
+const size_t olaf_db_mem_fp_length      = 30;
+
+/** The single audio identifier: only one item can be stored in the memory store. */
+const uint32_t olaf_db_mem_audio_id     = 0;
+
+/** The path of the original audio file. */
+const char* olaf_db_mem_audio_path      = "(null)";
+
+/** The duration, in seconds, of the original audio file. */
+const double olaf_db_mem_audio_duration = 1.904000;
+
+/** The length of the fingerprint array */
+const size_t olaf_db_mem_fp_length      = 0;
+
+/** The single audio identifier: only one item can be stored in the memory store. */
+const uint32_t olaf_db_mem_audio_id     = 0;
+
+/** The path of the original audio file. */
+const char* olaf_db_mem_audio_path      = "(null)";
+
+/** The duration, in seconds, of the original audio file. */
+const double olaf_db_mem_audio_duration = 0.000000;
+[exit 0]

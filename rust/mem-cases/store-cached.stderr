@@ -1,0 +1,5 @@
+Info: using the mem configuration
+Printed 29 fp's from 5.3s (5 fp/s) in [..]
+Info: using the mem configuration
+Mem DB for '1051039', 20.036s duration, 510 fingerprints, 1051039 identifier
+Failed to open file: missing.csv

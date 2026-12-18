@@ -631,7 +631,7 @@ impl Db {
 
     /// Discards changes and closes the index.
     pub fn abort(self) {
-        self.finish(false);
+        self.finish(false)
     }
 
     fn finish(mut self, commit: bool) {

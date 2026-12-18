@@ -302,14 +302,24 @@ impl Config {
 }
 
 /// C prints this without a newline, so the next message continues the line.
-#[cfg(feature = "std")]
 fn no_home_message() {
-    eprint!("No home directory found, will use './db' as db folder");
+    let message = "No home directory found, will use './db' as db folder";
+    #[cfg(feature = "std")]
+    eprint!("{message}");
+    #[cfg(not(feature = "std"))]
+    crate::diag::emit_raw(format_args!("{message}"));
 }
 
-#[cfg(not(feature = "std"))]
-fn no_home_message() {
-    crate::diag::emit_raw(format_args!(
-        "No home directory found, will use './db' as db folder"
-    ));
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn check_reports_invalid_settings() {
+        let mut c = Config::esp_32();
+        assert!(c.check());
+        c.audio_block_size = 512;
+        assert!(c.error().is_some());
+        assert!(!c.check());
+    }
 }
