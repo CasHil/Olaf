@@ -1,0 +1,2 @@
+$ olaf cache --threads 4 music/
+[exit 246]

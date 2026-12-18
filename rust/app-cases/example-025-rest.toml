@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["rest", "serve-lb"]
+status.code = 0
+fs.sandbox = true

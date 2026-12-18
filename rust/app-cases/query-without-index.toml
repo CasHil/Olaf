@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["nodb", "query", "@drese-midi:5:5", "q.ogg"]
+status.code = 0
+fs.sandbox = true

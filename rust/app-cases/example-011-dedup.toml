@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["dedup", "--skip-store", "music/"]
+status.code = 0
+fs.sandbox = true

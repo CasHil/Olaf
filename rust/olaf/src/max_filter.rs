@@ -5,15 +5,15 @@
 
 const MIN_IDX: [u8; 82] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 11, 12, 12, 12, 13, 14, 14, 14, 15,
-    15, 16, 16, 17, 17, 18, 19, 19, 19, 21, 21, 22, 22, 23, 23, 25, 25, 25, 26, 26, 26, 27, 27,
-    27, 29, 29, 29, 31, 31, 31, 33, 33, 33, 35, 35, 35, 35, 37, 37, 37, 37, 39, 39, 39, 39, 41,
-    41, 41, 41, 43, 43, 43, 43, 43,
+    15, 16, 16, 17, 17, 18, 19, 19, 19, 21, 21, 22, 22, 23, 23, 25, 25, 25, 26, 26, 26, 27, 27, 27,
+    29, 29, 29, 31, 31, 31, 33, 33, 33, 35, 35, 35, 35, 37, 37, 37, 37, 39, 39, 39, 39, 41, 41, 41,
+    41, 43, 43, 43, 43, 43,
 ];
 const MAX_IDX: [u8; 82] = [
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 18, 19, 22, 23, 26, 27, 29, 31, 33, 35, 37, 37, 39, 41, 43,
-    43, 47, 51, 51, 53, 53, 55, 55, 59, 63, 63, 63, 67, 67, 71, 71, 75, 75, 79, 79, 79, 83, 83,
-    83, 87, 87, 87, 95, 95, 95, 99, 99, 99, 103, 103, 103, 111, 111, 111, 111, 119, 119, 119,
-    119, 127, 127, 127, 127, 135, 135, 135, 135, 143, 143, 143, 143, 143,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 18, 19, 22, 23, 26, 27, 29, 31, 33, 35, 37, 37, 39, 41, 43, 43,
+    47, 51, 51, 53, 53, 55, 55, 59, 63, 63, 63, 67, 67, 71, 71, 75, 75, 79, 79, 79, 83, 83, 83, 87,
+    87, 87, 95, 95, 95, 99, 99, 99, 103, 103, 103, 111, 111, 111, 111, 119, 119, 119, 119, 127,
+    127, 127, 127, 135, 135, 135, 135, 143, 143, 143, 143, 143,
 ];
 
 const WIDTH: usize = 103;
@@ -33,20 +33,34 @@ fn van_herk_gil_werman(array: &[f32], maxvalues: &mut [f32]) {
     let mut s = [0f32; WIDTH];
     let mut j = 0;
     while j < size - WIDTH + 1 {
-        let rpos = (j + WIDTH - 1).min(size - 1);
-        r[0] = array[rpos];
-        let mut i = rpos.wrapping_sub(1);
-        while i.wrapping_add(1) > j {
-            r[rpos - i] = fmax(r[rpos - i - 1], array[i]);
-            i = i.wrapping_sub(1);
+        // j <= size - WIDTH, so the window j..=rpos is always complete.
+        let rpos = j + WIDTH - 1;
+        let window = &array[j..=rpos];
+
+        // r[k] = max(array[rpos - k ..= rpos])
+        let mut acc = window[WIDTH - 1];
+        r[0] = acc;
+        for (dst, &a) in r[1..].iter_mut().zip(window[..WIDTH - 1].iter().rev()) {
+            acc = fmax(acc, a);
+            *dst = acc;
         }
-        s[0] = array[rpos];
+
+        // s[k] = max(array[rpos ..= rpos + k])
         let m1 = (j + 2 * WIDTH - 1).min(size);
-        for i in rpos + 1..m1 {
-            s[i - rpos] = fmax(s[i - rpos - 1], array[i]);
+        let n = m1 - rpos;
+        let mut acc = window[WIDTH - 1];
+        s[0] = acc;
+        for (dst, &a) in s[1..n].iter_mut().zip(&array[rpos + 1..m1]) {
+            acc = fmax(acc, a);
+            *dst = acc;
         }
-        for i in 0..m1 - rpos {
-            maxvalues[j + i] = fmax(s[i], r[(rpos - j + 1) - i - 1]);
+
+        for ((dst, &sv), &rv) in maxvalues[j..j + n]
+            .iter_mut()
+            .zip(&s[..n])
+            .zip(r.iter().rev())
+        {
+            *dst = fmax(sv, rv);
         }
         j += WIDTH;
     }

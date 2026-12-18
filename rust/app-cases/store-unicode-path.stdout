@@ -1,0 +1,21 @@
+$ olaf store @solo-trumpet Trompette – Ünïcödé 🎺.ogg
+[exit 0]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          1
+> Number of items in databases: 23
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+  2865596343	5.333s	    23fps	4.312fps/s	'Trompette – Ünïcödé 🎺.ogg'
+Number of songs (#):	1
+Total duration (s):	5.333
+Avg prints/s (fp/s):	4.312
+
+[exit 0]
+$ olaf query @solo-trumpet:2:5 q.ogg
+9, 0.09, 0.74, Trompette – Ünïcödé 🎺.ogg, 2865596343, 2.08, 2.73
+[exit 0]

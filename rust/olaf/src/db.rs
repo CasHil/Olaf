@@ -72,19 +72,59 @@ mod ffi {
         pub fn mdb_env_set_maxreaders(env: *mut MDB_env, readers: c_uint) -> c_int;
         pub fn mdb_env_set_mapsize(env: *mut MDB_env, size: usize) -> c_int;
         pub fn mdb_env_set_maxdbs(env: *mut MDB_env, dbs: MDB_dbi) -> c_int;
-        pub fn mdb_env_open(env: *mut MDB_env, path: *const c_char, flags: c_uint, mode: u32) -> c_int;
+        pub fn mdb_env_open(
+            env: *mut MDB_env,
+            path: *const c_char,
+            flags: c_uint,
+            mode: u32,
+        ) -> c_int;
         pub fn mdb_env_close(env: *mut MDB_env);
-        pub fn mdb_txn_begin(env: *mut MDB_env, parent: *mut MDB_txn, flags: c_uint, txn: *mut *mut MDB_txn) -> c_int;
+        pub fn mdb_txn_begin(
+            env: *mut MDB_env,
+            parent: *mut MDB_txn,
+            flags: c_uint,
+            txn: *mut *mut MDB_txn,
+        ) -> c_int;
         pub fn mdb_txn_commit(txn: *mut MDB_txn) -> c_int;
         pub fn mdb_txn_abort(txn: *mut MDB_txn);
-        pub fn mdb_dbi_open(txn: *mut MDB_txn, name: *const c_char, flags: c_uint, dbi: *mut MDB_dbi) -> c_int;
+        pub fn mdb_dbi_open(
+            txn: *mut MDB_txn,
+            name: *const c_char,
+            flags: c_uint,
+            dbi: *mut MDB_dbi,
+        ) -> c_int;
         pub fn mdb_stat(txn: *mut MDB_txn, dbi: MDB_dbi, stat: *mut MDB_stat) -> c_int;
-        pub fn mdb_get(txn: *mut MDB_txn, dbi: MDB_dbi, key: *mut MDB_val, data: *mut MDB_val) -> c_int;
-        pub fn mdb_put(txn: *mut MDB_txn, dbi: MDB_dbi, key: *mut MDB_val, data: *mut MDB_val, flags: c_uint) -> c_int;
-        pub fn mdb_del(txn: *mut MDB_txn, dbi: MDB_dbi, key: *mut MDB_val, data: *mut MDB_val) -> c_int;
-        pub fn mdb_cursor_open(txn: *mut MDB_txn, dbi: MDB_dbi, cursor: *mut *mut MDB_cursor) -> c_int;
+        pub fn mdb_get(
+            txn: *mut MDB_txn,
+            dbi: MDB_dbi,
+            key: *mut MDB_val,
+            data: *mut MDB_val,
+        ) -> c_int;
+        pub fn mdb_put(
+            txn: *mut MDB_txn,
+            dbi: MDB_dbi,
+            key: *mut MDB_val,
+            data: *mut MDB_val,
+            flags: c_uint,
+        ) -> c_int;
+        pub fn mdb_del(
+            txn: *mut MDB_txn,
+            dbi: MDB_dbi,
+            key: *mut MDB_val,
+            data: *mut MDB_val,
+        ) -> c_int;
+        pub fn mdb_cursor_open(
+            txn: *mut MDB_txn,
+            dbi: MDB_dbi,
+            cursor: *mut *mut MDB_cursor,
+        ) -> c_int;
         pub fn mdb_cursor_close(cursor: *mut MDB_cursor);
-        pub fn mdb_cursor_get(cursor: *mut MDB_cursor, key: *mut MDB_val, data: *mut MDB_val, op: c_int) -> c_int;
+        pub fn mdb_cursor_get(
+            cursor: *mut MDB_cursor,
+            key: *mut MDB_val,
+            data: *mut MDB_val,
+            op: c_int,
+        ) -> c_int;
     }
 }
 
@@ -109,7 +149,11 @@ impl Metadata {
     /// A row with `path` cut to 511 bytes, as `snprintf` into `char[512]` does.
     pub fn new(duration: f32, fingerprints: i64, path: &[u8]) -> Metadata {
         let n = path.len().min(PATH_BYTES - 1);
-        Metadata { duration, fingerprints, path: path[..n].to_vec() }
+        Metadata {
+            duration,
+            fingerprints,
+            path: path[..n].to_vec(),
+        }
     }
 
     fn to_bytes(&self) -> [u8; METADATA_BYTES] {
@@ -127,7 +171,11 @@ impl Metadata {
         fp.copy_from_slice(&b[8..16]);
         let path = &b[16..16 + PATH_BYTES - 1];
         let end = path.iter().position(|&c| c == 0).unwrap_or(path.len());
-        Metadata { duration, fingerprints: i64::from_ne_bytes(fp), path: path[..end].to_vec() }
+        Metadata {
+            duration,
+            fingerprints: i64::from_ne_bytes(fp),
+            path: path[..end].to_vec(),
+        }
     }
 
     /// The path as text, for printing. Bytes are written as they are.
@@ -138,7 +186,9 @@ impl Metadata {
 
 fn strerror(code: c_int) -> String {
     // SAFETY: mdb_strerror returns a static or thread-local NUL-terminated string.
-    unsafe { CStr::from_ptr(mdb_strerror(code)) }.to_string_lossy().into_owned()
+    unsafe { CStr::from_ptr(mdb_strerror(code)) }
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// Prints a database error and exits with status -42, like `e_ctx`.
@@ -162,7 +212,10 @@ fn check(code: c_int) {
 }
 
 fn val<T>(v: &T) -> MDB_val {
-    MDB_val { mv_size: std::mem::size_of::<T>(), mv_data: v as *const T as *mut c_void }
+    MDB_val {
+        mv_size: std::mem::size_of::<T>(),
+        mv_data: v as *const T as *mut c_void,
+    }
 }
 
 fn read_u64(v: &MDB_val) -> u64 {
@@ -253,7 +306,12 @@ impl Db {
                 return status;
             }
             let mut txn = ptr::null_mut();
-            status = mdb_txn_begin(self.env, ptr::null_mut(), if readonly { MDB_RDONLY } else { 0 }, &mut txn);
+            status = mdb_txn_begin(
+                self.env,
+                ptr::null_mut(),
+                if readonly { MDB_RDONLY } else { 0 },
+                &mut txn,
+            );
             let create = if readonly { 0 } else { MDB_CREATE };
             if status == 0 {
                 status = mdb_dbi_open(
@@ -264,7 +322,12 @@ impl Db {
                 );
             }
             if status == 0 {
-                status = mdb_dbi_open(txn, c"olaf_resource_map".as_ptr(), MDB_INTEGERKEY | create, &mut self.dbi_resource_map);
+                status = mdb_dbi_open(
+                    txn,
+                    c"olaf_resource_map".as_ptr(),
+                    MDB_INTEGERKEY | create,
+                    &mut self.dbi_resource_map,
+                );
             }
             if status == 0 {
                 let mut profile: MDB_dbi = 0;
@@ -282,7 +345,12 @@ impl Db {
             if status != 0 {
                 return status;
             }
-            mdb_txn_begin(self.env, ptr::null_mut(), if readonly { MDB_RDONLY } else { 0 }, &mut self.txn)
+            mdb_txn_begin(
+                self.env,
+                ptr::null_mut(),
+                if readonly { MDB_RDONLY } else { 0 },
+                &mut self.txn,
+            )
         }
     }
 
@@ -308,7 +376,10 @@ impl Db {
     pub fn store_meta_data(&mut self, id: u32, meta: &Metadata) {
         let bytes = meta.to_bytes();
         let mut key = val(&id);
-        let mut value = MDB_val { mv_size: METADATA_BYTES, mv_data: bytes.as_ptr() as *mut c_void };
+        let mut value = MDB_val {
+            mv_size: METADATA_BYTES,
+            mv_data: bytes.as_ptr() as *mut c_void,
+        };
         // SAFETY: key and value point to live buffers for the call.
         check(unsafe { mdb_put(self.txn, self.dbi_resource_map, &mut key, &mut value, 0) });
     }
@@ -324,12 +395,16 @@ impl Db {
     /// standard output and yields `None`.
     pub fn find_meta_data(&mut self, id: u32) -> Option<Metadata> {
         let mut key = val(&id);
-        let mut value = MDB_val { mv_size: 0, mv_data: ptr::null_mut() };
+        let mut value = MDB_val {
+            mv_size: 0,
+            mv_data: ptr::null_mut(),
+        };
         // SAFETY: LMDB fills value with a pointer into the map.
         let rc = unsafe { mdb_get(self.txn, self.dbi_resource_map, &mut key, &mut value) };
         if rc == 0 && value.mv_size >= METADATA_BYTES {
             // SAFETY: the row has METADATA_BYTES bytes.
-            let bytes = unsafe { std::slice::from_raw_parts(value.mv_data as *const u8, METADATA_BYTES) };
+            let bytes =
+                unsafe { std::slice::from_raw_parts(value.mv_data as *const u8, METADATA_BYTES) };
             return Some(Metadata::from_bytes(bytes));
         }
         if rc == MDB_NOTFOUND {
@@ -341,7 +416,10 @@ impl Db {
     /// Whether recording `id` has a metadata row.
     pub fn has_meta_data(&mut self, id: u32) -> bool {
         let mut key = val(&id);
-        let mut value = MDB_val { mv_size: 0, mv_data: ptr::null_mut() };
+        let mut value = MDB_val {
+            mv_size: 0,
+            mv_data: ptr::null_mut(),
+        };
         // SAFETY: LMDB fills value with a pointer into the map.
         unsafe { mdb_get(self.txn, self.dbi_resource_map, &mut key, &mut value) == 0 }
     }
@@ -398,8 +476,14 @@ impl Db {
             if rc != 0 {
                 return rc;
             }
-            let mut key = MDB_val { mv_size: 0, mv_data: ptr::null_mut() };
-            let mut value = MDB_val { mv_size: 0, mv_data: ptr::null_mut() };
+            let mut key = MDB_val {
+                mv_size: 0,
+                mv_data: ptr::null_mut(),
+            };
+            let mut value = MDB_val {
+                mv_size: 0,
+                mv_data: ptr::null_mut(),
+            };
             rc = mdb_cursor_get(cursor, &mut key, &mut value, MDB_FIRST);
             while rc == 0 {
                 if key.mv_size != 4 || value.mv_size != METADATA_BYTES {
@@ -421,7 +505,9 @@ impl Db {
     }
 
     fn file_bytes(&self) -> Option<u64> {
-        std::fs::metadata(format!("{}/data.mdb", self.path)).ok().map(|m| m.len())
+        std::fs::metadata(format!("{}/data.mdb", self.path))
+            .ok()
+            .map(|m| m.len())
     }
 
     fn print_meta_data_stats(&mut self, verbose: bool) {
@@ -431,8 +517,18 @@ impl Db {
                 if songs == 0 {
                     cprint!("  key  \tduration(s)\tPrints(#)\tPrints(#/s)\tpath\n");
                 }
-                let rate = if row.duration > 0.0 { row.fingerprints as f32 / row.duration } else { 0.0 };
-                cprint!("{:>12}\t{}s\t{:>6}fps\t{}fps/s\t'", id, fx(row.duration, 3), row.fingerprints, fx(rate, 3));
+                let rate = if row.duration > 0.0 {
+                    row.fingerprints as f32 / row.duration
+                } else {
+                    0.0
+                };
+                cprint!(
+                    "{:>12}\t{}s\t{:>6}fps\t{}fps/s\t'",
+                    id,
+                    fx(row.duration, 3),
+                    row.fingerprints,
+                    fx(rate, 3)
+                );
                 out::write_bytes(&row.path);
                 cprint!("'\n");
             }
@@ -467,9 +563,15 @@ impl Db {
         cprint!("=========================\n");
         cprint!("> Size of database page:        {}\n", stats.ms_psize);
         cprint!("> Depth of the B-tree:          {}\n", stats.ms_depth);
-        cprint!("> Number of items in databases: {}\n", stats.ms_entries as c_int);
+        cprint!(
+            "> Number of items in databases: {}\n",
+            stats.ms_entries as c_int
+        );
         let bytes = self.file_bytes().unwrap_or(0);
-        cprint!("> File size of the databases:   {}MB\n", bytes / (1024 * 1024));
+        cprint!(
+            "> File size of the databases:   {}MB\n",
+            bytes / (1024 * 1024)
+        );
         cprint!("=========================\n\n");
         self.print_meta_data_stats(true);
     }

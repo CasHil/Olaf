@@ -1,0 +1,23 @@
+$ olaf print @solo-trumpet solo-trumpet.ogg
+[exit 0]
+$ olaf store_cached cache.csv
+[exit 0]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          1
+> Number of items in databases: 24
+> File size of the databases:   0MB
+=========================
+
+  key  	duration(s)	Prints(#)	Prints(#/s)	path
+           0	2.728s	    24fps	8.798fps/s	'(null)'
+Number of songs (#):	1
+Total duration (s):	2.728
+Avg prints/s (fp/s):	8.798
+
+[exit 0]
+$ olaf query @solo-trumpet:2:5 q.ogg
+9, 0.09, 0.74, (null), 0, 2.08, 2.73
+[exit 0]

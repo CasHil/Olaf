@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["print", "@solo-trumpet", "solo-trumpet.ogg"]
+status.code = 0
+fs.sandbox = true

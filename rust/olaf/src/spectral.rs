@@ -60,7 +60,8 @@ impl Spectral {
             return false;
         }
         if self.offset != 0 && self.count != 0 {
-            self.pending.copy_within(self.offset..self.offset + self.count, 0);
+            self.pending
+                .copy_within(self.offset..self.offset + self.count, 0);
         }
         self.offset = 0;
         let need = self.count + samples.len();

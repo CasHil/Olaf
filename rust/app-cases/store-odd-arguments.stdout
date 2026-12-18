@@ -1,0 +1,15 @@
+$ olaf store @drese-midi a.ogg @vibe-ace
+[exit 253]
+$ olaf stats
+[MDB database statistics]
+=========================
+> Size of database page:        4096
+> Depth of the B-tree:          0
+> Number of items in databases: 0
+> File size of the databases:   0MB
+=========================
+
+Number of songs (#):	0
+Total duration (s):	0.000
+Avg prints/s (fp/s):	0.000
+[exit 0]

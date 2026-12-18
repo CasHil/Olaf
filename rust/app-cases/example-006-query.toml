@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["query", "excerpt.opus"]
+status.code = 0
+fs.sandbox = true

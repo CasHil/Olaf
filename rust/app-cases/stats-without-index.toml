@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["nodb", "stats"]
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,2 @@
+$ olaf dedup --skip-store music/
+[exit 246]

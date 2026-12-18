@@ -3,7 +3,7 @@
 
 use crate::config::Config;
 use crate::ep_extractor::{EpExtractor, BINS};
-use crate::fp_extractor::{FpExtractor, Fingerprint};
+use crate::fp_extractor::{Fingerprint, FpExtractor};
 
 /// Result of one pull.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

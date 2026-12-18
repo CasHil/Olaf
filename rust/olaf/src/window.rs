@@ -1,3 +1,4 @@
+#![allow(clippy::excessive_precision)]
 //! Precomputed Hamming window, copied from `src/olaf_window.h`.
 
 /// `scipy.signal.windows.hamming(1024)`, applied before the FFT.

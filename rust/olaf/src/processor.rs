@@ -65,7 +65,10 @@ pub struct Summary {
 
 fn cpu_clock() -> f64 {
     // Process CPU time, as C's clock() measures it.
-    let mut ts = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
     // SAFETY: ts is a valid out pointer.
     unsafe { libc::clock_gettime(libc::CLOCK_PROCESS_CPUTIME_ID, &mut ts) };
     ts.tv_sec as f64 + (ts.tv_nsec / 1000) as f64 / 1e6
@@ -74,13 +77,18 @@ fn cpu_clock() -> f64 {
 /// Processes one recording read from `raw_path` (standard input for `None`)
 /// and identified by `orig_path`. Returns `None` when the audio cannot be
 /// opened (the OS error is in `errno`), `Some(Err(()))` when reading failed.
-pub fn process(runner: &mut Runner, raw_path: Option<&str>, orig_path: &[u8]) -> Result<Result<Summary, ()>, std::io::Error> {
+pub fn process(
+    runner: &mut Runner,
+    raw_path: Option<&str>,
+    orig_path: &[u8],
+) -> Result<Result<Summary, ()>, std::io::Error> {
     let config = runner.config.clone();
     let mode = runner.mode;
     let hop = config.audio_step_size as usize;
     let id = identifier_id(orig_path);
     let mut features = Features::new(&config, mode == Mode::Query);
-    let mut frontend = Spectral::new(hop, config.sqrt_magnitude).ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
+    let mut frontend = Spectral::new(hop, config.sqrt_magnitude)
+        .ok_or_else(|| std::io::Error::from_raw_os_error(libc::ENOMEM))?;
     let mut matcher = (mode == Mode::Query).then(|| Matcher::new(&config));
     let mut reader = Reader::new(hop, raw_path)?;
     let mut samples = vec![0f32; config.audio_block_size as usize];
@@ -97,7 +105,7 @@ pub fn process(runner: &mut Runner, raw_path: Option<&str>, orig_path: &[u8]) ->
         let status = features.next();
         if status == Status::NeedInput {
             let totals = features.totals();
-            if totals.frames != 0 && totals.frames % 100 == 0 && is_stdin {
+            if totals.frames != 0 && totals.frames.is_multiple_of(100) && is_stdin {
                 let seconds = reader.total_samples_read() as f64 / config.audio_sample_rate as f64;
                 eprintln!("Time: {}s  fps: {} ", fx(seconds, 3), totals.fingerprints);
             }
@@ -201,5 +209,9 @@ pub fn process(runner: &mut Runner, raw_path: Option<&str>, orig_path: &[u8]) ->
         fx(ratio, 0)
     );
     drop(reader);
-    Ok(Ok(Summary { audio_duration, cpu_time, fingerprints: totals.fingerprints }))
+    Ok(Ok(Summary {
+        audio_duration,
+        cpu_time,
+        fingerprints: totals.fingerprints,
+    }))
 }

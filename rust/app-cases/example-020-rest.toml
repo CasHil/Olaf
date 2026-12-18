@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["rest", "store", "--with-ids", "1051039.mp3", "track"]
+status.code = 0
+fs.sandbox = true

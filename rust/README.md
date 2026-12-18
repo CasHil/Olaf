@@ -1,0 +1,91 @@
+# Olaf in Rust
+
+`rust/olaf` is a Rust port of Olaf's C core and of the standalone C command line
+tool `olaf_c` (`src/olaf.c`, built as `bin/olaf_core` by `make compile_core`).
+The Rust binary is `olaf_rs`. It takes the same commands and arguments, prints
+the same bytes, returns the same exit codes and reads and writes the same LMDB
+index files. The Zig desktop CLI (`targets/cli`), the WASM and ESP32 targets
+are not part of this port.
+
+```
+cd rust/olaf && cargo build --release
+target/release/olaf_rs store audio.raw audio.mp3
+target/release/olaf_rs query excerpt.raw excerpt.mp3
+```
+
+Like `olaf_c`, `olaf_rs` reads raw audio: 32-bit float, little endian, mono,
+16 kHz. The index lives in `~/.olaf/db/`.
+
+## What was ported
+
+| C | Rust |
+|---|---|
+| `olaf.c` command dispatch | `main.rs` |
+| `olaf_config.c` | `config.rs` |
+| `olaf_reader_stream.c` | `reader.rs` |
+| `olaf_spectral_frontend.c` (the default `GABOR=true` path) | `spectral.rs` |
+| `vendored/pffft` (SSE) | `pffft.rs`, SSE intrinsics on x86_64 with a portable fallback (also byte-identical) |
+| `olaf_max_filter_perceptual_van_herk.c` | `max_filter.rs` |
+| `olaf_ep_extractor.c` | `ep_extractor.rs` |
+| `olaf_fp_extractor.c` | `fp_extractor.rs` |
+| `olaf_fp_matcher.c` | `matcher.rs` |
+| `vendored/c-algorithms` hash table | `hash_table.rs` |
+| `olaf_fp_db_writer.c`, `_cache.c`, `olaf_fp_file_writer.c` | `writers.rs` |
+| `olaf_stream_processor.c`, `olaf_runner.c` | `processor.rs` |
+| `olaf_db.c`, `olaf_db_id.c` | `db.rs` |
+
+About 9.5k lines of C (everything `make compile_core` builds except LMDB)
+became 4.5k lines of Rust.
+
+**LMDB stays C.** `build.rs` compiles the vendored `mdb.c` and `midl.c` with
+the `cc` crate and `db.rs` calls it through a small FFI layer. Keeping the real
+LMDB is what keeps index files compatible in both directions: `olaf_rs` can
+query an index built by `olaf_c` and the other way round. It is the only C
+left.
+
+### Why the output is byte-identical
+
+Olaf's fingerprints come from comparing spectral peaks, and the CLI prints
+magnitudes with two to six decimals. A different FFT changes the last bits
+of those magnitudes. That flips a peak now and then and changes printed values.
+So the port does not swap in a Rust FFT crate. `pffft.rs` reproduces PFFFT
+operation by operation, including its 4-lane SSE layout, so every float comes
+out the same. The same goes for the hash table (its iteration order decides
+the order of query results), for the stable sort that glibc's `qsort` uses on
+these sizes, and for glibc's `printf` rounding and `inf`/`-nan` spelling.
+
+## How it was checked
+
+1. **rust-anything app replay.** The C binary was recorded with
+   [rust-anything](https://github.com/erkamyaman/rust-anything) 6.1.0
+   (`app record`). That gave 63 cases: the 26 command examples from the README
+   and 37 more in `rust/app-inputs.jsonl`. They cover every command, argument
+   errors, missing and empty files, odd-length audio, unicode and very long
+   paths, stdin streaming, deleting, `store_cached` and running without `HOME`.
+   The recorded stdout, stderr and exit codes are in `rust/app-cases/`. The Rust
+   build passes all 63:
+
+   ```
+   rust-anything app replay . --build "sh rust/olaf_session.sh rust/olaf/target/release/olaf_rs"
+   ```
+
+   `rust/olaf_session.sh` runs each case in a temporary `HOME`. It decodes the
+   short clips in `rust/fixtures/` with ffmpeg first (see
+   `rust/fixtures/ATTRIBUTION.md`).
+
+2. **Full-length tracks.** `rust/bench/bench.sh` runs `print`, `store`,
+   `query` and `stats` on 12 minutes of audio with both binaries and stops if
+   any output differs.
+
+3. **Cross-compatibility.** An index built by one binary was queried by the
+   other, with the same results.
+
+## Benchmark
+
+```
+rust/bench/fetch_corpus.sh   # librosa/data examples, decoded with ffmpeg
+rust/bench/bench.sh 20       # needs hyperfine
+```
+
+Results from one run are in `rust/bench/results/summary.md`, with the raw
+hyperfine JSON next to it.

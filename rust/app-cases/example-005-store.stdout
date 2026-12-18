@@ -1,0 +1,2 @@
+$ olaf store --with-ids concert.flac concert-42
+[exit 253]

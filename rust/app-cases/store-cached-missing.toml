@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["store_cached", "missing.csv", "--", "stats"]
+status.code = 0
+fs.sandbox = true

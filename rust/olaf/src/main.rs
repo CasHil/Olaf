@@ -11,13 +11,13 @@
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStrExt;
 
+use olaf::cfmt::fx;
 use olaf::config::Config;
 use olaf::cprint;
 use olaf::db::{identifier_id, Db};
 use olaf::out;
 use olaf::processor::{process, Mode, Runner};
 use olaf::writers;
-use olaf::cfmt::fx;
 
 fn print_help(message: &str) -> ! {
     eprint!("{message}");
@@ -101,12 +101,18 @@ fn main() {
         config.keep_matches_for = 10.0;
     }
     let Some(mut runner) = Runner::new(mode, config) else {
-        perror("Olaf runner", &std::io::Error::from_raw_os_error(libc::EINVAL));
+        perror(
+            "Olaf runner",
+            &std::io::Error::from_raw_os_error(libc::EINVAL),
+        );
         out::exit(1)
     };
 
     let mut jobs: Vec<(Option<&str>, &[u8])> = Vec::new();
-    let raw_paths: Vec<String> = args.iter().map(|a| a.to_string_lossy().into_owned()).collect();
+    let raw_paths: Vec<String> = args
+        .iter()
+        .map(|a| a.to_string_lossy().into_owned())
+        .collect();
     if from_stdin {
         eprintln!("Start listening for incoming raw audio samples piped in over STDIN.");
         jobs.push((None, b"stdin"));

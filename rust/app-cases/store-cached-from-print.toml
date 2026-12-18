@@ -1,0 +1,4 @@
+bin.name = "olaf"
+args = ["tofile=cache.csv", "print", "@solo-trumpet", "solo-trumpet.ogg", "--", "store_cached", "cache.csv", "--", "stats", "--", "query", "@solo-trumpet:2:5", "q.ogg"]
+status.code = 0
+fs.sandbox = true

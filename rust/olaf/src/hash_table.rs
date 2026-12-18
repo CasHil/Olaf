@@ -33,7 +33,11 @@ impl<V> Default for HashTable<V> {
 impl<V> HashTable<V> {
     /// An empty table of 193 buckets.
     pub fn new() -> HashTable<V> {
-        let mut t = HashTable { table: Vec::new(), entries: 0, prime_index: 0 };
+        let mut t = HashTable {
+            table: Vec::new(),
+            entries: 0,
+            prime_index: 0,
+        };
         t.allocate();
         t
     }
@@ -68,7 +72,10 @@ impl<V> HashTable<V> {
     /// The value for `key`.
     pub fn get_mut(&mut self, key: u64) -> Option<&mut V> {
         let i = self.index(key);
-        self.table[i].iter_mut().find(|(k, _)| *k == key).map(|(_, v)| v)
+        self.table[i]
+            .iter_mut()
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| v)
     }
 
     /// Inserts a key that is not in the table yet.
@@ -83,7 +90,9 @@ impl<V> HashTable<V> {
 
     /// Visits every entry in C iteration order.
     pub fn iter(&self) -> impl Iterator<Item = (u64, &V)> {
-        self.table.iter().flat_map(|chain| chain.iter().rev().map(|(k, v)| (*k, v)))
+        self.table
+            .iter()
+            .flat_map(|chain| chain.iter().rev().map(|(k, v)| (*k, v)))
     }
 
     /// Removes the entries for which `remove` returns true.

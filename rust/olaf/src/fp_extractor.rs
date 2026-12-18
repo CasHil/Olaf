@@ -122,7 +122,9 @@ impl FpExtractor {
 
     fn warn_overflow(&mut self, slot: usize) {
         if self.overflows != 0 && self.warn {
-            eprintln!("Warning: Fingerprint maximum index {slot} reached, fingerprints are ignored.");
+            eprintln!(
+                "Warning: Fingerprint maximum index {slot} reached, fingerprints are ignored."
+            );
             self.warn = false;
         }
     }
@@ -189,7 +191,11 @@ impl FpExtractor {
     fn extract_pairs(&mut self, events: &mut [EventPoint], frame: i32) {
         let n = events.len();
         for i in 0..n {
-            let (t1, f1, u1) = (events[i].time_index, events[i].frequency_bin, events[i].usages);
+            let (t1, f1, u1) = (
+                events[i].time_index,
+                events[i].frequency_bin,
+                events[i].usages,
+            );
             if f1 == 0 && t1 == 0 {
                 break;
             }
@@ -200,7 +206,11 @@ impl FpExtractor {
                 break;
             }
             for j in i + 1..n {
-                let (t2, f2, u2) = (events[j].time_index, events[j].frequency_bin, events[j].usages);
+                let (t2, f2, u2) = (
+                    events[j].time_index,
+                    events[j].frequency_bin,
+                    events[j].usages,
+                );
                 let f_diff = (f1 - f2).abs();
                 let t_diff = t2 - t1;
                 if u2 > self.max_usages {

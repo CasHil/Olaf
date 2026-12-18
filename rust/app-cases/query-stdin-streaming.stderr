@@ -1,0 +1,23 @@
+Stored 615 fp's from 20.0s (31 fp/s) [..]
+Stored 523 fp's from 20.0s (26 fp/s) [..]
+Start listening for incoming raw audio samples piped in over STDIN.
+Time: 0.808s  fps: 0 
+Time: 1.608s  fps: 0 
+Time: 2.408s  fps: 55 
+Time: 3.208s  fps: 120 
+Time: 4.008s  fps: 186 
+Time: 4.808s  fps: 186 
+Time: 5.608s  fps: 259 
+Time: 6.408s  fps: 311 
+Time: 7.208s  fps: 311 
+Time: 8.008s  fps: 373 
+Time: 8.808s  fps: 440 
+Time: 9.608s  fps: 440 
+Time: 10.408s  fps: 485 
+Time: 11.208s  fps: 527 
+Time: 12.008s  fps: 527 
+Time: 12.808s  fps: 585 
+Time: 13.608s  fps: 641 
+Time: 14.408s  fps: 641 
+Time: 15.208s  fps: 711 
+Matched 796 fp's from 16.0s (50 fp/s) [..]
