@@ -29,7 +29,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
-      - run: rustup show active-toolchain  # installs the version pinned in rust-toolchain.toml
+      - run: rustup toolchain install  # the version pinned in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust/olaf
@@ -60,6 +60,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: rustup toolchain install  # the version pinned in rust-toolchain.toml
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-mutants
