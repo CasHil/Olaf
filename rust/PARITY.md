@@ -15,7 +15,7 @@ same files on disk, checked against the C or Zig build.
 | In-memory index, compiled-in reference headers, `olaf_mem` | `olaf_db_mem.c`, `olaf_fp_db_writer_mem.c`, `olaf_fp_ref_mem.h`, `make mem` | done | 1 |
 | ESP32 and memory configurations | `olaf_config_esp_32`, `olaf_config_mem` | done | 1 |
 | ESP32 firmware: INMP441 matcher with LED, UDP microphone streamer | `targets/ESP32/*` (Arduino) | done for ESP32 and ESP32-C3 (C3 run in QEMU; classic ESP32 and Wi-Fi need a board) | 2 |
-| Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | to do | 3 |
+| Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | done (`rust/wasm`) | 3 |
 | Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | to do | 4 |
 | Offline inspector WASM | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | to do | 4 |
 | C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | to do | 5 |
@@ -46,6 +46,12 @@ same files on disk, checked against the C or Zig build.
 3. **WASM.** A `wasm32-unknown-unknown` build with the exports and imports of
    `olaf_wasm.c`. Check: `node targets/wasm/olaf_wasm_test.mjs` and the same
    callbacks, in the same order and with the same values, as the C module.
+   `rust/bench/wasm_check.sh` builds C's module with zig and compares every
+   callback for three references over the corpus, excerpts, silence and
+   noise, fed in pieces of several sizes. Byte-exact needed two things the
+   desktop builds don't: PFFFT's scalar path (zig's wasm32 has no SIMD) and
+   Zig's libc `qsort`, an unstable pdqsort that orders tied event points and
+   results its own way (`rust/olaf/src/zig_sort.rs`). See `rust/wasm/README.md`.
 4. **Gabor.** Port gbr and the Gabor pipeline. Check: byte-identical output
    against the C build for every preset over the test corpus.
 5. **C ABI.** A `cdylib` exporting the functions the Python wrapper uses.

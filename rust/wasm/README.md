@@ -44,3 +44,9 @@ runs on the Rust module.
 The C module is built without SIMD: zig's default wasm32 CPU has no
 `simd128`, so PFFFT takes its scalar path. The Rust module uses the same
 scalar PFFFT on wasm32, since the 4-lane path rounds differently.
+
+Zig's libc `qsort` is an unstable pattern-defeating quicksort
+(`std.sort.pdqContext`), not glibc's stable merge sort. The C code sorts
+event points by time and results by match count, both with ties, so on
+wasm32 the Rust port sorts with a port of Zig's sort
+(`rust/olaf/src/zig_sort.rs`) where C calls `qsort`.
