@@ -265,6 +265,8 @@ pub struct SharedEnv {
 // environment is opened with MDB_NOTLS, so each thread can hold its own read
 // transaction. The owning `Db` outlives every view (scoped threads).
 unsafe impl Send for SharedEnv {}
+// SAFETY: as for Send: the handle is only read, and every thread opens its own
+// read transaction on it.
 unsafe impl Sync for SharedEnv {}
 
 impl SharedEnv {

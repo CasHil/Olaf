@@ -101,6 +101,10 @@ impl EpExtractor {
             // A bin is a peak when it is loud enough and equals its
             // neighbourhood maximum. Built 8 bins at a time without branches.
             let (first, min) = (self.first, self.min_magnitude);
+            #[expect(
+                clippy::needless_range_loop,
+                reason = "byte indexes mask, latest and row together"
+            )]
             for byte in first / 8..=max_bin / 8 {
                 let base = byte * 8;
                 let values: &[f32; 8] = self.latest[base..base + 8].try_into().expect("8 bins"); // INFALLIBLE: max_bin < BINS
