@@ -7,17 +7,17 @@ Wall time in ms, mean ± standard deviation. Ratio is Rust / C: below 1 means Ru
 
 | workload | C ms | Rust ms | ratio | C peak RSS MiB | Rust peak RSS MiB | runs |
 |---|---:|---:|---:|---:|---:|---:|
-| print | 338.6 ± 2.2 | 339.7 ± 2.2 | 1.003x | 3.3 | 3.3 | 20 |
-| store | 334.4 ± 3.9 | 343.3 ± 5.3 | 1.027x | 3.2 | 3.6 | 20 |
-| store-parallel | 336.3 ± 3.9 | 100.1 ± 1.7 | 0.298x | 3.3 | 4.6 | 20 |
-| query-batch | 111.1 ± 1.8 | 114.2 ± 1.2 | 1.028x | 3.4 | 3.7 | 20 |
-| query-single | 12.1 ± 0.3 | 12.5 ± 0.3 | 1.032x | 3.5 | 3.8 | 200 |
-| stats | 1.9 ± 0.2 | 2.2 ± 0.5 | 1.160x | 3.5 | 3.6 | 200 |
+| print | 340.4 ± 6.2 | 231.9 ± 3.0 | 0.681x | 3.2 | 3.2 | 20 |
+| store | 334.3 ± 6.3 | 232.6 ± 1.4 | 0.696x | 3.4 | 3.6 | 20 |
+| store-parallel | 334.3 ± 3.9 | 66.1 ± 1.2 | 0.198x | 3.3 | 4.7 | 20 |
+| query-batch | 109.2 ± 1.0 | 77.5 ± 1.4 | 0.709x | 3.2 | 3.7 | 20 |
+| query-single | 11.4 ± 0.3 | 8.7 ± 0.4 | 0.760x | 3.5 | 3.8 | 200 |
+| stats | 1.8 ± 0.1 | 2.1 ± 0.1 | 1.127x | 3.5 | 3.6 | 200 |
 
 | binary | C | Rust |
 |---|---:|---:|
-| size as built | 261 KiB | 696 KiB |
-| size stripped | 230 KiB | 585 KiB |
+| size as built | 261 KiB | 701 KiB |
+| size stripped | 230 KiB | 589 KiB |
 
 Workloads:
 

@@ -17,6 +17,12 @@ const MAX_IDX: [u8; 82] = [
 ];
 
 const WIDTH: usize = 103;
+const TRANSITION: usize = 82;
+const RADIUS: usize = WIDTH / 2;
+/// Highest input index the perceptual table reads, plus one.
+const TABLE_END: usize = 144;
+/// Sparse-table levels for windows up to 100 bins (2^6 = 64).
+const LEVELS: usize = 7;
 
 #[inline]
 fn fmax(a: f32, b: f32) -> f32 {
@@ -67,11 +73,10 @@ fn van_herk_gil_werman(array: &[f32], maxvalues: &mut [f32]) {
 }
 
 /// Neighbourhood maxima for bins `9..count` of `array` (10 <= count <= 512).
-/// Bins below 9 of `maxvalues` are left untouched.
-pub fn max_filter(array: &[f32], count: usize, maxvalues: &mut [f32]) {
+/// Bins below 9 of `maxvalues` are left untouched. Ordered reference version:
+/// it decides ties and NaNs exactly like the C code.
+pub fn max_filter_ordered(array: &[f32], count: usize, maxvalues: &mut [f32]) {
     assert!((10..=512).contains(&count));
-    const TRANSITION: usize = 82;
-    const RADIUS: usize = WIDTH / 2;
     let stop = count.min(TRANSITION);
 
     // Both table bounds are nondecreasing. Keep the earliest winner until it
@@ -116,5 +121,147 @@ pub fn max_filter(array: &[f32], count: usize, maxvalues: &mut [f32]) {
             }
         }
         maxvalues[f] = peak;
+    }
+}
+
+/// Max filter with reusable scratch space. Gives the same result as
+/// [`max_filter_ordered`]: for spectra without NaN or negative zero (the only
+/// values where the order of comparisons matters) it uses order-free
+/// doubling tables that the compiler vectorizes; otherwise it falls back to
+/// the ordered version.
+pub struct MaxFilter {
+    /// Sparse table for the perceptual band: `levels[k][i]` is the maximum of
+    /// `array[i..i + 2^k]`.
+    levels: [[f32; TABLE_END]; LEVELS],
+    /// Running maxima over 64 bins for the fixed-width band, padded with -inf.
+    run: Vec<f32>,
+    tmp: Vec<f32>,
+}
+
+impl Default for MaxFilter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl MaxFilter {
+    pub fn new() -> MaxFilter {
+        MaxFilter {
+            levels: [[0.0; TABLE_END]; LEVELS],
+            run: vec![0.0; 512 + 64],
+            tmp: vec![0.0; 512 + 64],
+        }
+    }
+
+    /// Same contract as [`max_filter_ordered`].
+    pub fn apply(&mut self, array: &[f32], count: usize, maxvalues: &mut [f32]) {
+        assert!((10..=512).contains(&count));
+        let input = &array[..count];
+        // NaN and -0.0 make the result depend on comparison order.
+        let unordered = input
+            .iter()
+            .fold(false, |acc, &v| acc | v.is_nan() | (v.to_bits() == 0x8000_0000));
+        if unordered {
+            max_filter_ordered(array, count, maxvalues);
+            return;
+        }
+        self.perceptual(input, maxvalues);
+        if count > TRANSITION {
+            self.fixed(input, maxvalues);
+        }
+    }
+
+    /// Bins 9..min(count, 82): windows `MIN_IDX[f]..min(count, MAX_IDX[f])`.
+    fn perceptual(&mut self, input: &[f32], maxvalues: &mut [f32]) {
+        let count = input.len();
+        let n = count.min(TABLE_END);
+        self.levels[0][..n].copy_from_slice(&input[..n]);
+        let mut width = 1;
+        for k in 1..LEVELS {
+            if 2 * width > n {
+                break;
+            }
+            let (done, rest) = self.levels.split_at_mut(k);
+            let (prev, next) = (&done[k - 1], &mut rest[0]);
+            let m = n + 1 - 2 * width;
+            next[..m]
+                .iter_mut()
+                .zip(prev[..m].iter().zip(&prev[width..width + m]))
+                .for_each(|(t, (&a, &b))| *t = fmax(a, b));
+            width *= 2;
+        }
+        for f in 9..count.min(TRANSITION) {
+            let lo = MIN_IDX[f] as usize;
+            let hi = count.min(MAX_IDX[f] as usize);
+            let len = hi - lo;
+            let k = (usize::BITS - 1 - len.leading_zeros()) as usize;
+            let level = &self.levels[k];
+            maxvalues[f] = fmax(level[lo], level[hi - (1 << k)]);
+        }
+    }
+
+    /// Bins 82..count: the window `f - 51 ..= f + 51`, cut off at `count`.
+    fn fixed(&mut self, input: &[f32], maxvalues: &mut [f32]) {
+        let count = input.len();
+        let start = TRANSITION - RADIUS;
+        let len = count - start + 64;
+        let (mut run, mut tmp) = (&mut self.run[..len], &mut self.tmp[..len]);
+        run[..count - start].copy_from_slice(&input[start..]);
+        run[count - start..].fill(f32::NEG_INFINITY);
+        // After the pass with step s, run[i] is the maximum of 2s inputs.
+        // Each pass only needs the entries the next one reads.
+        let mut step = 1;
+        while step < 64 {
+            let m = len - 2 * step + 1;
+            tmp[..m]
+                .iter_mut()
+                .zip(run[..m].iter().zip(&run[step..step + m]))
+                .for_each(|(t, (&a, &b))| *t = fmax(a, b));
+            std::mem::swap(&mut run, &mut tmp);
+            step *= 2;
+        }
+        // Window [f - 51, f + 51] = [f - 51, f + 12] + [f - 12, f + 51].
+        for (f, out) in maxvalues[TRANSITION..count].iter_mut().enumerate() {
+            *out = fmax(run[f], run[f + RADIUS - 12]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg(seed: &mut u64) -> f32 {
+        *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (*seed >> 40) as f32 / (1u64 << 24) as f32
+    }
+
+    #[test]
+    fn matches_ordered_filter() {
+        let mut seed = 7;
+        let mut filter = MaxFilter::new();
+        for count in [10, 11, 50, 81, 82, 83, 100, 133, 134, 135, 200, 300, 511, 512] {
+            for round in 0..50 {
+                let mut array: Vec<f32> = (0..512).map(|_| lcg(&mut seed) * 1000.0).collect();
+                if round % 5 == 0 {
+                    array.iter_mut().for_each(|v| *v = (*v / 200.0).floor());
+                }
+                if round % 7 == 0 {
+                    array[(round * 13) % count] = f32::INFINITY;
+                }
+                if round % 11 == 0 {
+                    array[(round * 17) % count] = f32::NAN;
+                }
+                if round % 13 == 0 {
+                    array[(round * 19) % count] = -0.0;
+                }
+                let mut want = vec![-1.0f32; 512];
+                let mut got = vec![-1.0f32; 512];
+                max_filter_ordered(&array, count, &mut want);
+                filter.apply(&array, count, &mut got);
+                let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                assert_eq!(bits(&want), bits(&got), "count {count} round {round}");
+            }
+        }
     }
 }

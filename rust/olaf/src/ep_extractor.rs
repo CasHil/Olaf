@@ -1,7 +1,7 @@
 //! Spectral peak detection on the linear FFT grid (`olaf_ep_extractor.c`).
 
 use crate::config::Config;
-use crate::max_filter::max_filter;
+use crate::max_filter::MaxFilter;
 
 /// Number of FFT magnitude bins.
 pub const BINS: usize = 512;
@@ -23,6 +23,7 @@ pub struct EpExtractor {
     masks: Vec<u8>,
     time_slice: Vec<f32>,
     latest: [f32; BINS],
+    filter: MaxFilter,
     /// Active peaks, oldest first. Shared with the fingerprint extractor.
     pub event_points: Vec<EventPoint>,
     head: usize,
@@ -46,6 +47,7 @@ impl EpExtractor {
             masks: vec![0; rows * MASK_BYTES],
             time_slice: vec![0.0; rows],
             latest: [0.0; BINS],
+            filter: MaxFilter::new(),
             event_points: Vec::with_capacity(c.max_event_points as usize),
             head: 0,
             filled: 0,
@@ -74,12 +76,31 @@ impl EpExtractor {
             mask.fill(0);
             row[..9].fill(0.0);
             row[max_bin + 1..].fill(0.0);
-            max_filter(&self.latest, max_bin + 1, row);
-            for j in self.first..=max_bin {
-                let value = self.latest[j];
-                if value >= self.min_magnitude && value == row[j] {
-                    mask[j / 8] |= 1 << (j % 8);
-                    row[j] = value; // Preserve the input sign for tied zeros.
+            self.filter.apply(&self.latest, max_bin + 1, row);
+            // A bin is a peak when it is loud enough and equals its
+            // neighbourhood maximum. Built 8 bins at a time without branches.
+            let (first, min) = (self.first, self.min_magnitude);
+            for byte in first / 8..=max_bin / 8 {
+                let base = byte * 8;
+                let values: &[f32; 8] = self.latest[base..base + 8].try_into().expect("8 bins"); // INFALLIBLE: max_bin < BINS
+                let maxes: &mut [f32; 8] = (&mut row[base..base + 8]).try_into().expect("8 bins"); // INFALLIBLE: max_bin < BINS
+                let mut bits = 0u32;
+                for k in 0..8 {
+                    bits |= (((values[k] >= min) & (values[k] == maxes[k])) as u32) << k;
+                }
+                // Only bins first..=max_bin take part.
+                if base < first {
+                    bits &= !0u32 << (first - base);
+                }
+                if base + 7 > max_bin {
+                    bits &= (1u32 << (max_bin + 1 - base)) - 1;
+                }
+                mask[byte] = bits as u8;
+                for k in 0..8 {
+                    // Preserve the input sign for tied zeros.
+                    if bits >> k & 1 != 0 {
+                        maxes[k] = values[k];
+                    }
                 }
             }
         }

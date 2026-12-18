@@ -84,7 +84,12 @@ these sizes, and for glibc's `printf` rounding and `inf`/`-nan` spelling.
    `query` and `stats` on 12 minutes of audio with both binaries and stops if
    any output differs.
 
-3. **Cross-compatibility.** An index built by one binary was queried by the
+3. **Edge cases.** `rust/bench/edge_check.sh` generates 24 awkward inputs
+   (silence, negative zero, noise, huge, overflowing, tiny and denormal
+   levels, NaN and ±Inf samples, very short files, odd lengths) and compares
+   `print`, `store`, `query` and `stats` between both binaries.
+
+4. **Cross-compatibility.** An index built by one binary was queried by the
    other, with the same results.
 
 ## Benchmark
