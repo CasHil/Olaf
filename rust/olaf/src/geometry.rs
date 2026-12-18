@@ -138,7 +138,8 @@ impl Triplet {
         let r = ((key >> 19) & 127) as i32;
         let span = (key & MAX_SPAN as u64) as i32;
         let a = ((key >> 10) & MAX_BIN as u64) as i32;
-        if (d + e) % 2 != 0 || r > 64 || span < 2 {
+        // d + e must be even, as in C; d ^ e has the same lowest bit.
+        if (d ^ e) & 1 != 0 || r > 64 || span < 2 {
             return None;
         }
         let middle = ((r * span + 32) / 64).clamp(1, span - 1);
@@ -667,14 +668,41 @@ fn vote_offsets(v: &[Hit], model: &mut Model, best: &mut Support) {
     }
 }
 
+/// Whether two votes are too close in time for their time factor to mean
+/// much. Pairs 16 hops apart within the 0.87..=1.13 time factors stay
+/// within the 4-hop vote tolerance of the trial through either vote alone,
+/// so which side of 16 counts doesn't change a fit the tests can see.
+fn too_close(dt: f64) -> bool {
+    dt.abs() < 16.0
+}
+
+/// Whether two votes' pitches (means of three bins) are close enough for a
+/// pair trial. Their difference is a multiple of 1/3, never exactly 1.5, so
+/// `>` and `>=` don't differ there.
+fn similar_pitch(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1.5
+}
+
+/// Whether a fit of `n` votes whose best trial covers fewer than half of
+/// `nanchors` anchors gets the offset vote.
+fn needs_offset_votes(n: usize, best: usize, nanchors: usize) -> bool {
+    n > 32 && best * 2 < nanchors
+}
+
+/// An affine refit that lost votes is kept only when it keeps at least six,
+/// loses at most one and improves the error by more than 5.5.
+fn refit_too_weak(updated: Support, s: Support) -> bool {
+    updated.n < 6 || updated.n + 1 < s.n || updated.error + 5.5 >= s.error
+}
+
+/// Higher score, then more votes, then the lower id (scores are never NaN).
 fn better(a: &AlignmentResult, b: &AlignmentResult) -> bool {
-    if a.score != b.score {
-        return a.score > b.score;
-    }
-    if a.count != b.count {
-        return a.count > b.count;
-    }
-    a.id < b.id
+    a.score
+        .partial_cmp(&b.score)
+        .unwrap_or(Ordering::Equal)
+        .then(a.count.cmp(&b.count))
+        .then(b.id.cmp(&a.id))
+        .is_gt()
 }
 
 /// `vote_cell`: one of two staggered 32-hop offset cells.
@@ -1003,7 +1031,7 @@ impl Alignment {
                         &v[((i * 97 + seeds / 2) % seeds) * n / seeds]
                     };
                     let dt = f64::from(other.q) - f64::from(h.q);
-                    if dt.abs() < 16.0 || (pitch(other) - pitch(h)).abs() > 1.5 {
+                    if too_close(dt) || !similar_pitch(pitch(other), pitch(h)) {
                         continue;
                     }
                     trial.a = (f64::from(other.r) - f64::from(h.r)) / dt;
@@ -1023,7 +1051,7 @@ impl Alignment {
                 break;
             }
         }
-        if affine && n > 32 && best.n * 2 < nanchors {
+        if affine && needs_offset_votes(n, best.n, nanchors) {
             vote_offsets(v, &mut m, &mut best);
         }
         let mut chosen = Vec::new();
@@ -1034,12 +1062,7 @@ impl Alignment {
             }
             let next = refine(v, &chosen, m, affine);
             let updated = verify(v, next, None);
-            if updated.n < s.n
-                && (!affine
-                    || updated.n < 6
-                    || updated.n + 1 < s.n
-                    || updated.error + 5.5 >= s.error)
-            {
+            if updated.n < s.n && (!affine || refit_too_weak(updated, s)) {
                 break;
             }
             m = next;
@@ -1208,6 +1231,105 @@ mod upstream_tests;
 mod tests {
     use super::*;
 
+    fn vote(q: u32, r: u32, k: i16) -> Hit {
+        Hit {
+            id: 1,
+            q,
+            r,
+            k: [k; 3],
+            qm: 0,
+            rm: 0,
+            qs: 0,
+            rs: 0,
+            query_fingerprint: 0,
+            reference_key: 0,
+        }
+    }
+
+    fn aligner(anchors: &[u32]) -> Alignment {
+        let mut a = Alignment::new(INVARIANT, 48, 50).unwrap();
+        a.anchors = anchors.to_vec();
+        a
+    }
+
+    #[test]
+    fn fit_allows_time_factors_up_to_the_limits() {
+        crate::test_util::time_limited(|| {
+            // Votes 100 hops apart on r = s q / 100 + 50: every pair has
+            // exactly time factor s / 100. Past 0.87..=1.13 only single
+            // votes fit.
+            let a = aligner(&(0..10).map(|k| 100 * k).collect::<Vec<_>>());
+            let line = |s: u32| {
+                (0..10)
+                    .map(|k| vote(100 * k, s * k + 50, 0))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(a.fit(&line(113)).count, 10);
+            assert_eq!(a.fit(&line(114)).count, 1);
+            assert_eq!(a.fit(&line(87)).count, 10);
+            assert_eq!(a.fit(&line(86)).count, 1);
+        });
+    }
+
+    #[test]
+    fn fit_keeps_trying_until_a_trial_is_exact() {
+        crate::test_util::time_limited(|| {
+            let a = aligner(&(0..10).map(|k| 100 * k).collect::<Vec<_>>());
+            let mut v: Vec<Hit> = (0..10).map(|k| vote(100 * k, 100 * k + 50, 0)).collect();
+            v[0].r = 52;
+            // The first trial (offset 52) covers every vote, but only the
+            // exact one (offset 50) ends the search; the refit starts from it.
+            let r = a.fit(&v);
+            assert_eq!(r.count, 10);
+            assert!((r.offset - 50.5206).abs() < 1e-4, "{}", r.offset);
+        });
+    }
+
+    #[test]
+    fn refits_and_pairs_use_cs_limits() {
+        crate::test_util::time_limited(|| {
+            assert!(too_close(15.9) && too_close(-15.9));
+            assert!(!too_close(16.0) && !too_close(-16.0));
+            let support = |n: usize, error: f64| Support {
+                n,
+                error,
+                ..Support::default()
+            };
+            assert!(!refit_too_weak(support(6, 1.0), support(7, 7.0)));
+            assert!(refit_too_weak(support(5, 1.0), support(6, 7.0)));
+            assert!(refit_too_weak(support(6, 1.0), support(8, 7.0)));
+            assert!(refit_too_weak(support(6, 1.5), support(7, 7.0)));
+            assert!(needs_offset_votes(33, 4, 9) && !needs_offset_votes(32, 4, 9));
+            assert!(!needs_offset_votes(33, 5, 10) && needs_offset_votes(33, 4, 10));
+            assert!(similar_pitch(1.0, 2.0 + 1.0 / 3.0) && !similar_pitch(1.0, 2.0 + 2.0 / 3.0));
+        });
+    }
+
+    #[test]
+    fn fit_pairs_need_similar_pitch() {
+        crate::test_util::time_limited(|| {
+            let a = aligner(&[0, 100]);
+            // Time factor 1.1 from votes 3 bands apart: no pair trial.
+            assert_eq!(a.fit(&[vote(0, 50, 0), vote(100, 160, 3)]).count, 1);
+            assert_eq!(a.fit(&[vote(0, 50, 0), vote(100, 160, 1)]).count, 2);
+        });
+    }
+
+    #[test]
+    fn votes_need_consistent_middle_and_side_points() {
+        crate::test_util::time_limited(|| {
+            let a = aligner(&[0, 100]);
+            let mut far = vote(100, 150, 0);
+            far.rm = 6;
+            assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 1);
+            far.rm = 0;
+            far.rs = 6;
+            assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 1);
+            far.rs = 5;
+            assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 2);
+        });
+    }
+
     #[test]
     fn triplets_round_trip() {
         crate::test_util::time_limited(|| {
@@ -1220,6 +1342,8 @@ mod tests {
             };
             let key = t.encode().unwrap();
             let d = Triplet::decode(key).unwrap();
+            // A middle ratio past 64/64 doesn't decode, whatever the span.
+            assert!(Triplet::decode((key & !(127 << 19)) | 65 << 19).is_none());
             assert_eq!((d.a, d.b, d.c, d.span), (100, 130, 90, 50));
             assert_eq!(d.middle, 20);
             assert_eq!(key >> 47, 0);
@@ -1341,6 +1465,9 @@ mod tests {
             let mut emit = |_: u64, _: u32, _: &[Point]| true;
             assert!(!g.peak(-1, 1, 1.0, &mut emit));
             assert!(!g.peak(1 << 33, 1, 1.0, &mut emit));
+            assert!(!g.peak(i64::from(u32::MAX) + 1, 1, 1.0, &mut emit));
+            let mut last = Geometry::new(PAIR, 24).unwrap();
+            assert!(last.peak(i64::from(u32::MAX), 1, 1.0, &mut emit));
             assert!(!g.peak(0, 512, 1.0, &mut emit));
             assert!(!g.peak(0, 1, 0.0, &mut emit));
             assert!(!g.peak(0, 1, f32::NAN, &mut emit));

@@ -71,7 +71,11 @@ int main(int argc, char **argv) {
                        : (int64_t)below(100000) - 50000;
             uint32_t lk = below(10);
             int64_t len = lk == 0 ? 0 : lk == 1 ? -1 - (int64_t)below(5)
-                        : lk == 2 ? 1 + (int64_t)below(64) : 1 + (int64_t)below(40000);
+                        : lk == 2 ? 1 + (int64_t)below(64)
+                        : lk == 3 ? ((int64_t)1 << (8 + below(8))) - 2 * (int64_t)gbr_analyzer_fat_size(a, 0)
+                        : 1 + (int64_t)below(40000);
+            /* lk == 3: a length that exactly fills an FFT plan with its padding. */
+            if (lk == 3 && len < 1) len = 1;
             if (below(20) == 0) t0 = INT64_MIN + (int64_t)below(4);
             if (t0 < -100000 && len < 0) len = -len;
             if (below(20) == 0) {

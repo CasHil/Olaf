@@ -28,7 +28,7 @@ exclude_re = [
     # Dropping a Db aborts it, so an abort that does nothing still aborts.
     "replace Db::abort with \\(\\)",
     # Key packing ORs disjoint bit fields, so XOR gives the same key.
-    "replace \\| with \\^ in (Triplet::encode|Geometry::consume_anchor|Alignment::(scan_ratios|add))$",
+    "replace \\| with \\^ in (Triplet::encode|Geometry::consume_anchor|Alignment::(scan_ratios|add)|Sink<'_>::emit)$",
     # The secant step in erfc_inv stops when it moves less than 1e-6; a step
     # of exactly 1e-6 doesn't happen, so < and <= stop at the same step.
     "replace < with <= in erfc_inv$",
@@ -78,4 +78,10 @@ exclude_re = [
     # Db::range: the fingerprint table holds 8-byte keys and values only
     # (fixed-size duplicates), so the size check guards a corrupt file.
     "replace \\|\\| with && in Db::range$",
+    # log_peaks: see dominated's doc comment.
+    "replace < with <= in dominated$",
+    # geometry: see similar_pitch's doc comment. In refine a denominator of
+    # exactly 0 gives a NaN or infinite slope, which the 0.87..=1.13 check
+    # refuses, so > and >= keep the same model.
+    "replace > with >= in (similar_pitch|refine)$",
 ]

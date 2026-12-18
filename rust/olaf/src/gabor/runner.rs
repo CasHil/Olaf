@@ -75,16 +75,28 @@ fn cpu_clock() -> f64 {
     t
 }
 
-/// Best first: score, then count, then the lower identifier.
-#[expect(clippy::float_cmp, reason = "as in C")]
+/// Whether a match has fewer votes than `min_match_count` asks for.
+fn below_minimum(count: u32, minimum: u32) -> bool {
+    count < minimum
+}
+
+/// Whether a live match last seen `age` hops ago (of `step` seconds) is
+/// past `keep_for` seconds; 0 keeps matches for good.
+fn expired(age: i64, step: f64, keep_for: f32) -> bool {
+    #[expect(clippy::cast_precision_loss, reason = "as in C")]
+    let seconds = age as f64 * step;
+    keep_for > 0.0 && seconds > f64::from(keep_for)
+}
+
+/// Best first: score, then count, then the lower identifier (scores are
+/// never NaN).
 fn better(x: &AlignmentResult, y: &AlignmentResult) -> bool {
-    if x.score != y.score {
-        return x.score > y.score;
-    }
-    if x.count != y.count {
-        return x.count > y.count;
-    }
-    x.id < y.id
+    x.score
+        .partial_cmp(&y.score)
+        .unwrap_or(core::cmp::Ordering::Equal)
+        .then(x.count.cmp(&y.count))
+        .then(y.id.cmp(&x.id))
+        .is_gt()
 }
 
 /// At most `cap` results between reports. Live, the previous report; for
@@ -197,18 +209,14 @@ impl Sink<'_> {
             let r = reports.window[i];
             #[expect(clippy::cast_sign_loss, reason = "C converts the int to uint32_t")]
             if !g.candidates
-                && (r.count < c.min_match_count as u32
+                && (below_minimum(r.count, c.min_match_count as u32)
                     || (g.strategy == INVARIANT && r.score < g.threshold))
             {
                 continue;
             }
             if live {
                 // Silence yields no anchors to age the matcher's own state.
-                #[expect(clippy::cast_precision_loss, reason = "as in C")]
-                if c.keep_matches_for > 0.0
-                    && (frame - i64::from(r.query_stop)) as f64 * step
-                        > f64::from(c.keep_matches_for)
-                {
+                if expired(frame - i64::from(r.query_stop), step, c.keep_matches_for) {
                     continue;
                 }
                 if !reports.continuing(&r, step) {
@@ -245,9 +253,8 @@ pub fn run(
     out: Settings<'_>,
     cb: Option<&mut Report<'_>>,
 ) -> Option<Stats> {
-    if c.audio_sample_rate <= 0 || c.audio_step_size <= 0 {
-        return None;
-    }
+    // C first refuses a sample rate or hop of 0 or less; Frontend::new below
+    // refuses them too, and nothing before it has an effect.
     let (mode, db, cache, meta) = match out {
         Settings::Index(Mode::Cache, _) => return None,
         Settings::Index(mode, db) => (mode, Some(db), None, None),
@@ -526,7 +533,55 @@ mod tests {
             }
             let spent = cpu_clock() - start;
             assert!((0.05..1.0).contains(&spent), "{spent} {x}");
+            // Microseconds, not just whole seconds: over 50 ms some reading
+            // lies past the first millisecond of its second.
+            let mut fine = false;
+            let start = cpu_clock();
+            while cpu_clock() - start < 0.05 {
+                fine |= cpu_clock().fract() > 0.001;
+            }
+            assert!(fine);
             assert!(start > 0.0 && start < 1e6);
+        });
+    }
+
+    #[test]
+    fn matches_expire_after_keep_for() {
+        crate::test_util::time_limited(|| {
+            assert!(!expired(16, 0.125, 2.0));
+            assert!(expired(17, 0.125, 2.0));
+            assert!(!expired(1_000_000, 0.125, 0.0));
+            assert!(below_minimum(3, 4) && !below_minimum(4, 4));
+        });
+    }
+
+    #[test]
+    fn run_checks_its_settings() {
+        crate::test_util::time_limited(|| {
+            let c = crate::config::Config::default_desktop();
+            let dir = crate::test_util::temp_dir("runner-settings");
+            let mut db = crate::db::Db::new(&dir, false);
+            let mut silence = |_: &mut [f32]| 0;
+            let mut cb = |_: &AlignmentResult, _: &[u8], _: f64| {};
+            // A query needs somewhere to report.
+            let g = GaborConfig::preset("gabor-triplet").unwrap();
+            let q = Settings::Index(Mode::Query, &mut db);
+            assert!(run(&g, &c, &mut silence, None, "q", q, None).is_none());
+            // At most 512 bins: 96 bands per octave from 195 Hz to 7.9 kHz
+            // are 512, from 194 Hz 513.
+            let mut bins = |low: i32, db: &mut crate::db::Db| {
+                let g = GaborConfig {
+                    bands: 96,
+                    low,
+                    high: 7900,
+                    ..GaborConfig::preset("gabor-triplet").unwrap()
+                };
+                let q = Settings::Index(Mode::Query, db);
+                run(&g, &c, &mut |_: &mut [f32]| 0, None, "q", q, Some(&mut cb)).is_some()
+            };
+            assert!(bins(195, &mut db));
+            assert!(!bins(194, &mut db));
+            db.destroy();
         });
     }
 }

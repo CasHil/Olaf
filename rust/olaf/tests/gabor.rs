@@ -385,6 +385,14 @@ fn store_query_and_delete_match_c() {
                 min_match: Some(4),
                 ..FILE
             },
+            // Short enough that matches found at the very end expire in
+            // the final report unless it ages them from the last hop.
+            Run {
+                live: true,
+                every: Some(1.0),
+                keep_for: Some(0.5),
+                ..FILE
+            },
         ] {
             session(&mut out, &folder, preset, Mode::Query, &mix, run);
         }

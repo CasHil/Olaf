@@ -47,6 +47,8 @@ match id=1049048028 count=8 q=3728..4727 tf=1 pf=1 off=-2827.0625 cov=0.26702269
 match id=1049048028 count=7 q=3991..4639 tf=1 pf=1 off=-3954 cov=0.17516869095816465 score=7 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
 match id=1049048028 count=6 q=4472..4544 tf=1 pf=1 off=-4281.47156633943 cov=0.019607843137254902 score=6 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
 mix.raw ok=1 fingerprints=3616 duration=65.317562499999994
+match id=2839693101 count=242 q=5670..8137 tf=1 pf=1 off=-5665 cov=0.66290625839376849 score=242 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=3616 duration=65.317562499999994
 match id=439901453 count=8 q=1178..1238 tf=1 pf=1 off=-1159 cov=0.038172715894868585 score=8 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
 match id=1049048028 count=5 q=1427..1571 tf=1 pf=1 off=-427.33193657510321 cov=0.090738423028785986 score=5 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
 match id=3901567083 count=2 q=1120..1189 tf=1 pf=1 off=-1044.5 cov=0.043804755944931162 score=2 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002

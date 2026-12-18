@@ -74,6 +74,7 @@ for preset in olaf gabor-pair gabor-triplet robust; do
 		OLAF_MIN_MATCH=4 OLAF_MAX_RESULTS=3 ./c query $preset db/ mix.raw
 		OLAF_EVERY=1 OLAF_KEEP_FOR=2 ./c query $preset db/ mix.raw live
 		OLAF_EVERY=2 OLAF_KEEP_FOR=0 OLAF_MIN_MATCH=4 ./c query $preset db/ mix.raw live
+		OLAF_EVERY=1 OLAF_KEEP_FOR=0.5 ./c query $preset db/ mix.raw live
 		OLAF_CANDIDATES=1 ./c query $preset db/ "${fixtures[@]/%/.fast.raw}"
 		if [ $preset = robust ]; then
 			for l in 0 1 2 3 5; do

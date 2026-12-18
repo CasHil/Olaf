@@ -49,6 +49,13 @@ pub struct LogPeaks {
     closed: bool,
 }
 
+/// Whether the deque's last value gives way to a new one. Giving way on
+/// ties too would keep a later index with the same value, and only the
+/// value of the window maximum is used.
+fn dominated(back: f32, new: f32) -> bool {
+    back < new
+}
+
 impl LogPeaks {
     /// `olaf_log_peaks_new`: `width` is a positive odd neighbourhood width
     /// of at most `bins`, `time` at least two frames, and peaks must be
@@ -120,7 +127,7 @@ impl LogPeaks {
                 if !power[right].is_finite() || power[right] < 0.0 {
                     return false;
                 }
-                while head < tail && power[self.deque[tail - 1]] < power[right] {
+                while head < tail && dominated(power[self.deque[tail - 1]], power[right]) {
                     tail -= 1;
                 }
                 self.deque[tail] = right;

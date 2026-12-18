@@ -33,7 +33,6 @@ use crate::spectral::Spectral;
 
 /// The sampling interval of each band, in samples, recomputed from the
 /// analysis plan: the grid exposes a uniform grid only.
-#[expect(clippy::float_cmp, reason = "C requires the same frequencies")]
 fn band_steps(
     front: &Frontend,
     sample_rate: f64,
@@ -52,12 +51,20 @@ fn band_steps(
             continue;
         }
         let shift = a.band_step_log2(band);
-        if steps.len() >= axis.len() || hz != axis[steps.len()] || !(0..63).contains(&shift) {
+        if off_axis(axis, steps.len(), hz, shift) {
             return None;
         }
         steps.push(1u64 << shift);
     }
     (steps.len() == axis.len()).then_some(steps)
+}
+
+/// Whether band `hz` with step `1 << shift` fails to be axis entry `at`.
+/// The frontend builds its axis from the same scale and bounds, so this
+/// guard from C never fires.
+#[expect(clippy::float_cmp, reason = "C requires the same frequencies")]
+fn off_axis(axis: &[f64], at: usize, hz: f64, shift: i32) -> bool {
+    at >= axis.len() || hz != axis[at] || !(0..63).contains(&shift)
 }
 
 fn fingerprint(out: &mut dyn Write, key: u64, frame: u32) -> bool {
@@ -173,11 +180,8 @@ pub fn print_index(
     );
     let mut steps = Vec::new();
     let mut pipeline = if gabor {
-        let Some(front) = (if sr > 0 && hop > 0 {
-            Frontend::new(sr, hop, bands_f, low_f, high_f, ref_f, false)
-        } else {
-            None
-        }) else {
+        // C checks sr > 0 && hop > 0 first; Frontend::new refuses those too.
+        let Some(front) = Frontend::new(sr, hop, bands_f, low_f, high_f, ref_f, false) else {
             return false;
         };
         if front.bin_count() > 512 {
@@ -349,4 +353,122 @@ pub fn print(
     print_index(
         config, read, preset, profile, bands, low, high, reference, 5, spectra, out,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gabor_spectra_hold_at_most_512_bins() {
+        crate::test_util::time_limited(|| {
+            let config = Config::default_desktop();
+            let profile = "0".repeat(64);
+            // 96 bands per octave from 195 Hz to 7.9 kHz are 512 bins, from
+            // 194 Hz 513.
+            let run = |low: i32| {
+                let mut out = Vec::new();
+                let mut silence = |_: &mut [f32]| 0;
+                print_index(
+                    &config,
+                    &mut silence,
+                    "gabor-triplet",
+                    &profile,
+                    96,
+                    low,
+                    7900,
+                    440,
+                    0,
+                    false,
+                    &mut out,
+                )
+            };
+            assert!(run(195));
+            assert!(!run(194));
+        });
+    }
+
+    #[test]
+    fn gabor_spectra_are_power_even_with_sqrt_magnitude() {
+        crate::test_util::time_limited(|| {
+            let mut config = Config::default_desktop();
+            config.sqrt_magnitude = true;
+            let profile = "0".repeat(64);
+            for (preset, unit) in [("olaf", "amplitude"), ("gabor-triplet", "power")] {
+                let mut out = Vec::new();
+                let mut silence = |_: &mut [f32]| 0;
+                assert!(print_index(
+                    &config,
+                    &mut silence,
+                    preset,
+                    &profile,
+                    24,
+                    100,
+                    4000,
+                    440,
+                    0,
+                    false,
+                    &mut out,
+                ));
+                let text = String::from_utf8(out).unwrap();
+                assert!(text.contains(&format!("\"unit\":\"{unit}\"")), "{text}");
+            }
+        });
+    }
+
+    /// Records every write, failing the one numbered `fail`.
+    struct Writes {
+        seen: Vec<String>,
+        fail: usize,
+    }
+
+    impl Write for Writes {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.seen.push(String::from_utf8_lossy(buf).into_owned());
+            if self.seen.len() == self.fail {
+                Err(std::io::Error::other("full"))
+            } else {
+                Ok(buf.len())
+            }
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_failed_write_at_the_end_fails_the_run() {
+        crate::test_util::time_limited(|| {
+            let config = Config::default_desktop();
+            let profile = "0".repeat(64);
+            for preset in ["olaf", "gabor-triplet"] {
+                let run = |fail: usize| {
+                    let mut left = 4000;
+                    let mut tone = |buf: &mut [f32]| {
+                        let n = buf.len().min(left);
+                        for (i, v) in buf[..n].iter_mut().enumerate() {
+                            *v = if (i * 7) % 37 < 18 { 0.5 } else { -0.5 };
+                        }
+                        left -= n;
+                        i32::try_from(n).unwrap()
+                    };
+                    let mut out = Writes {
+                        seen: Vec::new(),
+                        fail,
+                    };
+                    let ok = print_index(
+                        &config, &mut tone, preset, &profile, 48, 100, 4000, 440, 0, false,
+                        &mut out,
+                    );
+                    (ok, out.seen)
+                };
+                let (ok, seen) = run(0);
+                assert!(ok, "{preset}");
+                // The last write before the end line comes from flushing the
+                // pipeline once the input ran out.
+                let end = seen.iter().position(|w| w.contains("\"end\"")).unwrap();
+                assert!(!run(end).0, "{preset}");
+            }
+        });
+    }
 }

@@ -180,12 +180,17 @@ impl Grid {
         self.buf_base += drop;
     }
 
+    /// First sample of the analysis window of the block at `blk0`: its
+    /// margin before, rounded down to the alignment as in C
+    /// (`w0 -= w0 % align` for a w0 that is never negative).
+    fn window_start(&self, blk0: i64) -> i64 {
+        (blk0 - self.margin).max(0) & !(self.align - 1)
+    }
+
     fn analyze_block_for(&mut self, c: i64) -> bool {
         let blk0 = (c / GRID_CORE) * GRID_CORE;
         let blk1 = blk0 + GRID_CORE;
-        // Rounded down to the alignment, as in C (`w0 -= w0 % align` for a
-        // w0 that is never negative).
-        let w0 = (blk0 - self.margin).max(0) & !(self.align - 1);
+        let w0 = self.window_start(blk0);
         let w1 = (blk1 + self.margin).min(self.fed_end);
         // C also fails when the window is empty or not buffered. Neither
         // happens: `next` asks only for blocks that hold a fed sample and
@@ -222,7 +227,7 @@ impl Grid {
         // the block. Frames only move forward and `blk1` starts at 0, so
         // `c >= blk1` already covers both.
         if c >= self.blk1 {
-            self.drop_before((blk0 - self.margin).max(0) & !(self.align - 1));
+            self.drop_before(self.window_start(blk0));
             if !self.analyze_block_for(c) {
                 self.failed = true;
                 return None;

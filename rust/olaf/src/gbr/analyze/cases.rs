@@ -117,6 +117,8 @@ fn case(c: u32, s: &mut [f32]) -> String {
             0 => 0,
             1 => -1 - i64::from(r.below(5)),
             2 => 1 + i64::from(r.below(64)),
+            // A length that exactly fills an FFT plan with its padding.
+            3 => ((1i64 << (8 + r.below(8))) - 2 * i64::from(a.fat_size(0))).max(1),
             _ => 1 + i64::from(r.below(40000)),
         };
         if r.below(20) == 0 {
