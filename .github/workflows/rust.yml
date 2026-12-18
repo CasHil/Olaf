@@ -106,6 +106,38 @@ jobs:
       - name: Tests, including the cases recorded from upstream's CLI
         run: cargo test --locked
 
+  # The container image (rust/docker), compared with upstream's image
+  # (rust/docker-cases): settings, files and what containers print.
+  docker:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - name: FFmpeg source (submodule)
+        run: git submodule update --init --depth 1 targets/cli/vendored/ffmpeg/upstream
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: rust/docker/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: olaf-rs:test
+          cache-from: type=gha,scope=olaf-rs-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=olaf-rs-${{ matrix.arch }}
+      - name: Compare with upstream's image
+        run: rust/bench/docker_check.sh olaf-rs:test linux/${{ matrix.arch }}
+
   esp32c3-firmware:
     runs-on: ubuntu-latest
     defaults:

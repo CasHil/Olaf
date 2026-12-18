@@ -1,0 +1,15 @@
+*
+!LICENSE
+!src/
+!src/**
+!targets/
+!targets/cli/
+!targets/cli/**
+!targets/docker/
+!targets/docker/olaf_config.json
+!rust/
+!rust/olaf/
+!rust/olaf/**
+!rust/cli/
+!rust/cli/**
+rust/*/target/
