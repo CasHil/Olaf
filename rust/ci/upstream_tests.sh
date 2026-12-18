@@ -30,5 +30,22 @@ assert s.count(old) == 1, "build.zig changed: update rust/ci/upstream_tests.sh"
 new = 'test_options.addOptionPathUntracked("cli", .{ .cwd_relative = "%s" });' % sys.argv[2]
 open(path, "w").write(s.replace(old, new))
 PY
+# Zig's own fetch fails TLS set-up on some hosts (TlsInitializationFailed);
+# check the pinned dependencies out with git and point build.zig.zon at them.
+python3 - "$work" <<'PY'
+import re, subprocess, sys
+work = sys.argv[1]
+zon_path = f"{work}/build.zig.zon"
+zon = open(zon_path).read()
+def local(m):
+    name, url, commit = m.group(1), m.group(2), m.group(3)
+    dest = f"{work}/deps/{name}"
+    subprocess.run(["git", "clone", "-q", url, dest], check=True)
+    subprocess.run(["git", "-C", dest, "checkout", "-q", commit], check=True)
+    return f'.{name} = .{{ .path = "deps/{name}" }}'
+zon = re.sub(r'\.(\w+) = \.\{\s*\.url = "git\+([^"?#]+)[^"#]*#([0-9a-f]+)",\s*\.hash = "[^"]*",\s*\}', local, zon)
+assert ".url" not in zon, "build.zig.zon has a dependency this script can't check out"
+open(zon_path, "w").write(zon)
+PY
 cd "$work"
 zig build test -Doptimize=ReleaseFast -Dcpu=baseline --summary failures

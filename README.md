@@ -3,27 +3,36 @@
 A Rust port of [Olaf](https://github.com/JorenSix/Olaf) (Overly Lightweight Acoustic Fingerprinting) by Joren Six.
 
 Olaf identifies recordings from short audio excerpts. This repository is an
-**experiment**. It takes Olaf's C core and its small command line tool
-`olaf_c` and rewrites them in Rust. An AI coding agent, Claude Code, did the
-rewrite, with
-[rust-anything](https://github.com/erkamyaman/rust-anything) as the
-behavioural safety net. Then the repository measures what the rewrite
-changes. The aim is a port that behaves byte for byte like the original, plus
-an honest before/after benchmark. See [How this was built](#how-this-was-built).
+**experiment**. It rewrites all of Olaf in Rust: the C core and its small
+command line tool `olaf_c`, the desktop CLI (with its REST server, load
+balancer, web pages and terminal browser), the Gabor backend, the browser
+modules, the ESP32 firmware, the C library behind the Python wrapper, and
+the Docker image and portable `olaf.com`. An AI coding agent, Claude Code,
+did the rewrite, with
+[rust-anything](https://github.com/erkamyaman/rust-anything) and recordings
+of the original builds as the behavioural safety net. Then the repository
+measures what the rewrite changes. The aim is a port that behaves byte for
+byte like the original, plus an honest before/after benchmark. See
+[How this was built](#how-this-was-built).
 
-For using Olaf as an audio search tool, go to the
-[original project](https://github.com/JorenSix/Olaf). It has the full desktop
-CLI, the browser and ESP32 builds, documentation, releases and a paper.
+For documentation of Olaf itself and the paper, go to the
+[original project](https://github.com/JorenSix/Olaf). Releases of this port
+(the portable `olaf.com` and the browser modules) are on the
+[releases page](https://github.com/CasHil/olaf-rs/releases). What is ported
+and how each part is checked is listed in [rust/PARITY.md](rust/PARITY.md).
 
 ## How this differs from Olaf
 
 | | Olaf | olaf-rs |
 |---|---|---|
 | Fingerprinting core | C | Rust ([`rust/olaf`](rust/olaf)) |
-| Command line | Zig desktop CLI (`olaf`) that decodes any audio, plus the minimal C tool `olaf_c` | `olaf` in Rust ([`rust/cli`](rust/cli)): the desktop CLI's commands, config and output, decoding with the same vendored FFmpeg, the REST server, load balancer and web pages, and the terminal browser (only `https://` endpoints are not supported). `olaf_rs`, a drop-in for `olaf_c`: raw 16 kHz mono f32 input, same commands, same output |
+| Command line | Zig desktop CLI (`olaf`) that decodes any audio, plus the minimal C tool `olaf_c` | `olaf` in Rust ([`rust/cli`](rust/cli)): every command, preset, config setting and output format of the desktop CLI, decoding with the same vendored FFmpeg, the REST server (http and https), load balancer and web pages, and the terminal browser. `olaf_rs`, a drop-in for `olaf_c`: raw 16 kHz mono f32 input, same commands, same output |
+| Gabor backend (`gabor-pair`, `gabor-triplet`, `robust` presets) | C, with the vendored gbr | Rust, gbr translated too |
 | Index | LMDB | The same vendored LMDB (C), compiled from Rust's build script. Index files work with both. |
 | Threads | One | `store`, `query` and `print` use all cores (`--threads N`) |
-| Browser (WASM), ESP32 | Yes | Not ported |
+| Browser (WASM) | `olaf.wasm` and the offline inspector, from C | The same exports from Rust ([`rust/wasm`](rust/wasm), [`rust/wasm-inspector`](rust/wasm-inspector)), so upstream's pages and tests run unchanged |
+| ESP32 | Arduino sketches (matcher, Wi-Fi microphone) | `esp-hal` firmware ([`rust/esp32`](rust/esp32)) for ESP32 and ESP32-C3; the classic ESP32 and Wi-Fi builds still need a test on a real board |
+| Python wrapper | `libolaf.so` from C | `libolaf.so` from Rust ([`rust/olaf-ffi`](rust/olaf-ffi)); the wrapper runs unchanged |
 | Packaging | Docker image, portable `olaf.com` (Cosmopolitan) | The same image layout ([`rust/docker`](rust/docker)) and `olaf.com` with upstream's launcher around native Rust builds ([`rust/ape`](rust/ape)) |
 
 The original C, Zig, WASM and ESP32 code is still in the tree (`src/`,
@@ -48,6 +57,10 @@ merge. The agent:
    every change, and kept only changes that left the output byte-identical.
 4. Profiled with callgrind and timed with hyperfine to find and measure each
    speedup.
+5. Widened the port to the rest of Olaf in eight phases (see
+   [rust/PARITY.md](rust/PARITY.md)). For each, it built the original (C,
+   Zig, WASM, Docker, `olaf.com`), recorded what it does, and replayed those
+   recordings against the Rust build in CI.
 
 The correctness evidence is the automated comparison described below, not a
 line-by-line human review. Treat olaf-rs as an experiment and a case study,
@@ -122,16 +135,37 @@ rust/bench/bench.sh 20         # needs hyperfine; builds olaf_c too
 - **Index compatibility.** An index built by either tool is queried by the
   other.
 - **Desktop CLI.** `rust/bench/record_cli_cases.sh` records upstream's Zig
-  `olaf` on 63 sessions (every command and output format, configs and
-  presets, decoding errors, stdin, threads) and `cargo test` in `rust/cli`
-  replays them against the Rust `olaf`.
+  `olaf` on 77 sessions (every command and output format, `print`, configs
+  and all five presets, decoding errors, stdin, threads) and `cargo test` in
+  `rust/cli` replays them against the Rust `olaf`. The same is done for 12
+  REST sessions (`rust/rest-cases`) and 15 terminal sessions in a
+  pseudo-terminal (`rust/tui-cases`).
+- **Upstream's own tests.** `rust/ci/upstream_tests.sh` runs upstream's Zig
+  test suite with its 68 functional tests pointed at the Rust `olaf`, over
+  the Panako test dataset.
+- **The other targets.** The browser modules, the Gabor backend, the ESP32
+  audio path, `libolaf.so`, the Docker image and `olaf.com` are each compared
+  with the original build; [rust/PARITY.md](rust/PARITY.md) lists how.
 
 More detail on the port is in [rust/README.md](rust/README.md).
 
 ## Usage
 
+The desktop CLI is a drop-in for upstream's `olaf`. Download `olaf.com`
+from the [releases page](https://github.com/CasHil/olaf-rs/releases) (it
+runs on Linux, macOS, Windows and the BSDs), or build it:
+
 ```bash
-git clone https://github.com/CasHil/olaf-rs && cd olaf-rs
+git clone --recurse-submodules https://github.com/CasHil/olaf-rs && cd olaf-rs
+cd rust/cli && cargo build --release
+target/release/olaf store song.mp3
+target/release/olaf query clip.mp3
+target/release/olaf help
+```
+
+`olaf_rs`, the drop-in for the minimal C tool, reads raw audio:
+
+```bash
 cd rust/olaf && cargo build --release
 ffmpeg -i song.mp3 -ac 1 -ar 16000 -f f32le song.raw
 target/release/olaf_rs store song.raw song.mp3

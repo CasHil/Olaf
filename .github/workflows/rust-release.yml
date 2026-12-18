@@ -1,0 +1,43 @@
+name: Rust port release
+
+# A tag olaf-rs-v<version> runs every check of the Rust port (rust.yml),
+# then publishes a GitHub release with the portable CLI and the browser
+# modules. (Upstream's own release workflow, release.yml, answers to v* tags
+# and builds the Zig CLI; these tags don't match it.)
+on:
+  push:
+    tags: [ "olaf-rs-v*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/rust.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: olaf-rs-cosmopolitan
+          path: assets
+      - name: Browser modules
+        run: |
+          for crate in wasm wasm-inspector; do
+            (cd "rust/$crate" && rustup toolchain install && cargo build --release --locked --target wasm32-unknown-unknown)
+          done
+          cp rust/wasm/target/wasm32-unknown-unknown/release/olaf_wasm.wasm assets/olaf.wasm
+          cp rust/wasm-inspector/target/wasm32-unknown-unknown/release/olaf_wasm_inspector.wasm assets/olaf_inspector.wasm
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#olaf-rs-v}
+          awk -v v="$version" '$0 ~ "^## " {p = ($2 == v)} p' rust/CHANGELOG.md | tail -n +2 > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" --title "olaf-rs $version" --notes-file notes.md assets/*

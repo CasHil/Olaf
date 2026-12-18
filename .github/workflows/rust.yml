@@ -6,6 +6,8 @@ on:
     paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
   pull_request:
     paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
+  # The release workflow (rust-release.yml) runs every check first.
+  workflow_call:
 
 permissions:
   contents: read

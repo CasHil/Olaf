@@ -6,9 +6,10 @@ The Rust binary is `olaf_rs`. It takes the same commands and arguments, prints
 the same bytes, returns the same exit codes and reads and writes the same LMDB
 index files. `olaf_mem` is the same program built with the in-memory index
 (`make mem`, `bin/olaf_mem`). Without its default features the crate is
-`no_std`, for microcontrollers. Progress towards the rest of upstream Olaf
-(ESP32 firmware, WASM, the Gabor presets, the Zig desktop CLI and more) is
-tracked in [PARITY.md](PARITY.md).
+`no_std`, for microcontrollers. The rest of upstream Olaf (the Zig desktop
+CLI in `rust/cli`, the Gabor presets, ESP32 firmware, WASM, the Python
+wrapper's library, Docker and `olaf.com`) is ported too; [PARITY.md](PARITY.md)
+lists each part and how it is checked.
 
 ```
 cd rust/olaf && cargo build --release
