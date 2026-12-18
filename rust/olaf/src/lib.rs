@@ -109,6 +109,17 @@ pub(crate) mod test_util {
     use std::sync::mpsc::{channel, RecvTimeoutError};
     use std::time::Duration;
 
+    /// A fresh, empty directory for one test.
+    pub fn temp_dir(name: &str) -> String {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("olaf-test-{}-{name}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.to_string_lossy().into_owned()
+    }
+
     /// Runs `f` on its own thread. If it takes more than ten seconds, the
     /// whole test program stops with a failure: a search or chain walk that
     /// loops forever would otherwise keep the test run waiting for good.

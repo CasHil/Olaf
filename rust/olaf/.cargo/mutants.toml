@@ -1,6 +1,10 @@
 # cargo-mutants settings (CI runs it on the lines a pull request changes).
 # Mutants listed here can't be caught by `cargo test` on a desktop; each
 # entry says why and where the code is checked instead.
+
+# Unit tests kept in files of their own (`#[path = "x_tests.rs"] mod tests`).
+exclude_globs = ["src/*_tests.rs"]
+
 exclude_re = [
     # Diagnostics routing that is compiled only without `std` (ESP32 and
     # other microcontrollers). rust/bench/mem_check.sh and esp32_check.sh run
@@ -8,5 +12,19 @@ exclude_re = [
     "replace set_sink with",
     "(replace emit_raw with|in emit_raw$)",
     # The CPU time in the summary line, which the recorded cases mask.
-    "replace [-+] with [-+*/] in Extracted::store$",
+    "replace [-+] with [-+*/] in (Extracted::store|run)$",
+    # Bit flags and (time << 32) | id combine disjoint bits, so ^ is the same.
+    "replace \\| with \\^ in (open_environment|Db::import)$",
+    # Cleanup after LMDB failed to open an environment (no disk space,
+    # permissions), which the tests can't cause portably: aborting a null
+    # transaction is a no-op in LMDB, and a missed close only leaks.
+    "delete ! in open_environment$",
+    # LMDB's own writer mutex (in mdb_txn_begin) also makes a second writer
+    # wait, so no test can tell the gate apart from it; the gate also covers
+    # the profile-table setup that Db::begin runs before mdb_txn_begin.
+    # db_tests::writers_wait_for_each_other_and_readers_do_not checks the
+    # waiting itself.
+    "replace Gate::lock with \\(\\)",
+    # Dropping a Db aborts it, so an abort that does nothing still aborts.
+    "replace Db::abort with \\(\\)",
 ]
