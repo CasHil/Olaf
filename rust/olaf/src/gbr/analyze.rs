@@ -376,41 +376,47 @@ mod tests {
 
     #[test]
     fn slices_round_toward_negative_infinity() {
-        assert_eq!(slice_floor(0, 256), 0);
-        assert_eq!(slice_floor(255, 256), 0);
-        assert_eq!(slice_floor(256, 256), 256);
-        assert_eq!(slice_floor(-1, 256), -256);
-        assert_eq!(slice_floor(-256, 256), -256);
-        assert_eq!(slice_ceil(1, 256), 256);
-        assert_eq!(slice_ceil(256, 256), 256);
-        assert_eq!(slice_ceil(-255, 256), 0);
+        crate::test_util::time_limited(|| {
+            assert_eq!(slice_floor(0, 256), 0);
+            assert_eq!(slice_floor(255, 256), 0);
+            assert_eq!(slice_floor(256, 256), 256);
+            assert_eq!(slice_floor(-1, 256), -256);
+            assert_eq!(slice_floor(-256, 256), -256);
+            assert_eq!(slice_ceil(1, 256), 256);
+            assert_eq!(slice_ceil(256, 256), 256);
+            assert_eq!(slice_ceil(-255, 256), 0);
+        });
     }
 
     #[test]
     fn real_spectrum_mirrors_above_nyquist() {
-        let c = [1.0, 0.0, 2.0, 3.0, 4.0, 5.0, 6.0, 0.0];
-        assert_eq!(real_spectrum_coef(&c, 1, 6), (2.0, 3.0));
-        assert_eq!(real_spectrum_coef(&c, 3, 8), (6.0, 0.0));
-        assert_eq!(real_spectrum_coef(&c, 5, 8), (6.0, -0.0));
-        assert_eq!(real_spectrum_coef(&c, 7, 8), (2.0, -3.0));
-        assert_eq!(real_spectrum_coef(&c, -1, 8), (2.0, -3.0));
+        crate::test_util::time_limited(|| {
+            let c = [1.0, 0.0, 2.0, 3.0, 4.0, 5.0, 6.0, 0.0];
+            assert_eq!(real_spectrum_coef(&c, 1, 6), (2.0, 3.0));
+            assert_eq!(real_spectrum_coef(&c, 3, 8), (6.0, 0.0));
+            assert_eq!(real_spectrum_coef(&c, 5, 8), (6.0, -0.0));
+            assert_eq!(real_spectrum_coef(&c, 7, 8), (2.0, -3.0));
+            assert_eq!(real_spectrum_coef(&c, -1, 8), (2.0, -3.0));
+        });
     }
 
     #[test]
     fn bands_grow_and_keep_their_values() {
-        let mut b = BandCoefs::default();
-        b.reserve(10, 12);
-        assert_eq!((b.lo, b.hi), (10, 12));
-        b.data[0] = 1.0;
-        b.reserve(12, 13);
-        assert_eq!((b.lo, b.hi), (10, 14));
-        b.reserve(8, 9);
-        assert_eq!((b.lo, b.hi), (6, 14));
-        assert_eq!(b.data[2 * 4], 1.0);
-        b.reserve(7, 13);
-        assert_eq!((b.lo, b.hi), (6, 14));
-        b.reserve(5, 13);
-        assert_eq!((b.lo, b.hi), (-2, 14));
-        assert_eq!(b.data[2 * 12], 1.0);
+        crate::test_util::time_limited(|| {
+            let mut b = BandCoefs::default();
+            b.reserve(10, 12);
+            assert_eq!((b.lo, b.hi), (10, 12));
+            b.data[0] = 1.0;
+            b.reserve(12, 13);
+            assert_eq!((b.lo, b.hi), (10, 14));
+            b.reserve(8, 9);
+            assert_eq!((b.lo, b.hi), (6, 14));
+            assert_eq!(b.data[2 * 4], 1.0);
+            b.reserve(7, 13);
+            assert_eq!((b.lo, b.hi), (6, 14));
+            b.reserve(5, 13);
+            assert_eq!((b.lo, b.hi), (-2, 14));
+            assert_eq!(b.data[2 * 12], 1.0);
+        });
     }
 }

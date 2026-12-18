@@ -14,6 +14,10 @@
 #
 # log_peaks.txt: the peaks of log_peaks_cases.c's generated spectra.
 #
+# geometry.txt: per randomized case of geometry_cases.c, an FNV-1a 64 hash
+# of its output and its first line. rust/olaf/src/geometry/cases.rs prints
+# the same text; `./gc N` in a scratch build shows a case in full.
+#
 # Needs gcc, ffmpeg and python3.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -70,4 +74,15 @@ for preset in olaf gabor-pair gabor-triplet robust; do
 done
 gcc -O2 -std=gnu11 -I"$S" "$here/log_peaks_cases.c" "$S/olaf_log_peaks.c" -lm -o lp
 ./lp >"$out/log_peaks.txt"
+gcc -O2 -std=gnu11 -DOLAF_INSPECTOR -I"$S" -I"$V/c-algorithms" "$here/geometry_cases.c" \
+	"$S"/olaf_{geometry,fp_extractor,ep_extractor,config,max_filter_perceptual_van_herk}.c -lm -o gc
+./gc 20 | python3 -I -c '
+import sys
+cases = sys.stdin.read().split("case ")[1:]
+for c in cases:
+    c = "case " + c
+    h = 0xcbf29ce484222325
+    for b in c.encode():
+        h = ((h ^ b) * 0x100000001b3) & 0xffffffffffffffff
+    print("%016x %s" % (h, c.split("\n")[0]))' >"$out/geometry.txt"
 echo "recorded in $out"

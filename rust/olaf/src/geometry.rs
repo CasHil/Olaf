@@ -1201,6 +1201,8 @@ impl Alignment {
 }
 
 #[cfg(test)]
+mod cases;
+#[cfg(test)]
 mod upstream_tests;
 
 #[cfg(test)]
@@ -1210,75 +1212,79 @@ mod tests {
 
     #[test]
     fn triplets_round_trip() {
-        let t = Triplet {
-            a: 100,
-            b: 130,
-            c: 90,
-            middle: 20,
-            span: 50,
-        };
-        let key = t.encode().unwrap();
-        let d = Triplet::decode(key).unwrap();
-        assert_eq!((d.a, d.b, d.c, d.span), (100, 130, 90, 50));
-        assert_eq!(d.middle, 20);
-        assert_eq!(key >> 47, 0);
-        for bad in [
-            Triplet { a: -1, ..t },
-            Triplet { b: 512, ..t },
-            Triplet { c: 600, ..t },
-            Triplet { middle: 0, ..t },
-            Triplet { middle: 50, ..t },
-            Triplet {
-                span: 1024,
-                middle: 5,
-                ..t
-            },
-        ] {
-            assert!(bad.encode().is_none(), "{bad:?}");
-        }
-        assert!(Triplet::decode(1 << 47).is_none());
-        assert!(Triplet::decode(key ^ (1 << 26)).is_none(), "odd d + e");
-        assert!(Triplet::decode((key & !(127 << 19)) | (65 << 19)).is_none());
-        assert!(Triplet::decode((key & !1023) | 1).is_none());
-        // Long spans may round the ratio onto an endpoint.
-        let long = Triplet {
-            a: 0,
-            b: 5,
-            c: 9,
-            middle: 1,
-            span: 1000,
-        };
-        assert_eq!(Triplet::decode(long.encode().unwrap()).unwrap().middle, 1);
-        let high = Triplet {
-            a: 0,
-            b: 5,
-            c: 9,
-            middle: 999,
-            span: 1000,
-        };
-        assert_eq!(Triplet::decode(high.encode().unwrap()).unwrap().middle, 999);
+        crate::test_util::time_limited(|| {
+            let t = Triplet {
+                a: 100,
+                b: 130,
+                c: 90,
+                middle: 20,
+                span: 50,
+            };
+            let key = t.encode().unwrap();
+            let d = Triplet::decode(key).unwrap();
+            assert_eq!((d.a, d.b, d.c, d.span), (100, 130, 90, 50));
+            assert_eq!(d.middle, 20);
+            assert_eq!(key >> 47, 0);
+            for bad in [
+                Triplet { a: -1, ..t },
+                Triplet { b: 512, ..t },
+                Triplet { c: 600, ..t },
+                Triplet { middle: 0, ..t },
+                Triplet { middle: 50, ..t },
+                Triplet {
+                    span: 1024,
+                    middle: 5,
+                    ..t
+                },
+            ] {
+                assert!(bad.encode().is_none(), "{bad:?}");
+            }
+            assert!(Triplet::decode(1 << 47).is_none());
+            assert!(Triplet::decode(key ^ (1 << 26)).is_none(), "odd d + e");
+            assert!(Triplet::decode((key & !(127 << 19)) | (65 << 19)).is_none());
+            assert!(Triplet::decode((key & !1023) | 1).is_none());
+            // Long spans may round the ratio onto an endpoint.
+            let long = Triplet {
+                a: 0,
+                b: 5,
+                c: 9,
+                middle: 1,
+                span: 1000,
+            };
+            assert_eq!(Triplet::decode(long.encode().unwrap()).unwrap().middle, 1);
+            let high = Triplet {
+                a: 0,
+                b: 5,
+                c: 9,
+                middle: 999,
+                span: 1000,
+            };
+            assert_eq!(Triplet::decode(high.encode().unwrap()).unwrap().middle, 999);
+        });
     }
 
     #[test]
     fn offer_keeps_the_best_distinct_keys() {
-        let mut top = [Candidate::default(); 3];
-        let c = |rank, key| Candidate {
-            rank,
-            key,
-            middle: 0,
-            end: 0,
-        };
-        offer(&mut top, c(1.0, 1));
-        offer(&mut top, c(3.0, 2));
-        offer(&mut top, c(2.0, 3));
-        offer(&mut top, c(2.0, 4));
-        assert_eq!(top.map(|t| t.key), [2, 3, 4]);
-        offer(&mut top, c(5.0, 4));
-        assert_eq!(top.map(|t| t.key), [4, 2, 3]);
-        offer(&mut top, c(1.0, 2));
-        assert_eq!(top.map(|t| t.key), [4, 2, 3]);
-        offer(&mut top, c(0.5, 9));
-        assert_eq!(top.map(|t| t.key), [4, 2, 3]);
+        crate::test_util::time_limited(|| {
+            let mut top = [Candidate::default(); 3];
+            let c = |rank, key| Candidate {
+                rank,
+                key,
+                middle: 0,
+                end: 0,
+            };
+            offer(&mut top, c(1.0, 1));
+            offer(&mut top, c(3.0, 2));
+            offer(&mut top, c(2.0, 3));
+            offer(&mut top, c(2.0, 4));
+            assert_eq!(top.map(|t| t.key), [2, 3, 4]);
+            offer(&mut top, c(5.0, 4));
+            assert_eq!(top.map(|t| t.key), [4, 2, 3]);
+            offer(&mut top, c(1.0, 2));
+            assert_eq!(top.map(|t| t.key), [4, 2, 3]);
+            offer(&mut top, c(0.5, 9));
+            assert_eq!(top.map(|t| t.key), [4, 2, 3]);
+        });
     }
 
     fn collect(g: &mut Geometry, peaks: &[(i64, i32, f32)]) -> Vec<(u64, u32, Vec<Point>)> {
@@ -1297,57 +1303,61 @@ mod tests {
 
     #[test]
     fn pairs_and_triplets_follow_the_layouts() {
-        let peaks = [
-            (0, 10, 1.0),
-            (5, 20, 2.0),
-            (12, 15, 3.0),
-            (12, 15, 9.0),
-            (100, 30, 1.0),
-        ];
-        let pairs = collect(&mut Geometry::new(PAIR, 24).unwrap(), &peaks);
-        // Keys printed by the C build for the same peaks.
-        assert_eq!(
-            pairs.iter().map(|p| (p.0, p.1)).collect::<Vec<_>>(),
-            [(11_015_180, 0), (11_020_293, 0), (21_490_695, 5)]
-        );
-        assert_eq!(
-            pairs[0].2,
-            vec![Point { frame: 0, bin: 10 }, Point { frame: 12, bin: 15 }]
-        );
-        let triplets = collect(&mut Geometry::new(TRIPLET, 24).unwrap(), &peaks);
-        assert_eq!(triplets.len(), 1);
-        assert_eq!((triplets[0].0, triplets[0].1), (276_914_572, 0));
-        assert_eq!(triplets[0].2.len(), 3);
-        let invariant = collect(&mut Geometry::invariant(24, 2).unwrap(), &peaks);
-        assert_eq!(invariant[0].0, 71_125_679_220_748);
-        let t = Triplet::decode(invariant[0].0).unwrap();
-        assert_eq!((t.a, t.b, t.c, t.middle, t.span), (10, 20, 15, 5, 12));
-        assert!(Geometry::invariant(24, 0).is_none());
-        assert!(Geometry::invariant(24, 11).is_none());
-        assert!(Geometry::new(5, 24).is_none());
-        assert!(Geometry::new(PAIR, 0).is_none());
+        crate::test_util::time_limited(|| {
+            let peaks = [
+                (0, 10, 1.0),
+                (5, 20, 2.0),
+                (12, 15, 3.0),
+                (12, 15, 9.0),
+                (100, 30, 1.0),
+            ];
+            let pairs = collect(&mut Geometry::new(PAIR, 24).unwrap(), &peaks);
+            // Keys printed by the C build for the same peaks.
+            assert_eq!(
+                pairs.iter().map(|p| (p.0, p.1)).collect::<Vec<_>>(),
+                [(11_015_180, 0), (11_020_293, 0), (21_490_695, 5)]
+            );
+            assert_eq!(
+                pairs[0].2,
+                vec![Point { frame: 0, bin: 10 }, Point { frame: 12, bin: 15 }]
+            );
+            let triplets = collect(&mut Geometry::new(TRIPLET, 24).unwrap(), &peaks);
+            assert_eq!(triplets.len(), 1);
+            assert_eq!((triplets[0].0, triplets[0].1), (276_914_572, 0));
+            assert_eq!(triplets[0].2.len(), 3);
+            let invariant = collect(&mut Geometry::invariant(24, 2).unwrap(), &peaks);
+            assert_eq!(invariant[0].0, 71_125_679_220_748);
+            let t = Triplet::decode(invariant[0].0).unwrap();
+            assert_eq!((t.a, t.b, t.c, t.middle, t.span), (10, 20, 15, 5, 12));
+            assert!(Geometry::invariant(24, 0).is_none());
+            assert!(Geometry::invariant(24, 11).is_none());
+            assert!(Geometry::new(5, 24).is_none());
+            assert!(Geometry::new(PAIR, 0).is_none());
+        });
     }
 
     #[test]
     fn peaks_are_validated() {
-        let mut g = Geometry::new(PAIR, 24).unwrap();
-        let mut emit = |_: u64, _: u32, _: &[Point]| true;
-        assert!(!g.peak(-1, 1, 1.0, &mut emit));
-        assert!(!g.peak(1 << 33, 1, 1.0, &mut emit));
-        assert!(!g.peak(0, 512, 1.0, &mut emit));
-        assert!(!g.peak(0, 1, 0.0, &mut emit));
-        assert!(!g.peak(0, 1, f32::NAN, &mut emit));
-        assert!(g.peak(5, 1, 1.0, &mut emit));
-        assert!(!g.peak(4, 1, 1.0, &mut emit));
-        for bin in 0..511 {
-            assert!(g.peak(6, bin, 1.0, &mut emit));
-        }
-        assert!(!g.peak(6, 511, 1.0, &mut emit), "at most 512 pending peaks");
-        let mut g = Geometry::new(PAIR, 24).unwrap();
-        assert!(g.peak(0, 10, 1.0, &mut emit) && g.peak(12, 15, 1.0, &mut emit));
-        let mut stop = |_: u64, _: u32, _: &[Point]| false;
-        assert!(!g.peak(200, 1, 1.0, &mut stop));
-        assert!(!g.peak(201, 1, 1.0, &mut emit), "closed");
+        crate::test_util::time_limited(|| {
+            let mut g = Geometry::new(PAIR, 24).unwrap();
+            let mut emit = |_: u64, _: u32, _: &[Point]| true;
+            assert!(!g.peak(-1, 1, 1.0, &mut emit));
+            assert!(!g.peak(1 << 33, 1, 1.0, &mut emit));
+            assert!(!g.peak(0, 512, 1.0, &mut emit));
+            assert!(!g.peak(0, 1, 0.0, &mut emit));
+            assert!(!g.peak(0, 1, f32::NAN, &mut emit));
+            assert!(g.peak(5, 1, 1.0, &mut emit));
+            assert!(!g.peak(4, 1, 1.0, &mut emit));
+            for bin in 0..511 {
+                assert!(g.peak(6, bin, 1.0, &mut emit));
+            }
+            assert!(!g.peak(6, 511, 1.0, &mut emit), "at most 512 pending peaks");
+            let mut g = Geometry::new(PAIR, 24).unwrap();
+            assert!(g.peak(0, 10, 1.0, &mut emit) && g.peak(12, 15, 1.0, &mut emit));
+            let mut stop = |_: u64, _: u32, _: &[Point]| false;
+            assert!(!g.peak(200, 1, 1.0, &mut stop));
+            assert!(!g.peak(201, 1, 1.0, &mut emit), "closed");
+        });
     }
 
     /// An in-memory index for tests.
@@ -1422,115 +1432,121 @@ mod tests {
 
     #[test]
     fn aligns_a_stretched_and_shifted_query() {
-        for (strategy, stretch, shift) in [
-            (INVARIANT, 1.05, 2),
-            (INVARIANT, 1.0, 0),
-            (TRIPLET, 1.0, 0),
-            (PAIR, 1.0, 0),
-        ] {
-            let (refs, query) = synthetic(strategy, stretch, shift, 1000);
-            let mut db = reference(strategy, &refs, 7);
-            for lookup in [
-                Lookup::Broad,
-                Lookup::Adaptive,
-                Lookup::Bounded,
-                Lookup::ExactGeometry,
-                Lookup::RatioWindow,
-                Lookup::AnchorWindow,
+        crate::test_util::time_limited(|| {
+            for (strategy, stretch, shift) in [
+                (INVARIANT, 1.05, 2),
+                (INVARIANT, 1.0, 0),
+                (TRIPLET, 1.0, 0),
+                (PAIR, 1.0, 0),
             ] {
-                let mut a =
-                    Alignment::new(strategy, if strategy == INVARIANT { 36 } else { 24 }, 5)
-                        .unwrap();
-                if strategy == INVARIANT {
-                    assert!(a.set_lookup(lookup));
-                } else {
-                    assert!(!a.set_lookup(lookup));
-                }
-                for (i, &(k, f)) in query.iter().enumerate() {
-                    assert!(a.add_traced(&mut db, k, f, i as u32));
-                }
-                let mut out = [AlignmentResult::default(); 3];
-                let n = a.results(&mut out);
-                assert_eq!(n, 1, "{strategy} {lookup:?}");
-                let r = out[0];
-                assert_eq!(r.id, 7);
-                assert!(r.count > 20, "{strategy} {lookup:?} {r:?}");
-                assert!(
-                    (r.offset - 1000.0).abs() < 8.0,
-                    "{strategy} {lookup:?} {r:?}"
-                );
-                assert!((r.time_factor - 1.0 / stretch).abs() < 0.01, "{r:?}");
-                if strategy == INVARIANT {
+                let (refs, query) = synthetic(strategy, stretch, shift, 1000);
+                let mut db = reference(strategy, &refs, 7);
+                for lookup in [
+                    Lookup::Broad,
+                    Lookup::Adaptive,
+                    Lookup::Bounded,
+                    Lookup::ExactGeometry,
+                    Lookup::RatioWindow,
+                    Lookup::AnchorWindow,
+                ] {
+                    let mut a =
+                        Alignment::new(strategy, if strategy == INVARIANT { 36 } else { 24 }, 5)
+                            .unwrap();
+                    if strategy == INVARIANT {
+                        assert!(a.set_lookup(lookup));
+                    } else {
+                        assert!(!a.set_lookup(lookup));
+                    }
+                    for (i, &(k, f)) in query.iter().enumerate() {
+                        assert!(a.add_traced(&mut db, k, f, i as u32));
+                    }
+                    let mut out = [AlignmentResult::default(); 3];
+                    let n = a.results(&mut out);
+                    assert_eq!(n, 1, "{strategy} {lookup:?}");
+                    let r = out[0];
+                    assert_eq!(r.id, 7);
+                    assert!(r.count > 20, "{strategy} {lookup:?} {r:?}");
                     assert!(
-                        (r.pitch_factor - (f64::from(shift) / 36.0).exp2()).abs() < 1e-9,
-                        "{r:?}"
+                        (r.offset - 1000.0).abs() < 8.0,
+                        "{strategy} {lookup:?} {r:?}"
                     );
-                }
-                let mut votes = 0;
-                a.evidence(&r, &mut |_, _, _| votes += 1);
-                assert_eq!(votes, r.count, "{strategy} {lookup:?}");
-                assert!(a.stats().scans > 0 && a.stats().hits > 0);
-                if strategy != INVARIANT {
-                    break;
+                    assert!((r.time_factor - 1.0 / stretch).abs() < 0.01, "{r:?}");
+                    if strategy == INVARIANT {
+                        assert!(
+                            (r.pitch_factor - (f64::from(shift) / 36.0).exp2()).abs() < 1e-9,
+                            "{r:?}"
+                        );
+                    }
+                    let mut votes = 0;
+                    a.evidence(&r, &mut |_, _, _| votes += 1);
+                    assert_eq!(votes, r.count, "{strategy} {lookup:?}");
+                    assert!(a.stats().scans > 0 && a.stats().hits > 0);
+                    if strategy != INVARIANT {
+                        break;
+                    }
                 }
             }
-        }
+        });
     }
 
     #[test]
     fn alignment_rejects_bad_input() {
-        assert!(Alignment::new(1, 24, 5).is_none());
-        assert!(Alignment::new(PAIR, 24, -1).is_none());
-        let mut db = Table(Vec::new());
-        let mut a = Alignment::new(INVARIANT, 36, 5).unwrap();
-        assert!(a.add(
-            &mut db,
-            Triplet {
-                a: 1,
-                b: 2,
-                c: 3,
-                middle: 4,
-                span: 9
-            }
-            .encode()
-            .unwrap(),
-            10
-        ));
-        assert!(!a.set_lookup(Lookup::Adaptive), "after the first key");
-        assert!(!a.add(&mut db, 0, 11), "invalid triplet");
-        assert!(!a.add(&mut db, 0, 9), "out of order");
-        let mut out = [AlignmentResult::default(); 2];
-        assert_eq!(a.results(&mut out), 0);
-        assert_eq!(a.results_timed(&mut out, 0.0, 6), 0);
-        assert_eq!(a.results_timed(&mut out, f64::NAN, 6), 0);
-        assert_eq!(a.results_timed(&mut [], 0.008, 6), 0);
+        crate::test_util::time_limited(|| {
+            assert!(Alignment::new(1, 24, 5).is_none());
+            assert!(Alignment::new(PAIR, 24, -1).is_none());
+            let mut db = Table(Vec::new());
+            let mut a = Alignment::new(INVARIANT, 36, 5).unwrap();
+            assert!(a.add(
+                &mut db,
+                Triplet {
+                    a: 1,
+                    b: 2,
+                    c: 3,
+                    middle: 4,
+                    span: 9
+                }
+                .encode()
+                .unwrap(),
+                10
+            ));
+            assert!(!a.set_lookup(Lookup::Adaptive), "after the first key");
+            assert!(!a.add(&mut db, 0, 11), "invalid triplet");
+            assert!(!a.add(&mut db, 0, 9), "out of order");
+            let mut out = [AlignmentResult::default(); 2];
+            assert_eq!(a.results(&mut out), 0);
+            assert_eq!(a.results_timed(&mut out, 0.0, 6), 0);
+            assert_eq!(a.results_timed(&mut out, f64::NAN, 6), 0);
+            assert_eq!(a.results_timed(&mut [], 0.008, 6), 0);
+        });
     }
 
     #[test]
     fn medians_and_ordering() {
-        assert_eq!(median(&mut [3.0, 1.0, 2.0]), 2.0);
-        assert_eq!(median(&mut [4.0, 1.0, 2.0, 3.0]), 2.5);
-        let a = AlignmentResult {
-            score: 2.0,
-            count: 1,
-            id: 5,
-            ..AlignmentResult::default()
-        };
-        let b = AlignmentResult {
-            score: 1.0,
-            count: 9,
-            id: 1,
-            ..AlignmentResult::default()
-        };
-        assert!(better(&a, &b) && !better(&b, &a));
-        let c = AlignmentResult {
-            score: 2.0,
-            count: 2,
-            id: 9,
-            ..a
-        };
-        assert!(better(&c, &a));
-        let d = AlignmentResult { id: 4, ..a };
-        assert!(better(&d, &a));
+        crate::test_util::time_limited(|| {
+            assert_eq!(median(&mut [3.0, 1.0, 2.0]), 2.0);
+            assert_eq!(median(&mut [4.0, 1.0, 2.0, 3.0]), 2.5);
+            let a = AlignmentResult {
+                score: 2.0,
+                count: 1,
+                id: 5,
+                ..AlignmentResult::default()
+            };
+            let b = AlignmentResult {
+                score: 1.0,
+                count: 9,
+                id: 1,
+                ..AlignmentResult::default()
+            };
+            assert!(better(&a, &b) && !better(&b, &a));
+            let c = AlignmentResult {
+                score: 2.0,
+                count: 2,
+                id: 9,
+                ..a
+            };
+            assert!(better(&c, &a));
+            let d = AlignmentResult { id: 4, ..a };
+            assert!(better(&d, &a));
+        });
     }
 }

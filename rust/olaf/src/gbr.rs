@@ -302,52 +302,60 @@ mod tests {
 
     #[test]
     fn erfc_inv_inverts_erfc() {
-        for y in [1e-5, 0.5e-5, 0.4e-5, 0.01, 0.5, 1.5] {
-            let x = erfc_inv(y);
-            assert!((m::erfc(x) - y).abs() < 1e-6 * y.max(1e-3), "{y}");
-        }
-        assert!(erfc_inv(1.5) < 0.0);
+        crate::test_util::time_limited(|| {
+            for y in [1e-5, 0.5e-5, 0.4e-5, 0.01, 0.5, 1.5] {
+                let x = erfc_inv(y);
+                assert!((m::erfc(x) - y).abs() < 1e-6 * y.max(1e-3), "{y}");
+            }
+            assert!(erfc_inv(1.5) < 0.0);
+        });
     }
 
     #[test]
     fn edges_saturate() {
-        assert_eq!(gaussian_edge(1.0, -20.0), 0.0);
-        assert_eq!(gaussian_edge(1.0, 20.0), 1.0);
-        assert_eq!(gaussian_edge(1.0, 0.0), 0.5);
-        assert!(gaussian_edge(1.0, 3.0) < 1.0 && gaussian_edge(1.0, 3.0) > 0.998);
-        assert!(gaussian_edge(1.0, -3.0) > 0.0 && gaussian_edge(1.0, -3.0) < 0.002);
+        crate::test_util::time_limited(|| {
+            assert_eq!(gaussian_edge(1.0, -20.0), 0.0);
+            assert_eq!(gaussian_edge(1.0, 20.0), 1.0);
+            assert_eq!(gaussian_edge(1.0, 0.0), 0.5);
+            assert!(gaussian_edge(1.0, 3.0) < 1.0 && gaussian_edge(1.0, 3.0) > 0.998);
+            assert!(gaussian_edge(1.0, -3.0) > 0.0 && gaussian_edge(1.0, -3.0) < 0.002);
+        });
     }
 
     #[test]
     fn kernels() {
-        assert_eq!(eval_kernel(false, 0.1, 0.01, 0.1), 1.0);
-        assert!((eval_kernel(true, 0.1, 0.01, 0.0) - 1.0).abs() < 1e-9);
-        assert!(eval_kernel(true, 0.1, 0.01, 0.2) < 1e-9);
-        assert_eq!(sane_fmod(-0.25, 1.0), 0.75);
-        assert_eq!(sane_fmod(0.25, 1.0), 0.25);
+        crate::test_util::time_limited(|| {
+            assert_eq!(eval_kernel(false, 0.1, 0.01, 0.1), 1.0);
+            assert!((eval_kernel(true, 0.1, 0.01, 0.0) - 1.0).abs() < 1e-9);
+            assert!(eval_kernel(true, 0.1, 0.01, 0.2) < 1e-9);
+            assert_eq!(sane_fmod(-0.25, 1.0), 0.75);
+            assert_eq!(sane_fmod(0.25, 1.0), 0.25);
+        });
     }
 
     #[test]
     fn scale_matches_c() {
-        // gbr_log_fq_scale_init(24, 100/16000, 440/16000), printed by C.
-        let s = Scale::new(24.0, 100.0 / 16000.0, 440.0 / 16000.0).unwrap();
-        assert_eq!(s.n_bandpass_bands_total, 153);
-        assert_eq!(s.ffref_gbno, 100);
-        assert!((s.bandpass_band_ff(f64::from(s.ffref_gbno)) * 16000.0 - 440.0).abs() < 1e-9);
-        assert!(s.octaves_repeat());
-        assert!(!Scale::new(5.5, 0.01, 0.1).unwrap().octaves_repeat());
-        assert!(!Scale::new(5.0, 0.01, 0.1).unwrap().octaves_repeat());
-        for bad in [
-            (0.5, 0.01, 0.1),
-            (4097.0, 0.01, 0.1),
-            (24.0, 0.5, 0.1),
-            (24.0, 0.01, 0.0),
-            (24.0, 1e-9, 0.1),
-            (f64::NAN, 0.01, 0.1),
-            (24.0, f64::INFINITY, 0.1),
-            (24.0, 0.01, f64::NAN),
-        ] {
-            assert!(Scale::new(bad.0, bad.1, bad.2).is_none(), "{bad:?}");
-        }
+        crate::test_util::time_limited(|| {
+            // gbr_log_fq_scale_init(24, 100/16000, 440/16000), printed by C.
+            let s = Scale::new(24.0, 100.0 / 16000.0, 440.0 / 16000.0).unwrap();
+            assert_eq!(s.n_bandpass_bands_total, 153);
+            assert_eq!(s.ffref_gbno, 100);
+            assert!((s.bandpass_band_ff(f64::from(s.ffref_gbno)) * 16000.0 - 440.0).abs() < 1e-9);
+            assert!(s.octaves_repeat());
+            assert!(!Scale::new(5.5, 0.01, 0.1).unwrap().octaves_repeat());
+            assert!(!Scale::new(5.0, 0.01, 0.1).unwrap().octaves_repeat());
+            for bad in [
+                (0.5, 0.01, 0.1),
+                (4097.0, 0.01, 0.1),
+                (24.0, 0.5, 0.1),
+                (24.0, 0.01, 0.0),
+                (24.0, 1e-9, 0.1),
+                (f64::NAN, 0.01, 0.1),
+                (24.0, f64::INFINITY, 0.1),
+                (24.0, 0.01, f64::NAN),
+            ] {
+                assert!(Scale::new(bad.0, bad.1, bad.2).is_none(), "{bad:?}");
+            }
+        });
     }
 }

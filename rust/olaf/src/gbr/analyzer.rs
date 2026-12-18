@@ -459,22 +459,26 @@ mod tests {
 
     #[test]
     fn powers_of_two() {
-        assert_eq!(next_power_of_two(1), 1);
-        assert_eq!(next_power_of_two(5), 8);
-        assert_eq!(next_power_of_two(64), 64);
-        assert_eq!(next_power_of_two(65), 128);
-        assert_eq!(next_power_of_two(1 << 20), 1 << 20);
+        crate::test_util::time_limited(|| {
+            assert_eq!(next_power_of_two(1), 1);
+            assert_eq!(next_power_of_two(5), 8);
+            assert_eq!(next_power_of_two(64), 64);
+            assert_eq!(next_power_of_two(65), 128);
+            assert_eq!(next_power_of_two(1 << 20), 1 << 20);
+        });
     }
 
     #[test]
     fn caches_one_fft_per_size() {
-        let mut list = Vec::new();
-        assert_eq!(cache(&mut list, 64, Transform::Real), Some(0));
-        assert_eq!(cache(&mut list, 128, Transform::Real), Some(1));
-        assert_eq!(cache(&mut list, 64, Transform::Real), Some(0));
-        assert_eq!(cache(&mut list, 16, Transform::Real), None);
-        assert_eq!(cache(&mut list, 16, Transform::Complex), Some(2));
-        assert_eq!(cache(&mut list, 0, Transform::Complex), None);
-        assert_eq!(list.len(), 3);
+        crate::test_util::time_limited(|| {
+            let mut list = Vec::new();
+            assert_eq!(cache(&mut list, 64, Transform::Real), Some(0));
+            assert_eq!(cache(&mut list, 128, Transform::Real), Some(1));
+            assert_eq!(cache(&mut list, 64, Transform::Real), Some(0));
+            assert_eq!(cache(&mut list, 16, Transform::Real), None);
+            assert_eq!(cache(&mut list, 16, Transform::Complex), Some(2));
+            assert_eq!(cache(&mut list, 0, Transform::Complex), None);
+            assert_eq!(list.len(), 3);
+        });
     }
 }

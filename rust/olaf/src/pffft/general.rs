@@ -626,33 +626,31 @@ fn radb4<L: Lane>(
 }
 
 fn passf2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32], fsign: f32) {
+    // Plans put their only factor 2 first, so this pass sees l1 = 1 and
+    // C's loop over l1 runs once.
+    debug_assert_eq!(l1, 1);
     let l1ido = l1 * ido;
     assert!(cc.len() >= 2 * l1ido && ch.len() >= 2 * l1ido);
     assert!(ido <= 2 || wa1.len() >= ido);
-    let (mut c, mut h) = (0, 0);
-    while h < l1ido {
-        if ido <= 2 {
-            wr!(ch, h, rd!(cc, c) + rd!(cc, c + ido));
-            wr!(ch, h + l1ido, rd!(cc, c) - rd!(cc, c + ido));
-            wr!(ch, h + 1, rd!(cc, c + 1) + rd!(cc, c + ido + 1));
-            wr!(ch, h + l1ido + 1, rd!(cc, c + 1) - rd!(cc, c + ido + 1));
-        } else {
-            let mut i = 0;
-            while i + 1 < ido {
-                let mut tr2 = rd!(cc, c + i) - rd!(cc, c + i + ido);
-                let mut ti2 = rd!(cc, c + i + 1) - rd!(cc, c + i + ido + 1);
-                let wr = L::splat(rd!(wa1, i));
-                let wi = L::splat(fsign) * L::splat(rd!(wa1, i + 1));
-                wr!(ch, h + i, rd!(cc, c + i) + rd!(cc, c + i + ido));
-                wr!(ch, h + i + 1, rd!(cc, c + i + 1) + rd!(cc, c + i + ido + 1));
-                cplx_mul(&mut tr2, &mut ti2, wr, wi);
-                wr!(ch, h + i + l1ido, tr2);
-                wr!(ch, h + i + l1ido + 1, ti2);
-                i += 2;
-            }
-        }
-        h += ido;
-        c += 2 * ido;
+    if ido <= 2 {
+        wr!(ch, 0, rd!(cc, 0) + rd!(cc, ido));
+        wr!(ch, l1ido, rd!(cc, 0) - rd!(cc, ido));
+        wr!(ch, 1, rd!(cc, 1) + rd!(cc, ido + 1));
+        wr!(ch, l1ido + 1, rd!(cc, 1) - rd!(cc, ido + 1));
+        return;
+    }
+    let mut i = 0;
+    while i < ido {
+        let mut tr2 = rd!(cc, i) - rd!(cc, i + ido);
+        let mut ti2 = rd!(cc, i + 1) - rd!(cc, i + ido + 1);
+        let wr = L::splat(rd!(wa1, i));
+        let wi = L::splat(fsign) * L::splat(rd!(wa1, i + 1));
+        wr!(ch, i, rd!(cc, i) + rd!(cc, i + ido));
+        wr!(ch, i + 1, rd!(cc, i + 1) + rd!(cc, i + ido + 1));
+        cplx_mul(&mut tr2, &mut ti2, wr, wi);
+        wr!(ch, i + l1ido, tr2);
+        wr!(ch, i + l1ido + 1, ti2);
+        i += 2;
     }
 }
 
@@ -693,7 +691,7 @@ fn passf4<L: Lane>(
             wr!(ch, h + 3 * l1ido + 1, ti1 - ti4);
         } else {
             let mut i = 0;
-            while i + 1 < ido {
+            while i < ido {
                 let x = |j: usize| rd!(cc, c + i + j);
                 let tr1 = x(0) - x(2 * ido);
                 let tr2 = x(0) + x(2 * ido);
@@ -988,6 +986,9 @@ mod tests {
         crate::test_util::time_limited(|| {
             for n in [16, 32, 64, 128, 256] {
                 check_complex(Setup::new_simd(n, Transform::Complex).unwrap());
+                check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
+            }
+            for n in [1, 2, 4, 8] {
                 check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
             }
         });

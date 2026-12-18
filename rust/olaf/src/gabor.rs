@@ -122,72 +122,74 @@ mod tests {
 
     #[test]
     fn presets_follow_the_desktop_cli() {
-        assert!(GaborConfig::preset("olaf").is_none());
-        let mut c = Config::default_desktop();
-        assert!(GaborConfig::apply_preset("olaf-lite", &mut c).is_none());
-        for (name, strategy, bands, fsf, fst, min_match, magnitude, lookup, index) in [
-            (
-                "gabor-pair",
-                PAIR,
-                24,
-                9,
-                c.filter_size_time,
-                32,
-                0.0001,
-                Lookup::Broad,
-                5,
-            ),
-            (
-                "gabor-triplet",
-                TRIPLET,
-                24,
-                9,
-                c.filter_size_time,
-                32,
-                0.0001,
-                Lookup::Broad,
-                5,
-            ),
-            (
-                "robust",
-                INVARIANT,
-                36,
-                13,
-                32,
-                c.min_match_count,
-                0.000_01,
-                Lookup::Adaptive,
-                2,
-            ),
-        ] {
+        crate::test_util::time_limited(|| {
+            assert!(GaborConfig::preset("olaf").is_none());
             let mut c = Config::default_desktop();
-            let g = GaborConfig::apply_preset(name, &mut c).unwrap();
-            assert_eq!(
-                (g.strategy, g.bands, g.low, g.high, g.reference),
-                (strategy, bands, 100, 4000, 440)
-            );
-            assert_eq!(
-                (g.lookup, g.index_triplets, g.query_triplets, g.candidates),
-                (lookup, index, 5, false)
-            );
-            assert_eq!(g.threshold.to_bits(), f64::from(0.05f32).to_bits());
-            assert_eq!(c.search_range, 5);
-            assert_eq!(
-                (c.filter_size_frequency, c.half_filter_size_frequency),
-                (fsf, fsf / 2),
-                "{name}"
-            );
-            assert_eq!(
-                (c.filter_size_time, c.half_filter_size_time),
-                (fst, fst / 2),
-                "{name}"
-            );
-            assert_eq!(c.min_match_count, min_match, "{name}");
-            assert_eq!(
-                c.min_event_point_magnitude.to_bits(),
-                f32::to_bits(magnitude),
-                "{name}"
-            );
-        }
+            assert!(GaborConfig::apply_preset("olaf-lite", &mut c).is_none());
+            for (name, strategy, bands, fsf, fst, min_match, magnitude, lookup, index) in [
+                (
+                    "gabor-pair",
+                    PAIR,
+                    24,
+                    9,
+                    c.filter_size_time,
+                    32,
+                    0.0001,
+                    Lookup::Broad,
+                    5,
+                ),
+                (
+                    "gabor-triplet",
+                    TRIPLET,
+                    24,
+                    9,
+                    c.filter_size_time,
+                    32,
+                    0.0001,
+                    Lookup::Broad,
+                    5,
+                ),
+                (
+                    "robust",
+                    INVARIANT,
+                    36,
+                    13,
+                    32,
+                    c.min_match_count,
+                    0.000_01,
+                    Lookup::Adaptive,
+                    2,
+                ),
+            ] {
+                let mut c = Config::default_desktop();
+                let g = GaborConfig::apply_preset(name, &mut c).unwrap();
+                assert_eq!(
+                    (g.strategy, g.bands, g.low, g.high, g.reference),
+                    (strategy, bands, 100, 4000, 440)
+                );
+                assert_eq!(
+                    (g.lookup, g.index_triplets, g.query_triplets, g.candidates),
+                    (lookup, index, 5, false)
+                );
+                assert_eq!(g.threshold.to_bits(), f64::from(0.05f32).to_bits());
+                assert_eq!(c.search_range, 5);
+                assert_eq!(
+                    (c.filter_size_frequency, c.half_filter_size_frequency),
+                    (fsf, fsf / 2),
+                    "{name}"
+                );
+                assert_eq!(
+                    (c.filter_size_time, c.half_filter_size_time),
+                    (fst, fst / 2),
+                    "{name}"
+                );
+                assert_eq!(c.min_match_count, min_match, "{name}");
+                assert_eq!(
+                    c.min_event_point_magnitude.to_bits(),
+                    f32::to_bits(magnitude),
+                    "{name}"
+                );
+            }
+        });
     }
 }

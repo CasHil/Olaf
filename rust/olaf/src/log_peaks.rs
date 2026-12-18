@@ -258,58 +258,66 @@ mod tests {
 
     #[test]
     fn finds_isolated_peaks_with_either_filter() {
-        let f = frames(
-            12,
-            60,
-            &[(2, 5, 3.0), (6, 40, 2.0), (6, 42, 1.5), (10, 59, 4.0)],
-        );
-        for width in [3, 5, 35, 41] {
-            let got = run(width, 4, &f);
-            assert!(got.contains(&(2, 5, 3.0)), "{width}: {got:?}");
-            assert!(got.contains(&(6, 40, 2.0)), "{width}");
-            assert!(got.contains(&(10, 59, 4.0)), "{width}");
-            assert_eq!(got.contains(&(6, 42, 1.5)), width < 5, "{width}");
-        }
+        crate::test_util::time_limited(|| {
+            let f = frames(
+                12,
+                60,
+                &[(2, 5, 3.0), (6, 40, 2.0), (6, 42, 1.5), (10, 59, 4.0)],
+            );
+            for width in [3, 5, 35, 41] {
+                let got = run(width, 4, &f);
+                assert!(got.contains(&(2, 5, 3.0)), "{width}: {got:?}");
+                assert!(got.contains(&(6, 40, 2.0)), "{width}");
+                assert!(got.contains(&(10, 59, 4.0)), "{width}");
+                assert_eq!(got.contains(&(6, 42, 1.5)), width < 5, "{width}");
+            }
+        });
     }
 
     #[test]
     fn ties_go_to_the_earliest_frame_and_lowest_bin() {
-        let f = frames(8, 20, &[(3, 7, 2.0), (3, 9, 2.0), (4, 7, 2.0)]);
-        assert_eq!(run(5, 4, &f), vec![(3, 7, 2.0)]);
-        let flat = vec![vec![1.0; 20]; 6];
-        assert!(run(3, 3, &flat).is_empty(), "a plateau has no contrast");
+        crate::test_util::time_limited(|| {
+            let f = frames(8, 20, &[(3, 7, 2.0), (3, 9, 2.0), (4, 7, 2.0)]);
+            assert_eq!(run(5, 4, &f), vec![(3, 7, 2.0)]);
+            let flat = vec![vec![1.0; 20]; 6];
+            assert!(run(3, 3, &flat).is_empty(), "a plateau has no contrast");
+        });
     }
 
     #[test]
     fn validates_input() {
-        assert!(LogPeaks::new(0, 3, 4, 0.0).is_none());
-        assert!(LogPeaks::new(10, 4, 4, 0.0).is_none());
-        assert!(LogPeaks::new(10, 11, 4, 0.0).is_none());
-        assert!(LogPeaks::new(10, 3, 1, 0.0).is_none());
-        assert!(LogPeaks::new(10, 3, 4, -1.0).is_none());
-        assert!(LogPeaks::new(10, 3, 4, f32::NAN).is_none());
-        assert!(LogPeaks::new(10, -1, 4, 0.0).is_none());
-        let mut p = LogPeaks::new(4, 3, 2, 0.0).unwrap();
-        assert!(!p.feed(&[1.0, 2.0], 0, &mut |_, _, _| true));
-        assert!(!p.feed(&[1.0, -2.0, 0.0, 0.0], 0, &mut |_, _, _| true));
-        let mut wide = LogPeaks::new(40, 39, 2, 0.0).unwrap();
-        let mut bad = vec![0.0; 40];
-        bad[30] = f32::INFINITY;
-        assert!(!wide.feed(&bad, 0, &mut |_, _, _| true));
+        crate::test_util::time_limited(|| {
+            assert!(LogPeaks::new(0, 3, 4, 0.0).is_none());
+            assert!(LogPeaks::new(10, 4, 4, 0.0).is_none());
+            assert!(LogPeaks::new(10, 11, 4, 0.0).is_none());
+            assert!(LogPeaks::new(10, 3, 1, 0.0).is_none());
+            assert!(LogPeaks::new(10, 3, 4, -1.0).is_none());
+            assert!(LogPeaks::new(10, 3, 4, f32::NAN).is_none());
+            assert!(LogPeaks::new(10, -1, 4, 0.0).is_none());
+            let mut p = LogPeaks::new(4, 3, 2, 0.0).unwrap();
+            assert!(!p.feed(&[1.0, 2.0], 0, &mut |_, _, _| true));
+            assert!(!p.feed(&[1.0, -2.0, 0.0, 0.0], 0, &mut |_, _, _| true));
+            let mut wide = LogPeaks::new(40, 39, 2, 0.0).unwrap();
+            let mut bad = vec![0.0; 40];
+            bad[30] = f32::INFINITY;
+            assert!(!wide.feed(&bad, 0, &mut |_, _, _| true));
+        });
     }
 
     #[test]
     fn a_stopping_callback_closes_the_detector() {
-        let f = frames(6, 10, &[(1, 3, 2.0), (2, 8, 2.0)]);
-        let mut p = LogPeaks::new(10, 3, 2, 0.5).unwrap();
-        let mut stopped = false;
-        for (t, x) in f.iter().enumerate() {
-            if !p.feed(x, t as i64, &mut |_, _, _| false) {
-                stopped = true;
-                break;
+        crate::test_util::time_limited(|| {
+            let f = frames(6, 10, &[(1, 3, 2.0), (2, 8, 2.0)]);
+            let mut p = LogPeaks::new(10, 3, 2, 0.5).unwrap();
+            let mut stopped = false;
+            for (t, x) in f.iter().enumerate() {
+                if !p.feed(x, t as i64, &mut |_, _, _| false) {
+                    stopped = true;
+                    break;
+                }
             }
-        }
-        assert!(stopped);
-        assert!(!p.flush(&mut |_, _, _| true));
+            assert!(stopped);
+            assert!(!p.flush(&mut |_, _, _| true));
+        });
     }
 }

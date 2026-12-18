@@ -198,55 +198,63 @@ mod tests {
 
     #[test]
     fn rejects_bad_settings() {
-        assert!(Frontend::new(0, 128, 24.0, 100.0, 4000.0, 440.0, false).is_none());
-        assert!(Frontend::new(16000, 0, 24.0, 100.0, 4000.0, 440.0, false).is_none());
-        assert!(Frontend::new(16000, 128, 24.0, 0.0, 4000.0, 440.0, false).is_none());
-        assert!(Frontend::new(16000, 128, 24.0, 400.0, 300.0, 440.0, false).is_none());
-        assert!(Frontend::new(16000, 128, 24.0, 100.0, 8000.0, 440.0, false).is_none());
-        assert!(
-            Frontend::new(16000, 128, 24.0, 101.0, 102.0, 440.0, false).is_none(),
-            "no band in range"
-        );
+        crate::test_util::time_limited(|| {
+            assert!(Frontend::new(0, 128, 24.0, 100.0, 4000.0, 440.0, false).is_none());
+            assert!(Frontend::new(16000, 0, 24.0, 100.0, 4000.0, 440.0, false).is_none());
+            assert!(Frontend::new(16000, 128, 24.0, 0.0, 4000.0, 440.0, false).is_none());
+            assert!(Frontend::new(16000, 128, 24.0, 400.0, 300.0, 440.0, false).is_none());
+            assert!(Frontend::new(16000, 128, 24.0, 100.0, 8000.0, 440.0, false).is_none());
+            assert!(
+                Frontend::new(16000, 128, 24.0, 101.0, 102.0, 440.0, false).is_none(),
+                "no band in range"
+            );
+        });
     }
 
     #[test]
     fn axis_ascends_within_limits() {
-        let f = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
-        let hz = f.frequencies();
-        assert!(hz.windows(2).all(|w| w[0] < w[1]));
-        assert!(hz[0] >= 100.0 && *hz.last().unwrap() <= 4000.0);
-        assert!(hz.iter().any(|&h| (h - 440.0).abs() < 1e-9));
-        assert_eq!(f.bin_count(), hz.len());
+        crate::test_util::time_limited(|| {
+            let f = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
+            let hz = f.frequencies();
+            assert!(hz.windows(2).all(|w| w[0] < w[1]));
+            assert!(hz[0] >= 100.0 && *hz.last().unwrap() <= 4000.0);
+            assert!(hz.iter().any(|&h| (h - 440.0).abs() < 1e-9));
+            assert_eq!(f.bin_count(), hz.len());
+        });
     }
 
     #[test]
     fn power_squares_amplitude_and_flush_ends_input() {
-        let tone: Vec<f32> = (0..40000)
-            .map(|i| (f64::from(i) * 2.0 * core::f64::consts::PI * 440.0 / 16000.0).sin() as f32)
-            .collect();
-        let mut a = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, true).unwrap();
-        let mut p = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
-        for f in [&mut a, &mut p] {
-            assert!(f.feed(&tone) && f.feed(&[]) && f.flush() && f.flush());
-            assert!(!f.feed(&[0.0]) && f.failed() && !f.flush());
-        }
-        let mut a = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, true).unwrap();
-        assert!(a.feed(&tone) && a.flush());
-        assert!(p.next().is_none());
-        let mut p = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
-        assert!(p.feed(&tone) && p.flush());
-        let mut n = 0;
-        while let Some(fa) = a.next() {
-            let (index, time, amp) = (fa.frame_index, fa.sample_time, fa.power.to_vec());
-            let fp = p.next().unwrap();
-            assert_eq!((fp.frame_index, fp.sample_time), (index, time));
-            assert_eq!(time, index * 128);
-            for (x, y) in amp.iter().zip(fp.power) {
-                assert_eq!(x * x, *y);
+        crate::test_util::time_limited(|| {
+            let tone: Vec<f32> = (0..40000)
+                .map(|i| {
+                    (f64::from(i) * 2.0 * core::f64::consts::PI * 440.0 / 16000.0).sin() as f32
+                })
+                .collect();
+            let mut a = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, true).unwrap();
+            let mut p = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
+            for f in [&mut a, &mut p] {
+                assert!(f.feed(&tone) && f.feed(&[]) && f.flush() && f.flush());
+                assert!(!f.feed(&[0.0]) && f.failed() && !f.flush());
             }
-            n += 1;
-        }
-        assert_eq!(n, 40000 / 128 + 1);
-        assert!(p.next().is_none() && !a.failed());
+            let mut a = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, true).unwrap();
+            assert!(a.feed(&tone) && a.flush());
+            assert!(p.next().is_none());
+            let mut p = Frontend::new(16000, 128, 24.0, 100.0, 4000.0, 440.0, false).unwrap();
+            assert!(p.feed(&tone) && p.flush());
+            let mut n = 0;
+            while let Some(fa) = a.next() {
+                let (index, time, amp) = (fa.frame_index, fa.sample_time, fa.power.to_vec());
+                let fp = p.next().unwrap();
+                assert_eq!((fp.frame_index, fp.sample_time), (index, time));
+                assert_eq!(time, index * 128);
+                for (x, y) in amp.iter().zip(fp.power) {
+                    assert_eq!(x * x, *y);
+                }
+                n += 1;
+            }
+            assert_eq!(n, 40000 / 128 + 1);
+            assert!(p.next().is_none() && !a.failed());
+        });
     }
 }
