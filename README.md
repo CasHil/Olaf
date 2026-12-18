@@ -4,7 +4,8 @@ A Rust port of [Olaf](https://github.com/JorenSix/Olaf) (Overly Lightweight Acou
 
 Olaf identifies recordings from short audio excerpts. This repository is an
 **experiment**. It takes Olaf's C core and its small command line tool
-`olaf_c` and rewrites them in Rust. An AI coding agent did the rewrite, with
+`olaf_c` and rewrites them in Rust. An AI coding agent, Claude Code, did the
+rewrite, with
 [rust-anything](https://github.com/erkamyaman/rust-anything) as the
 behavioural safety net. Then the repository measures what the rewrite
 changes. The aim is a port that behaves byte for byte like the original, plus
@@ -31,7 +32,9 @@ original README is kept in [README.upstream.md](README.upstream.md).
 ## How this was built
 
 The Rust code, tests, benchmark scripts and documentation in `rust/` were
-written by an AI coding agent in one working session, on 18 December 2026. The
+written by [Claude Code](https://www.anthropic.com/claude-code), Anthropic's AI
+coding agent (model Claude Opus 5.5), in one working session on 18 December
+2026. The
 repository owner chose the scope and the next steps and decided what to
 merge. The agent:
 
@@ -174,14 +177,29 @@ libsamplerate-js) are credited in [README.upstream.md](README.upstream.md).
 
 ## License
 
-Like Olaf, olaf-rs is available under the
-[GNU Affero General Public License, version 3 or later](LICENSE). It is a
-modified version of Olaf: the Rust port in `rust/` was added in December 2026,
-and the rest of the tree is Olaf as of upstream commit `a2238e7`. Each Rust
-source file carries the AGPL notice with Joren Six's copyright. The ported
-third-party files also carry their original notices. Third-party components
-keep their own licenses, as listed above and in
-[README.upstream.md](README.upstream.md).
+olaf-rs is available under the
+[GNU Affero General Public License, version 3 or later](LICENSE), the same
+license as Olaf. That is the most permissive choice open to it. The Rust code
+is a translation of Olaf's AGPL-licensed C, so it is a derivative work and
+must stay under the AGPL. A more permissive license would need permission
+from Olaf's copyright holder, Joren Six.
+
+It is a modified version of Olaf. The Rust port in `rust/` was added in
+December 2026, and the rest of the tree is Olaf as of upstream commit
+`a2238e7`. Each Rust source file carries the AGPL notice with Joren Six's
+copyright.
+
+| Part | License |
+|---|---|
+| Everything derived from Olaf, including the Rust port in `rust/olaf/` | AGPL-3.0-or-later |
+| `rust/olaf/src/pffft.rs`, translated from PFFFT | FFTPACK license (BSD-style), notice kept in the file. As part of the program it is distributed under the AGPL too. |
+| `rust/olaf/src/hash_table.rs`, following C Algorithms | ISC, notice kept in the file. Also distributed under the AGPL as part of the program. |
+| `src/vendored/lmdb/` | OpenLDAP Public License, unchanged |
+| Benchmark and test scripts (`rust/bench/*.sh`, `rust/bench/*.py`, `rust/olaf_session.sh`) | Contain no Olaf code. Available under the [MIT license](rust/bench/LICENSE-MIT) as well as the AGPL. |
+| Test clips in `rust/fixtures/` | CC BY 3.0, CC BY 4.0 or public domain, see [ATTRIBUTION.md](rust/fixtures/ATTRIBUTION.md) |
+
+Other third-party components of the original tree keep their own licenses, as
+listed in [README.upstream.md](README.upstream.md).
 
 ## Patent advisory
 
