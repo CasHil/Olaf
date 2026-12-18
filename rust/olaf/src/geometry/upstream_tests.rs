@@ -742,3 +742,78 @@ fn fft_triplet_search_stays_below_the_time_field_end() {
         }
     });
 }
+
+/// Votes for cells that share a slot cancel out (C prints the same model).
+#[test]
+fn colliding_offset_votes_cancel() {
+    time_limited(|| {
+        // Cells 100 and 2684 share slot 3290.
+        let v: Vec<Hit> = (0..24u32)
+            .map(|i| {
+                let cell = if i % 2 == 1 { 2684 } else { 100 };
+                Hit {
+                    id: 1,
+                    q: i * 10,
+                    r: i * 10 + cell * 8 + 4,
+                    ..Hit::default()
+                }
+            })
+            .collect();
+        let mut model = Model::default();
+        let mut best = Support::default();
+        vote_offsets(&v, &mut model, &mut best);
+        assert_eq!((model.a, model.b, model.k), (0.9775, 808.95, 0.0));
+        assert_eq!((best.n, best.first, best.last), (9, 60, 220));
+        assert_eq!(best.error, 16.200_000_000_000_387);
+    });
+}
+
+/// A full bucket of 1,024 entries is used; one more suppresses the range.
+#[test]
+fn full_buckets_are_kept() {
+    time_limited(|| {
+        let k = encode(30, 42, 35, 20, 40);
+        for (rows, hits, suppressed) in [(1024u32, 1024u64, 0), (1025, 0, 1)] {
+            let mut db = Oracle::default();
+            for i in 0..rows {
+                db.push(k, u64::from(i), 42);
+            }
+            let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+            assert!(a.set_lookup(Lookup::ExactGeometry));
+            assert!(a.add(&mut db, k, 0));
+            let s = a.stats();
+            assert_eq!(
+                (s.scans, s.hits, s.suppressed_ranges),
+                (1, hits, suppressed)
+            );
+            assert_eq!(a.size, hits as usize);
+        }
+    });
+}
+
+/// Retrieved shapes must start within the band radius (5 at 24 bands) and
+/// span within 13 % + 5 hops.
+#[test]
+fn retrieved_shapes_are_filtered() {
+    time_limited(|| {
+        let rows = [
+            encode(35, 47, 40, 20, 40),
+            encode(36, 48, 41, 20, 40),
+            encode(25, 37, 30, 20, 40),
+            encode(24, 36, 29, 20, 40),
+            encode(30, 42, 35, 25, 50),
+            encode(30, 42, 35, 25, 51),
+            encode(30, 42, 35, 15, 30),
+            encode(30, 42, 35, 15, 29),
+        ];
+        let mut db = Oracle::default();
+        for (i, &k) in rows.iter().enumerate() {
+            db.push(k, 100 + i as u64, i as u32 + 1);
+        }
+        let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+        assert!(a.add(&mut db, encode(30, 42, 35, 20, 40), 0));
+        assert_eq!((a.stats().scans, a.stats().hits), (7, 8));
+        let ids: Vec<u32> = (0..a.size).map(|i| a.hit(i).id).collect();
+        assert_eq!(ids, [1, 3, 5, 7]);
+    });
+}

@@ -623,9 +623,9 @@ fn vote_offsets(v: &[Hit], model: &mut Model, best: &mut Support) {
         count: u16,
     }
     let mut votes = vec![Vote::default(); 4096];
-    for step in -52i32..=52 {
+    // Generations 1 to 105 tag the slopes' votes (C: step + 53).
+    for (step, generation) in (-52i32..=52).zip(1u16..) {
         let slope = 1.0 + f64::from(step) / 400.0;
-        let generation = (step + 53) as u16;
         let mut maximum = 0u16;
         let mut trial = Model::default();
         for h in v {
