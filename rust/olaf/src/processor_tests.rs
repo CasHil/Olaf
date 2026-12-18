@@ -20,22 +20,22 @@
 
 use super::*;
 use crate::db::Db;
-use crate::test_util::{temp_dir, time_limited};
+use crate::test_util::{temp_dir, time_limited, time_limited_to};
 
 /// Ten seconds of tones that change every quarter second.
 fn audio() -> Vec<f32> {
-    tones(10)
+    tones(10, 4)
 }
 
-/// `seconds` of tones that change every quarter second.
+/// `seconds` of three tones that change `changes` times a second.
 #[allow(clippy::cast_precision_loss, reason = "sample indexes stay below 2^24")]
-fn tones(seconds: usize) -> Vec<f32> {
+fn tones(seconds: usize, changes: usize) -> Vec<f32> {
     let rate = 16_000usize;
     let mut state = 12_345u32;
     let mut out = Vec::with_capacity(rate * seconds);
     let mut freqs = [0f32; 3];
     for i in 0..rate * seconds {
-        if i % (rate / 4) == 0 {
+        if i % (rate / changes) == 0 {
             for f in &mut freqs {
                 state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
                 *f = 200.0 + f32::from(u16::try_from(state >> 16).unwrap()) % 3000.0;
@@ -217,14 +217,15 @@ fn store_query_and_delete() {
 /// deleted, a block at a time.
 #[test]
 fn long_recordings_are_written_in_blocks() {
-    time_limited(|| {
+    // Two passes over 160 s of audio take several seconds in a debug build.
+    time_limited_to(90, || {
         let dir = temp_dir("run-long");
         let once = |mode| {
             let mut runner: Runner<Db> = Runner::new(mode, config(&dir)).unwrap();
             let (summary, _) = crate::out::capture(|| {
                 run(
                     &mut runner,
-                    pcm(tones(160), None),
+                    pcm(tones(160, 4), None),
                     b"long",
                     RunOptions::default(),
                 )

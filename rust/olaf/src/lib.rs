@@ -124,14 +124,23 @@ pub(crate) mod test_util {
     /// whole test program stops with a failure: a search or chain walk that
     /// loops forever would otherwise keep the test run waiting for good.
     pub fn time_limited<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+        time_limited_to(10, f)
+    }
+
+    /// [`time_limited`] with a limit of `seconds`, for slow tests.
+    pub fn time_limited_to<T: Send + 'static>(
+        seconds: u64,
+        f: impl FnOnce() -> T + Send + 'static,
+    ) -> T {
         let (done, finished) = channel();
         let worker = std::thread::spawn(move || {
             let result = f();
             let _ = done.send(());
             result
         });
-        if let Err(RecvTimeoutError::Timeout) = finished.recv_timeout(Duration::from_secs(10)) {
-            eprintln!("a test ran for more than ten seconds; stopping");
+        if let Err(RecvTimeoutError::Timeout) = finished.recv_timeout(Duration::from_secs(seconds))
+        {
+            eprintln!("a test ran for more than {seconds} seconds; stopping");
             std::process::exit(1);
         }
         match worker.join() {
