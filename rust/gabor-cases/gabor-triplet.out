@@ -14,6 +14,26 @@ match id=2839693101 count=140 q=11..1628 tf=1 pf=1 off=833.46233550556383 cov=1 
 vibe-ace.clip.raw ok=1 fingerprints=695 duration=13.334187500000001
 vibe-ace.fast.raw ok=1 fingerprints=684 duration=12.821312499999999
 drese-midi.fast.raw ok=1 fingerprints=989 duration=12.820499999999999
+match id=439901453 count=400 q=2502..4830 tf=1 pf=1 off=-2500 cov=0.62156391780090736 score=400 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=1049048028 count=348 q=16..2458 tf=1 pf=1 off=0 cov=0.66949849273773632 score=348 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=2839693101 count=216 q=5670..8126 tf=1 pf=1 off=-5665 cov=0.66190732758620685 score=216 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=4983 duration=65.317562499999994
+match id=439901453 count=400 q=2502..4830 tf=1 pf=1 off=-2500 cov=0.62156391780090736 score=400 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=4983 duration=65.317562499999994
+match id=439901453 count=400 q=2502..4830 tf=1 pf=1 off=-2500 cov=0.62156391780090736 score=400 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=1049048028 count=348 q=16..2458 tf=1 pf=1 off=0 cov=0.66949849273773632 score=348 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=2839693101 count=216 q=5670..8126 tf=1 pf=1 off=-5665 cov=0.66190732758620685 score=216 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=4983 duration=65.317562499999994
+match id=1049048028 count=46 q=16..289 tf=1 pf=1 off=0 cov=1 score=46 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=439901453 count=49 q=2502..2667 tf=1 pf=1 off=-2500 cov=0.062594268476621417 score=49 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=439901453 count=313 q=2502..4418 tf=1 pf=1 off=-2500 cov=0.51311563169164887 score=313 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=2839693101 count=34 q=5670..6020 tf=1 pf=1 off=-5664.3124879886227 cov=0.093600000000000003 score=34 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=4983 duration=65.317562499999994
+match id=1049048028 count=23 q=16..159 tf=1 pf=1 off=0 cov=1 score=23 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
+match id=439901453 count=49 q=2502..2667 tf=1 pf=1 off=-2500 cov=0.062594268476621417 score=49 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
+match id=3901567083 count=17 q=5004..5146 tf=1 pf=1 off=-4997.9375005533666 cov=0.038133333333333332 score=17 amb=0 alt=0,0 path=solo-trumpet.raw step=0.0080000000000000002
+match id=2839693101 count=21 q=5670..5899 tf=1 pf=1 off=-5664.3683541430191 cov=0.061431623931623928 score=21 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002
+mix.raw ok=1 fingerprints=4983 duration=65.317562499999994
 match id=439901453 count=5 q=1178..1212 tf=1 pf=1 off=-1130 cov=0.021998742928975488 score=5 amb=0 alt=0,0 path=hungarian-dance.raw step=0.0080000000000000002
 match id=1049048028 count=2 q=1547..1562 tf=1 pf=1 off=-1327 cov=0.01005656819610308 score=2 amb=0 alt=0,0 path=drese-midi.raw step=0.0080000000000000002
 match id=2839693101 count=1 q=1502..1502 tf=1 pf=1 off=-961 cov=0.0006285355122564425 score=1 amb=0 alt=0,0 path=vibe-ace.raw step=0.0080000000000000002

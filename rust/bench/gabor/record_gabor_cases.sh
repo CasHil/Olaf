@@ -12,6 +12,8 @@
 # candidates, and for robust with every lookup policy), deletes two
 # fixtures and queries again.
 #
+# diag-edges.txt: diagnostics hashes for edge settings (see the loop below).
+#
 # log_peaks.txt: the peaks of log_peaks_cases.c's generated spectra.
 #
 # geometry.txt: per randomized case of geometry_cases.c, an FNV-1a 64 hash
@@ -36,6 +38,8 @@ for f in "${fixtures[@]}"; do
 	ffmpeg -nostdin -loglevel error -i "$root/rust/fixtures/$f.ogg" -ac 1 -ar 16000 -f f32le "$f.raw"
 	python3 -I "$here/make_queries.py" "$f.raw" .
 done
+# All fixtures back to back: long enough for the windowed file reports.
+cat "${fixtures[@]/%/.raw}" >mix.raw
 fnv() { python3 -I -c '
 import sys
 h = 0xcbf29ce484222325
@@ -62,6 +66,11 @@ for preset in olaf gabor-pair gabor-triplet robust; do
 		./c store $preset db/ "${fixtures[@]/%/.raw}"
 		for f in "${fixtures[@]}"; do ./c query $preset db/ "$f.clip.raw" "$f.fast.raw"; done
 		./c query $preset db/ drese-midi.fast.raw live
+		./c query $preset db/ mix.raw
+		OLAF_MAX_RESULTS=1 ./c query $preset db/ mix.raw
+		OLAF_MIN_MATCH=4 OLAF_MAX_RESULTS=3 ./c query $preset db/ mix.raw
+		OLAF_EVERY=1 OLAF_KEEP_FOR=2 ./c query $preset db/ mix.raw live
+		OLAF_EVERY=2 OLAF_KEEP_FOR=0 OLAF_MIN_MATCH=4 ./c query $preset db/ mix.raw live
 		OLAF_CANDIDATES=1 ./c query $preset db/ "${fixtures[@]/%/.fast.raw}"
 		if [ $preset = robust ]; then
 			for l in 0 1 2 3 5; do
@@ -71,6 +80,22 @@ for preset in olaf gabor-pair gabor-triplet robust; do
 		./c delete $preset db/ drese-midi.raw vibe-ace.raw
 		for f in "${fixtures[@]}"; do ./c query $preset db/ "$f.clip.raw"; done
 	} >"$out/$preset.out"
+done
+# Diagnostics with edge settings on the first second of a fixture: bands,
+# frequency range, reference, sample rate, hop and index combinations.
+head -c 64000 solo-trumpet.raw >short.raw
+: >"$out/diag-edges.txt"
+for preset in olaf gabor-pair gabor-triplet robust; do
+	for b in "24 100 4000 440" "12 440 880 440" "36 4000 100 440" "600 100 4000 440" \
+		"24 0 8000 440" "24 20 7999 440" "48 220 3520 220" "24 100 4000 0"; do
+		read -r bands low high ref <<<"$b"
+		for r in "16000 128 5" "8000 64 5" "16000 0 5" "0 128 5" "16000 128 2"; do
+			read -r sr hop index <<<"$r"
+			OLAF_BANDS=$bands OLAF_LOW=$low OLAF_HIGH=$high OLAF_REF=$ref OLAF_SR=$sr OLAF_HOP=$hop \
+				OLAF_INDEX=$index ./c diag $preset short.raw spectra >d.out
+			echo "$preset $bands $low $high $ref $sr $hop $index $(fnv d.out)" >>"$out/diag-edges.txt"
+		done
+	done
 done
 gcc -O2 -std=gnu11 -I"$S" "$here/log_peaks_cases.c" "$S/olaf_log_peaks.c" -lm -o lp
 ./lp >"$out/log_peaks.txt"

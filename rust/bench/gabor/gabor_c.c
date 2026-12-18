@@ -4,7 +4,8 @@
 //   gabor_c cache PRESET FILE.raw CACHE META
 //   gabor_c store|delete PRESET DBDIR FILE.raw...
 //   gabor_c query PRESET DBDIR FILE.raw [live]
-// OLAF_LOOKUP=0..5 picks the robust lookup, OLAF_CANDIDATES=1 reports
+// OLAF_MAX_RESULTS, OLAF_MIN_MATCH, OLAF_KEEP_FOR and OLAF_EVERY override
+// the reporting settings. OLAF_LOOKUP=0..5 picks the robust lookup, OLAF_CANDIDATES=1 reports
 // candidates before acceptance.
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,8 +48,21 @@ int main(int argc, char **argv) {
         c->halfFilterSizeFrequency = c->filterSizeFrequency / 2;
         c->halfFilterSizeTime = c->filterSizeTime / 2;
     }
+    /* Reporting overrides: OLAF_MAX_RESULTS, OLAF_MIN_MATCH, OLAF_KEEP_FOR, OLAF_EVERY. */
+    if (getenv("OLAF_MAX_RESULTS")) c->maxResults = (size_t)atoi(getenv("OLAF_MAX_RESULTS"));
+    if (getenv("OLAF_MIN_MATCH")) c->minMatchCount = atoi(getenv("OLAF_MIN_MATCH"));
+    if (getenv("OLAF_KEEP_FOR")) c->keepMatchesFor = (float)atof(getenv("OLAF_KEEP_FOR"));
+    if (getenv("OLAF_EVERY")) c->printResultEvery = (float)atof(getenv("OLAF_EVERY"));
     const char *profile = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     if (!strcmp(cmd, "diag")) {
+        /* Edge settings: OLAF_BANDS, OLAF_LOW, OLAF_HIGH, OLAF_REF, OLAF_SR, OLAF_HOP, OLAF_INDEX. */
+        if (getenv("OLAF_BANDS")) g.bands = atoi(getenv("OLAF_BANDS"));
+        if (getenv("OLAF_LOW")) g.low = atoi(getenv("OLAF_LOW"));
+        if (getenv("OLAF_HIGH")) g.high = atoi(getenv("OLAF_HIGH"));
+        if (getenv("OLAF_REF")) g.reference = atoi(getenv("OLAF_REF"));
+        if (getenv("OLAF_SR")) c->audioSampleRate = atoi(getenv("OLAF_SR"));
+        if (getenv("OLAF_HOP")) c->audioStepSize = atoi(getenv("OLAF_HOP"));
+        if (getenv("OLAF_INDEX")) g.index_triplets = atoi(getenv("OLAF_INDEX"));
         bool ok = olaf_diagnostics_print_index(c, argv[3], preset, profile, g.bands, g.low, g.high,
                                               g.reference, g.index_triplets, argc > 4);
         printf("ok=%d\n", ok);

@@ -92,6 +92,19 @@ fn main() {
         gc.lookup = lookup(l.parse().expect("a lookup number"));
     }
     gc.candidates = std::env::var_os("OLAF_CANDIDATES").is_some();
+    let var = |name: &str| std::env::var(name).ok();
+    if let Some(v) = var("OLAF_MAX_RESULTS") {
+        c.max_results = v.parse().expect("a count");
+    }
+    if let Some(v) = var("OLAF_MIN_MATCH") {
+        c.min_match_count = v.parse().expect("a count");
+    }
+    if let Some(v) = var("OLAF_KEEP_FOR") {
+        c.keep_matches_for = v.parse().expect("seconds");
+    }
+    if let Some(v) = var("OLAF_EVERY") {
+        c.print_result_every = v.parse().expect("seconds");
+    }
     let profile = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     if cmd == "diag" {
         let file = File::open(&args[3]).expect("input");

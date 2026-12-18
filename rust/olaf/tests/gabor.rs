@@ -162,6 +162,55 @@ fn diagnostics_and_cache_match_c() {
     assert_eq!(cache, expected("cache.txt"));
 }
 
+/// Diagnostics with edge settings, as `record_gabor_cases.sh` lists them in
+/// `diag-edges.txt`. Index 5 goes through [`diagnostics::print`].
+#[test]
+fn diagnostics_with_edge_settings_match_c() {
+    let short: Vec<f32> = fixture("solo-trumpet")[..16_000].to_vec();
+    let mut got = String::new();
+    let expected = expected("diag-edges.txt");
+    for line in expected.lines() {
+        let f: Vec<&str> = line.split(' ').collect();
+        let n = |i: usize| f[i].parse::<i32>().unwrap();
+        let (preset, bands, low, high, reference) = (f[0], n(1), n(2), n(3), n(4));
+        let (mut c, _) = settings(preset);
+        c.audio_sample_rate = n(5);
+        c.audio_step_size = n(6);
+        let mut out = Vec::new();
+        let ok = if n(7) == 5 {
+            diagnostics::print(
+                &c,
+                &mut reader(&short),
+                preset,
+                PROFILE,
+                bands,
+                low,
+                high,
+                reference,
+                true,
+                &mut out,
+            )
+        } else {
+            diagnostics::print_index(
+                &c,
+                &mut reader(&short),
+                preset,
+                PROFILE,
+                bands,
+                low,
+                high,
+                reference,
+                n(7),
+                true,
+                &mut out,
+            )
+        };
+        out.extend_from_slice(format!("ok={}\n", u8::from(ok)).as_bytes());
+        writeln!(got, "{} {}", f[..8].join(" "), fnv(&out)).unwrap();
+    }
+    assert_eq!(got, expected);
+}
+
 fn report(out: &mut String, r: &AlignmentResult, path: &[u8], step: f64) {
     writeln!(
         out,
@@ -184,18 +233,28 @@ fn report(out: &mut String, r: &AlignmentResult, path: &[u8], step: f64) {
     .unwrap();
 }
 
-/// How `gabor_c` runs: live, with `OLAF_LOOKUP`, with `OLAF_CANDIDATES`.
+/// How `gabor_c` runs: live, with `OLAF_LOOKUP`, with `OLAF_CANDIDATES`,
+/// and with `OLAF_MAX_RESULTS`, `OLAF_MIN_MATCH`, `OLAF_KEEP_FOR` and
+/// `OLAF_EVERY`.
 #[derive(Clone, Copy, Default)]
 struct Run {
     live: bool,
     lookup: Option<Lookup>,
     candidates: bool,
+    max_results: Option<usize>,
+    min_match: Option<i32>,
+    keep_for: Option<f32>,
+    every: Option<f32>,
 }
 
 const FILE: Run = Run {
     live: false,
     lookup: None,
     candidates: false,
+    max_results: None,
+    min_match: None,
+    keep_for: None,
+    every: None,
 };
 
 /// One `gabor_c` invocation: run each input, as a file or live.
@@ -207,7 +266,19 @@ fn session(
     inputs: &[(&str, &[f32])],
     run: Run,
 ) {
-    let (c, mut gc) = settings(preset);
+    let (mut c, mut gc) = settings(preset);
+    if let Some(n) = run.max_results {
+        c.max_results = n;
+    }
+    if let Some(n) = run.min_match {
+        c.min_match_count = n;
+    }
+    if let Some(t) = run.keep_for {
+        c.keep_matches_for = t;
+    }
+    if let Some(t) = run.every {
+        c.print_result_every = t;
+    }
     if let Some(l) = run.lookup {
         gc.lookup = l;
     }
@@ -284,6 +355,36 @@ fn store_query_and_delete_match_c() {
             &[(&clips[0].2, &clips[0].3)],
             Run { live: true, ..FILE },
         );
+        // All fixtures back to back: long enough for the windowed reports.
+        let mix: Vec<f32> = audio.iter().flat_map(|(_, x)| x.iter().copied()).collect();
+        let mix = [("mix.raw", mix.as_slice())];
+        for run in [
+            FILE,
+            Run {
+                max_results: Some(1),
+                ..FILE
+            },
+            Run {
+                min_match: Some(4),
+                max_results: Some(3),
+                ..FILE
+            },
+            Run {
+                live: true,
+                every: Some(1.0),
+                keep_for: Some(2.0),
+                ..FILE
+            },
+            Run {
+                live: true,
+                every: Some(2.0),
+                keep_for: Some(0.0),
+                min_match: Some(4),
+                ..FILE
+            },
+        ] {
+            session(&mut out, &folder, preset, Mode::Query, &mix, run);
+        }
         let fast: Vec<(&str, &[f32])> = clips
             .iter()
             .map(|(_, _, n, y)| (n.as_str(), y.as_slice()))
