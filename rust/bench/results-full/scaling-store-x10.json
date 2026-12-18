@@ -1,0 +1,380 @@
+{
+  "schema_version": 2,
+  "metadata": {
+    "hyperfine_version": "2.0.0",
+    "start_time": "2026-12-18T21:39:57Z",
+    "platform": {
+      "os": "Linux",
+      "architecture": "x86_64"
+    }
+  },
+  "primary_metric": "time_wall_clock",
+  "results": [
+    {
+      "command": "env HOME=/home/user/olaf-rs/rust/bench/work-full/home-scale /home/user/olaf-rs/bin/olaf_core store /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v0.raw 147793__setuniman__sweet-waltz-0i-22mi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v0.raw 198-209-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v0.raw 3436-172162-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v0.raw 442789__lena-orsa__happy-music-pistachio-v0 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v0.raw 456440__inspectorj__bird-whistling-robin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v0.raw 5703-47212-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v0.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v0.raw Karissa_Hobbs_-_Lets_Go_Fishin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v0.raw Kevin_MacLeod_-_Vibe_Ace-v0 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v0.raw admiralbob77_-_Choice_-_Drum-bass-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v0.raw drese-midi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v0.raw drese-tempo-v0 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v0.raw glacier-bay-humpback-v0 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v0.raw pibble-v0 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v0.raw sorohanro_-_solo-trumpet-06-v0 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v1.raw 147793__setuniman__sweet-waltz-0i-22mi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v1.raw 198-209-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v1.raw 3436-172162-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v1.raw 442789__lena-orsa__happy-music-pistachio-v1 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v1.raw 456440__inspectorj__bird-whistling-robin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v1.raw 5703-47212-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v1.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v1.raw Karissa_Hobbs_-_Lets_Go_Fishin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v1.raw Kevin_MacLeod_-_Vibe_Ace-v1 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v1.raw admiralbob77_-_Choice_-_Drum-bass-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v1.raw drese-midi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v1.raw drese-tempo-v1 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v1.raw glacier-bay-humpback-v1 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v1.raw pibble-v1 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v1.raw sorohanro_-_solo-trumpet-06-v1 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v2.raw 147793__setuniman__sweet-waltz-0i-22mi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v2.raw 198-209-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v2.raw 3436-172162-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v2.raw 442789__lena-orsa__happy-music-pistachio-v2 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v2.raw 456440__inspectorj__bird-whistling-robin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v2.raw 5703-47212-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v2.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v2.raw Karissa_Hobbs_-_Lets_Go_Fishin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v2.raw Kevin_MacLeod_-_Vibe_Ace-v2 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v2.raw admiralbob77_-_Choice_-_Drum-bass-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v2.raw drese-midi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v2.raw drese-tempo-v2 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v2.raw glacier-bay-humpback-v2 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v2.raw pibble-v2 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v2.raw sorohanro_-_solo-trumpet-06-v2 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v3.raw 147793__setuniman__sweet-waltz-0i-22mi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v3.raw 198-209-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v3.raw 3436-172162-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v3.raw 442789__lena-orsa__happy-music-pistachio-v3 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v3.raw 456440__inspectorj__bird-whistling-robin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v3.raw 5703-47212-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v3.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v3.raw Karissa_Hobbs_-_Lets_Go_Fishin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v3.raw Kevin_MacLeod_-_Vibe_Ace-v3 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v3.raw admiralbob77_-_Choice_-_Drum-bass-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v3.raw drese-midi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v3.raw drese-tempo-v3 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v3.raw glacier-bay-humpback-v3 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v3.raw pibble-v3 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v3.raw sorohanro_-_solo-trumpet-06-v3 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v4.raw 147793__setuniman__sweet-waltz-0i-22mi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v4.raw 198-209-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v4.raw 3436-172162-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v4.raw 442789__lena-orsa__happy-music-pistachio-v4 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v4.raw 456440__inspectorj__bird-whistling-robin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v4.raw 5703-47212-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v4.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v4.raw Karissa_Hobbs_-_Lets_Go_Fishin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v4.raw Kevin_MacLeod_-_Vibe_Ace-v4 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v4.raw admiralbob77_-_Choice_-_Drum-bass-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v4.raw drese-midi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v4.raw drese-tempo-v4 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v4.raw glacier-bay-humpback-v4 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v4.raw pibble-v4 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v4.raw sorohanro_-_solo-trumpet-06-v4 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v5.raw 147793__setuniman__sweet-waltz-0i-22mi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v5.raw 198-209-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v5.raw 3436-172162-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v5.raw 442789__lena-orsa__happy-music-pistachio-v5 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v5.raw 456440__inspectorj__bird-whistling-robin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v5.raw 5703-47212-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v5.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v5.raw Karissa_Hobbs_-_Lets_Go_Fishin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v5.raw Kevin_MacLeod_-_Vibe_Ace-v5 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v5.raw admiralbob77_-_Choice_-_Drum-bass-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v5.raw drese-midi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v5.raw drese-tempo-v5 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v5.raw glacier-bay-humpback-v5 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v5.raw pibble-v5 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v5.raw sorohanro_-_solo-trumpet-06-v5 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v6.raw 147793__setuniman__sweet-waltz-0i-22mi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v6.raw 198-209-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v6.raw 3436-172162-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v6.raw 442789__lena-orsa__happy-music-pistachio-v6 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v6.raw 456440__inspectorj__bird-whistling-robin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v6.raw 5703-47212-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v6.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v6.raw Karissa_Hobbs_-_Lets_Go_Fishin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v6.raw Kevin_MacLeod_-_Vibe_Ace-v6 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v6.raw admiralbob77_-_Choice_-_Drum-bass-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v6.raw drese-midi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v6.raw drese-tempo-v6 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v6.raw glacier-bay-humpback-v6 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v6.raw pibble-v6 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v6.raw sorohanro_-_solo-trumpet-06-v6 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v7.raw 147793__setuniman__sweet-waltz-0i-22mi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v7.raw 198-209-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v7.raw 3436-172162-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v7.raw 442789__lena-orsa__happy-music-pistachio-v7 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v7.raw 456440__inspectorj__bird-whistling-robin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v7.raw 5703-47212-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v7.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v7.raw Karissa_Hobbs_-_Lets_Go_Fishin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v7.raw Kevin_MacLeod_-_Vibe_Ace-v7 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v7.raw admiralbob77_-_Choice_-_Drum-bass-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v7.raw drese-midi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v7.raw drese-tempo-v7 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v7.raw glacier-bay-humpback-v7 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v7.raw pibble-v7 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v7.raw sorohanro_-_solo-trumpet-06-v7 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v8.raw 147793__setuniman__sweet-waltz-0i-22mi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v8.raw 198-209-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v8.raw 3436-172162-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v8.raw 442789__lena-orsa__happy-music-pistachio-v8 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v8.raw 456440__inspectorj__bird-whistling-robin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v8.raw 5703-47212-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v8.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v8.raw Karissa_Hobbs_-_Lets_Go_Fishin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v8.raw Kevin_MacLeod_-_Vibe_Ace-v8 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v8.raw admiralbob77_-_Choice_-_Drum-bass-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v8.raw drese-midi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v8.raw drese-tempo-v8 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v8.raw glacier-bay-humpback-v8 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v8.raw pibble-v8 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v8.raw sorohanro_-_solo-trumpet-06-v8 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v9.raw 147793__setuniman__sweet-waltz-0i-22mi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v9.raw 198-209-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v9.raw 3436-172162-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v9.raw 442789__lena-orsa__happy-music-pistachio-v9 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v9.raw 456440__inspectorj__bird-whistling-robin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v9.raw 5703-47212-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v9.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v9.raw Karissa_Hobbs_-_Lets_Go_Fishin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v9.raw Kevin_MacLeod_-_Vibe_Ace-v9 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v9.raw admiralbob77_-_Choice_-_Drum-bass-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v9.raw drese-midi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v9.raw drese-tempo-v9 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v9.raw glacier-bay-humpback-v9 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v9.raw pibble-v9 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v9.raw sorohanro_-_solo-trumpet-06-v9",
+      "name": "C",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 3.3412263920000003,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.3277010000000002,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.223917,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.103784,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9113600.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.2671274439999998,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.2592160000000003,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.191352,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.067864,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9248768.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 3.299267992,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 3.288545,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 3.212586,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.075959,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9175040.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "memory_peak_resident": {
+          "unit": "byte",
+          "count": 3,
+          "mean": 9179136.0,
+          "stddev": 67677.02688505161,
+          "median": 9175040.0,
+          "min": 9113600.0,
+          "max": 9248768.0
+        },
+        "time_cpu": {
+          "unit": "second",
+          "count": 3,
+          "mean": 3.2918206666666667,
+          "stddev": 0.03435980646530668,
+          "median": 3.288545,
+          "min": 3.2592160000000003,
+          "max": 3.3277010000000002
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 3,
+          "mean": 0.08253566666666666,
+          "stddev": 0.018841470439786102,
+          "median": 0.075959,
+          "min": 0.067864,
+          "max": 0.103784
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 3,
+          "mean": 3.209285,
+          "stddev": 0.016531553375288076,
+          "median": 3.212586,
+          "min": 3.191352,
+          "max": 3.223917
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 3,
+          "mean": 3.302540609333333,
+          "stddev": 0.03715771846917569,
+          "median": 3.299267992,
+          "min": 3.2671274439999998,
+          "max": 3.3412263920000003
+        }
+      }
+    },
+    {
+      "command": "env HOME=/home/user/olaf-rs/rust/bench/work-full/home-scale /home/user/olaf-rs/rust/olaf/target/release/olaf_rs store --threads 1 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v0.raw 147793__setuniman__sweet-waltz-0i-22mi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v0.raw 198-209-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v0.raw 3436-172162-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v0.raw 442789__lena-orsa__happy-music-pistachio-v0 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v0.raw 456440__inspectorj__bird-whistling-robin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v0.raw 5703-47212-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v0.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v0.raw Karissa_Hobbs_-_Lets_Go_Fishin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v0.raw Kevin_MacLeod_-_Vibe_Ace-v0 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v0.raw admiralbob77_-_Choice_-_Drum-bass-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v0.raw drese-midi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v0.raw drese-tempo-v0 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v0.raw glacier-bay-humpback-v0 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v0.raw pibble-v0 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v0.raw sorohanro_-_solo-trumpet-06-v0 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v1.raw 147793__setuniman__sweet-waltz-0i-22mi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v1.raw 198-209-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v1.raw 3436-172162-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v1.raw 442789__lena-orsa__happy-music-pistachio-v1 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v1.raw 456440__inspectorj__bird-whistling-robin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v1.raw 5703-47212-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v1.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v1.raw Karissa_Hobbs_-_Lets_Go_Fishin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v1.raw Kevin_MacLeod_-_Vibe_Ace-v1 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v1.raw admiralbob77_-_Choice_-_Drum-bass-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v1.raw drese-midi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v1.raw drese-tempo-v1 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v1.raw glacier-bay-humpback-v1 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v1.raw pibble-v1 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v1.raw sorohanro_-_solo-trumpet-06-v1 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v2.raw 147793__setuniman__sweet-waltz-0i-22mi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v2.raw 198-209-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v2.raw 3436-172162-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v2.raw 442789__lena-orsa__happy-music-pistachio-v2 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v2.raw 456440__inspectorj__bird-whistling-robin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v2.raw 5703-47212-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v2.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v2.raw Karissa_Hobbs_-_Lets_Go_Fishin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v2.raw Kevin_MacLeod_-_Vibe_Ace-v2 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v2.raw admiralbob77_-_Choice_-_Drum-bass-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v2.raw drese-midi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v2.raw drese-tempo-v2 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v2.raw glacier-bay-humpback-v2 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v2.raw pibble-v2 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v2.raw sorohanro_-_solo-trumpet-06-v2 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v3.raw 147793__setuniman__sweet-waltz-0i-22mi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v3.raw 198-209-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v3.raw 3436-172162-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v3.raw 442789__lena-orsa__happy-music-pistachio-v3 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v3.raw 456440__inspectorj__bird-whistling-robin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v3.raw 5703-47212-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v3.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v3.raw Karissa_Hobbs_-_Lets_Go_Fishin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v3.raw Kevin_MacLeod_-_Vibe_Ace-v3 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v3.raw admiralbob77_-_Choice_-_Drum-bass-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v3.raw drese-midi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v3.raw drese-tempo-v3 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v3.raw glacier-bay-humpback-v3 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v3.raw pibble-v3 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v3.raw sorohanro_-_solo-trumpet-06-v3 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v4.raw 147793__setuniman__sweet-waltz-0i-22mi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v4.raw 198-209-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v4.raw 3436-172162-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v4.raw 442789__lena-orsa__happy-music-pistachio-v4 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v4.raw 456440__inspectorj__bird-whistling-robin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v4.raw 5703-47212-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v4.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v4.raw Karissa_Hobbs_-_Lets_Go_Fishin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v4.raw Kevin_MacLeod_-_Vibe_Ace-v4 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v4.raw admiralbob77_-_Choice_-_Drum-bass-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v4.raw drese-midi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v4.raw drese-tempo-v4 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v4.raw glacier-bay-humpback-v4 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v4.raw pibble-v4 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v4.raw sorohanro_-_solo-trumpet-06-v4 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v5.raw 147793__setuniman__sweet-waltz-0i-22mi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v5.raw 198-209-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v5.raw 3436-172162-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v5.raw 442789__lena-orsa__happy-music-pistachio-v5 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v5.raw 456440__inspectorj__bird-whistling-robin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v5.raw 5703-47212-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v5.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v5.raw Karissa_Hobbs_-_Lets_Go_Fishin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v5.raw Kevin_MacLeod_-_Vibe_Ace-v5 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v5.raw admiralbob77_-_Choice_-_Drum-bass-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v5.raw drese-midi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v5.raw drese-tempo-v5 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v5.raw glacier-bay-humpback-v5 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v5.raw pibble-v5 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v5.raw sorohanro_-_solo-trumpet-06-v5 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v6.raw 147793__setuniman__sweet-waltz-0i-22mi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v6.raw 198-209-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v6.raw 3436-172162-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v6.raw 442789__lena-orsa__happy-music-pistachio-v6 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v6.raw 456440__inspectorj__bird-whistling-robin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v6.raw 5703-47212-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v6.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v6.raw Karissa_Hobbs_-_Lets_Go_Fishin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v6.raw Kevin_MacLeod_-_Vibe_Ace-v6 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v6.raw admiralbob77_-_Choice_-_Drum-bass-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v6.raw drese-midi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v6.raw drese-tempo-v6 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v6.raw glacier-bay-humpback-v6 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v6.raw pibble-v6 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v6.raw sorohanro_-_solo-trumpet-06-v6 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v7.raw 147793__setuniman__sweet-waltz-0i-22mi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v7.raw 198-209-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v7.raw 3436-172162-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v7.raw 442789__lena-orsa__happy-music-pistachio-v7 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v7.raw 456440__inspectorj__bird-whistling-robin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v7.raw 5703-47212-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v7.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v7.raw Karissa_Hobbs_-_Lets_Go_Fishin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v7.raw Kevin_MacLeod_-_Vibe_Ace-v7 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v7.raw admiralbob77_-_Choice_-_Drum-bass-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v7.raw drese-midi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v7.raw drese-tempo-v7 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v7.raw glacier-bay-humpback-v7 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v7.raw pibble-v7 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v7.raw sorohanro_-_solo-trumpet-06-v7 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v8.raw 147793__setuniman__sweet-waltz-0i-22mi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v8.raw 198-209-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v8.raw 3436-172162-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v8.raw 442789__lena-orsa__happy-music-pistachio-v8 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v8.raw 456440__inspectorj__bird-whistling-robin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v8.raw 5703-47212-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v8.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v8.raw Karissa_Hobbs_-_Lets_Go_Fishin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v8.raw Kevin_MacLeod_-_Vibe_Ace-v8 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v8.raw admiralbob77_-_Choice_-_Drum-bass-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v8.raw drese-midi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v8.raw drese-tempo-v8 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v8.raw glacier-bay-humpback-v8 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v8.raw pibble-v8 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v8.raw sorohanro_-_solo-trumpet-06-v8 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v9.raw 147793__setuniman__sweet-waltz-0i-22mi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v9.raw 198-209-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v9.raw 3436-172162-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v9.raw 442789__lena-orsa__happy-music-pistachio-v9 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v9.raw 456440__inspectorj__bird-whistling-robin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v9.raw 5703-47212-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v9.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v9.raw Karissa_Hobbs_-_Lets_Go_Fishin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v9.raw Kevin_MacLeod_-_Vibe_Ace-v9 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v9.raw admiralbob77_-_Choice_-_Drum-bass-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v9.raw drese-midi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v9.raw drese-tempo-v9 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v9.raw glacier-bay-humpback-v9 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v9.raw pibble-v9 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v9.raw sorohanro_-_solo-trumpet-06-v9",
+      "name": "Rust 1 thread",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 2.364097319,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.354669,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.282777,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.071892,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9760768.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.386299089,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.351315,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.275703,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.075612,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9752576.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 2.391032486,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.381821,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.305765,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.076056,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 9707520.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "memory_peak_resident": {
+          "unit": "byte",
+          "count": 3,
+          "mean": 9740288.0,
+          "stddev": 28672.0,
+          "median": 9752576.0,
+          "min": 9707520.0,
+          "max": 9760768.0
+        },
+        "time_cpu": {
+          "unit": "second",
+          "count": 3,
+          "mean": 2.3626016666666665,
+          "stddev": 0.01672870016867219,
+          "median": 2.354669,
+          "min": 2.351315,
+          "max": 2.381821
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 3,
+          "mean": 0.07451999999999999,
+          "stddev": 0.0022867164231710068,
+          "median": 0.075612,
+          "min": 0.071892,
+          "max": 0.076056
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 3,
+          "mean": 2.2880816666666663,
+          "stddev": 0.015717365470502204,
+          "median": 2.282777,
+          "min": 2.275703,
+          "max": 2.305765
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 3,
+          "mean": 2.380476298,
+          "stddev": 0.014380698056830675,
+          "median": 2.386299089,
+          "min": 2.364097319,
+          "max": 2.391032486
+        }
+      }
+    },
+    {
+      "command": "env HOME=/home/user/olaf-rs/rust/bench/work-full/home-scale /home/user/olaf-rs/rust/olaf/target/release/olaf_rs store /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v0.raw 147793__setuniman__sweet-waltz-0i-22mi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v0.raw 198-209-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v0.raw 3436-172162-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v0.raw 442789__lena-orsa__happy-music-pistachio-v0 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v0.raw 456440__inspectorj__bird-whistling-robin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v0.raw 5703-47212-0000-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v0.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v0.raw Karissa_Hobbs_-_Lets_Go_Fishin-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v0 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v0.raw Kevin_MacLeod_-_Vibe_Ace-v0 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v0.raw admiralbob77_-_Choice_-_Drum-bass-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v0.raw drese-midi-v0 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v0.raw drese-tempo-v0 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v0.raw glacier-bay-humpback-v0 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v0.raw pibble-v0 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v0.raw sorohanro_-_solo-trumpet-06-v0 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v1.raw 147793__setuniman__sweet-waltz-0i-22mi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v1.raw 198-209-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v1.raw 3436-172162-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v1.raw 442789__lena-orsa__happy-music-pistachio-v1 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v1.raw 456440__inspectorj__bird-whistling-robin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v1.raw 5703-47212-0000-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v1.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v1.raw Karissa_Hobbs_-_Lets_Go_Fishin-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v1 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v1.raw Kevin_MacLeod_-_Vibe_Ace-v1 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v1.raw admiralbob77_-_Choice_-_Drum-bass-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v1.raw drese-midi-v1 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v1.raw drese-tempo-v1 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v1.raw glacier-bay-humpback-v1 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v1.raw pibble-v1 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v1.raw sorohanro_-_solo-trumpet-06-v1 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v2.raw 147793__setuniman__sweet-waltz-0i-22mi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v2.raw 198-209-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v2.raw 3436-172162-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v2.raw 442789__lena-orsa__happy-music-pistachio-v2 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v2.raw 456440__inspectorj__bird-whistling-robin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v2.raw 5703-47212-0000-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v2.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v2.raw Karissa_Hobbs_-_Lets_Go_Fishin-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v2 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v2.raw Kevin_MacLeod_-_Vibe_Ace-v2 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v2.raw admiralbob77_-_Choice_-_Drum-bass-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v2.raw drese-midi-v2 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v2.raw drese-tempo-v2 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v2.raw glacier-bay-humpback-v2 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v2.raw pibble-v2 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v2.raw sorohanro_-_solo-trumpet-06-v2 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v3.raw 147793__setuniman__sweet-waltz-0i-22mi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v3.raw 198-209-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v3.raw 3436-172162-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v3.raw 442789__lena-orsa__happy-music-pistachio-v3 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v3.raw 456440__inspectorj__bird-whistling-robin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v3.raw 5703-47212-0000-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v3.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v3.raw Karissa_Hobbs_-_Lets_Go_Fishin-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v3 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v3.raw Kevin_MacLeod_-_Vibe_Ace-v3 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v3.raw admiralbob77_-_Choice_-_Drum-bass-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v3.raw drese-midi-v3 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v3.raw drese-tempo-v3 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v3.raw glacier-bay-humpback-v3 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v3.raw pibble-v3 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v3.raw sorohanro_-_solo-trumpet-06-v3 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v4.raw 147793__setuniman__sweet-waltz-0i-22mi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v4.raw 198-209-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v4.raw 3436-172162-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v4.raw 442789__lena-orsa__happy-music-pistachio-v4 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v4.raw 456440__inspectorj__bird-whistling-robin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v4.raw 5703-47212-0000-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v4.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v4.raw Karissa_Hobbs_-_Lets_Go_Fishin-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v4 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v4.raw Kevin_MacLeod_-_Vibe_Ace-v4 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v4.raw admiralbob77_-_Choice_-_Drum-bass-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v4.raw drese-midi-v4 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v4.raw drese-tempo-v4 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v4.raw glacier-bay-humpback-v4 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v4.raw pibble-v4 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v4.raw sorohanro_-_solo-trumpet-06-v4 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v5.raw 147793__setuniman__sweet-waltz-0i-22mi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v5.raw 198-209-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v5.raw 3436-172162-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v5.raw 442789__lena-orsa__happy-music-pistachio-v5 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v5.raw 456440__inspectorj__bird-whistling-robin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v5.raw 5703-47212-0000-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v5.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v5.raw Karissa_Hobbs_-_Lets_Go_Fishin-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v5 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v5.raw Kevin_MacLeod_-_Vibe_Ace-v5 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v5.raw admiralbob77_-_Choice_-_Drum-bass-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v5.raw drese-midi-v5 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v5.raw drese-tempo-v5 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v5.raw glacier-bay-humpback-v5 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v5.raw pibble-v5 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v5.raw sorohanro_-_solo-trumpet-06-v5 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v6.raw 147793__setuniman__sweet-waltz-0i-22mi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v6.raw 198-209-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v6.raw 3436-172162-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v6.raw 442789__lena-orsa__happy-music-pistachio-v6 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v6.raw 456440__inspectorj__bird-whistling-robin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v6.raw 5703-47212-0000-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v6.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v6.raw Karissa_Hobbs_-_Lets_Go_Fishin-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v6 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v6.raw Kevin_MacLeod_-_Vibe_Ace-v6 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v6.raw admiralbob77_-_Choice_-_Drum-bass-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v6.raw drese-midi-v6 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v6.raw drese-tempo-v6 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v6.raw glacier-bay-humpback-v6 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v6.raw pibble-v6 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v6.raw sorohanro_-_solo-trumpet-06-v6 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v7.raw 147793__setuniman__sweet-waltz-0i-22mi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v7.raw 198-209-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v7.raw 3436-172162-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v7.raw 442789__lena-orsa__happy-music-pistachio-v7 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v7.raw 456440__inspectorj__bird-whistling-robin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v7.raw 5703-47212-0000-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v7.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v7.raw Karissa_Hobbs_-_Lets_Go_Fishin-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v7 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v7.raw Kevin_MacLeod_-_Vibe_Ace-v7 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v7.raw admiralbob77_-_Choice_-_Drum-bass-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v7.raw drese-midi-v7 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v7.raw drese-tempo-v7 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v7.raw glacier-bay-humpback-v7 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v7.raw pibble-v7 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v7.raw sorohanro_-_solo-trumpet-06-v7 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v8.raw 147793__setuniman__sweet-waltz-0i-22mi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v8.raw 198-209-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v8.raw 3436-172162-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v8.raw 442789__lena-orsa__happy-music-pistachio-v8 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v8.raw 456440__inspectorj__bird-whistling-robin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v8.raw 5703-47212-0000-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v8.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v8.raw Karissa_Hobbs_-_Lets_Go_Fishin-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v8 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v8.raw Kevin_MacLeod_-_Vibe_Ace-v8 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v8.raw admiralbob77_-_Choice_-_Drum-bass-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v8.raw drese-midi-v8 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v8.raw drese-tempo-v8 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v8.raw glacier-bay-humpback-v8 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v8.raw pibble-v8 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v8.raw sorohanro_-_solo-trumpet-06-v8 /home/user/olaf-rs/rust/bench/work-full/variants/147793__setuniman__sweet-waltz-0i-22mi-v9.raw 147793__setuniman__sweet-waltz-0i-22mi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/198-209-0000-v9.raw 198-209-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/3436-172162-0000-v9.raw 3436-172162-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/442789__lena-orsa__happy-music-pistachio-v9.raw 442789__lena-orsa__happy-music-pistachio-v9 /home/user/olaf-rs/rust/bench/work-full/variants/456440__inspectorj__bird-whistling-robin-v9.raw 456440__inspectorj__bird-whistling-robin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/5703-47212-0000-v9.raw 5703-47212-0000-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Hungarian_Dance_number_5_-_Allegro_in_F_-v9.raw Hungarian_Dance_number_5_-_Allegro_in_F_-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Karissa_Hobbs_-_Lets_Go_Fishin-v9.raw Karissa_Hobbs_-_Lets_Go_Fishin-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9.raw Kevin_MacLeod_-_P_I_Tchaikovsky_Dance_of-v9 /home/user/olaf-rs/rust/bench/work-full/variants/Kevin_MacLeod_-_Vibe_Ace-v9.raw Kevin_MacLeod_-_Vibe_Ace-v9 /home/user/olaf-rs/rust/bench/work-full/variants/admiralbob77_-_Choice_-_Drum-bass-v9.raw admiralbob77_-_Choice_-_Drum-bass-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-midi-v9.raw drese-midi-v9 /home/user/olaf-rs/rust/bench/work-full/variants/drese-tempo-v9.raw drese-tempo-v9 /home/user/olaf-rs/rust/bench/work-full/variants/glacier-bay-humpback-v9.raw glacier-bay-humpback-v9 /home/user/olaf-rs/rust/bench/work-full/variants/pibble-v9.raw pibble-v9 /home/user/olaf-rs/rust/bench/work-full/variants/sorohanro_-_solo-trumpet-06-v9.raw sorohanro_-_solo-trumpet-06-v9",
+      "name": "Rust",
+      "measurements": [
+        {
+          "time_wall_clock": {
+            "value": 0.612660293,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.363611,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.31957,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.044041,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 10801152.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 0.613766143,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.358596,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.278206,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.08039,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 10776576.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        },
+        {
+          "time_wall_clock": {
+            "value": 0.6120473120000001,
+            "unit": "second"
+          },
+          "time_cpu": {
+            "value": 2.365005,
+            "unit": "second"
+          },
+          "time_user": {
+            "value": 2.301174,
+            "unit": "second"
+          },
+          "time_system": {
+            "value": 0.063831,
+            "unit": "second"
+          },
+          "memory_peak_resident": {
+            "value": 10633216.0,
+            "unit": "byte"
+          },
+          "exit_code": 0
+        }
+      ],
+      "summary": {
+        "memory_peak_resident": {
+          "unit": "byte",
+          "count": 3,
+          "mean": 10736981.333333334,
+          "stddev": 90699.659565697,
+          "median": 10776576.0,
+          "min": 10633216.0,
+          "max": 10801152.0
+        },
+        "time_cpu": {
+          "unit": "second",
+          "count": 3,
+          "mean": 2.362404,
+          "stddev": 0.003370676044950114,
+          "median": 2.363611,
+          "min": 2.358596,
+          "max": 2.365005
+        },
+        "time_system": {
+          "unit": "second",
+          "count": 3,
+          "mean": 0.06275399999999999,
+          "stddev": 0.018198417431194398,
+          "median": 0.063831,
+          "min": 0.044041,
+          "max": 0.08039
+        },
+        "time_user": {
+          "unit": "second",
+          "count": 3,
+          "mean": 2.2996499999999997,
+          "stddev": 0.020724069484539077,
+          "median": 2.301174,
+          "min": 2.278206,
+          "max": 2.31957
+        },
+        "time_wall_clock": {
+          "unit": "second",
+          "count": 3,
+          "mean": 0.6128245826666667,
+          "stddev": 0.0008711132662118433,
+          "median": 0.612660293,
+          "min": 0.6120473120000001,
+          "max": 0.613766143
+        }
+      }
+    }
+  ]
+}

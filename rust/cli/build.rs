@@ -64,6 +64,61 @@ fn source_list(text: &str, name: &str) -> Vec<String> {
         .collect()
 }
 
+/// The C compiler for FFmpeg and the decoder glue: Zig's clang, as in
+/// upstream's build, when the build doesn't name one itself.
+///
+/// FFmpeg's speed depends on the compiler: built by gcc, the Ogg Vorbis
+/// decoder takes about a fifth longer than upstream's Zig build. So a native
+/// build on a Unix host uses `zig cc` (`OLAF_ZIG`, for example
+/// `python3 -m ziglang`, or `zig` on the PATH) for the baseline CPU, like
+/// upstream's releases; then clang; then the default compiler, with a
+/// warning. `CC` (as cargo-zigbuild sets it) always wins.
+fn ffmpeg_compiler(out_dir: &Path) -> Option<PathBuf> {
+    println!("cargo:rerun-if-env-changed=OLAF_ZIG");
+    let target = std::env::var("TARGET").expect("target");
+    let host = std::env::var("HOST").expect("host");
+    let named = [
+        "CC",
+        &format!("CC_{target}"),
+        &format!("CC_{}", target.replace('-', "_")),
+        "TARGET_CC",
+    ]
+    .iter()
+    .any(|v| std::env::var_os(v).is_some());
+    if named || target != host || !cfg!(unix) {
+        return None;
+    }
+    let works = |cmd: &str, arg: &str| {
+        std::process::Command::new("sh")
+            .args(["-c", &format!("{cmd} {arg} >/dev/null 2>&1")])
+            .status()
+            .is_ok_and(|s| s.success())
+    };
+    let zig = std::env::var("OLAF_ZIG").unwrap_or_else(|_| "zig".into());
+    let (cmd, args) = if works(&zig, "version") {
+        (zig, "cc -mcpu=baseline")
+    } else if works("clang", "--version") {
+        println!("cargo:warning=no zig found (set OLAF_ZIG): building FFmpeg with clang, not upstream's Zig clang");
+        ("clang".into(), "")
+    } else {
+        println!("cargo:warning=no zig or clang found: FFmpeg built with the default C compiler decodes more slowly than upstream");
+        return None;
+    };
+    let wrapper = out_dir.join("ffmpeg-cc");
+    // cc-rs passes clang an LLVM `--target=` triple, which zig cc doesn't
+    // parse; the build is native anyway.
+    let script = format!(
+        "#!/bin/sh\nfor a; do shift; case $a in --target=*) ;; *) set -- \"$@\" \"$a\" ;; esac; done\nexec {cmd} {args} \"$@\"\n"
+    );
+    std::fs::write(&wrapper, script).expect("compiler wrapper");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+    }
+    Some(wrapper)
+}
+
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let base = root.join("targets/cli/vendored/ffmpeg");
@@ -108,8 +163,17 @@ fn main() {
         std::fs::copy(base.join("profile").join(name), out.join(name)).expect("profile file");
     }
 
+    let compiler = ffmpeg_compiler(out.parent().expect("out dir"));
+    let new_build = || {
+        let mut build = cc::Build::new();
+        if let Some(c) = &compiler {
+            build.compiler(c);
+        }
+        build
+    };
+
     // Linked before the FFmpeg libraries it calls.
-    cc::Build::new()
+    new_build()
         .file(root.join("targets/cli/audio/decoder.c"))
         .include(&out)
         .include(&upstream)
@@ -122,7 +186,7 @@ fn main() {
         if neon {
             files.extend(source_list(&sources, &format!("{lib}_arm")));
         }
-        let mut build = cc::Build::new();
+        let mut build = new_build();
         build
             .include(&out)
             .include(upstream.join("compat/stdbit"))

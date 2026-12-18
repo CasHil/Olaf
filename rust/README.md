@@ -187,6 +187,12 @@ Results from one run are in `rust/bench/results/summary.md`, with the raw
 hyperfine JSON next to it. `rust/bench/results-tuned/` has the same run for
 the AVX2 + PGO build (`OLAF_RS=... OLAF_RS_LABEL=... rust/bench/bench.sh`).
 
+The full benchmark, `rust/bench/full/full_bench.sh <upstream olaf>`, times
+every program against its upstream counterpart (the engine, the index growing
+to four hours of audio, the desktop CLI, the Gabor presets and the browser
+module) and draws the results as figures with a short write-up:
+[`rust/bench/results-full/report`](bench/results-full/report/README.md).
+
 ## Guardrails
 
 The `Rust port` workflow (`.github/workflows/rust.yml`) runs on every pull
