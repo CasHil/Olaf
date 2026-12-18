@@ -62,18 +62,21 @@ pub fn strtod(s: &[u8]) -> (f64, usize) {
         _ => false,
     };
     let rest = &s[at..];
-    let lower = |n: usize| -> Vec<u8> { rest.iter().take(n).map(u8::to_ascii_lowercase).collect() };
+    let starts = |word: &[u8]| {
+        rest.get(..word.len())
+            .is_some_and(|p| p.eq_ignore_ascii_case(word))
+    };
     let sign = |v: f64| if negative { -v } else { v };
-    if lower(8) == b"infinity" {
+    if starts(b"infinity") {
         return (sign(f64::INFINITY), at + 8);
     }
-    if lower(3) == b"inf" {
+    if starts(b"inf") {
         return (sign(f64::INFINITY), at + 3);
     }
-    if lower(3) == b"nan" {
+    if starts(b"nan") {
         return (sign(f64::NAN), at + 3);
     }
-    let hex = lower(2) == b"0x"
+    let hex = starts(b"0x")
         && rest
             .get(2)
             .is_some_and(|c| c.is_ascii_hexdigit() || *c == b'.');
@@ -104,7 +107,7 @@ pub fn strtod(s: &[u8]) -> (f64, usize) {
                 i += 1 + used;
             }
         }
-        return (sign(value * 2f64.powi(scale)), at + i);
+        return (sign(libm::ldexp(value, scale)), at + i);
     }
     let mut i = 0;
     let mut digits = 0;
