@@ -1,0 +1,17 @@
+1/2 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+2/2 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+1/1 Skipped (already indexed, use -f to re-store): /WORK/cwd/drese-midi.ogg
+action,file_index,file_total,audio_identifier,internal_id,fingerprints,audio_seconds,cpu_seconds,fingerprints_per_second,realtime_factor
+store,1,1,/WORK/cwd/drese-midi.ogg,2814792786,523,20.0,[..]
+{"action":"store","file_index":1,"file_total":1,"audio_identifier":"/WORK/cwd/solo-trumpet.m4a","internal_id":273173106,"fingerprints":20,"audio_seconds":5.3,"cpu_seconds":[..],"fingerprints_per_second":3.8,"realtime_factor":[..]}
+1/1 Stored 187 fp's from 4.0s (47 fp/s) in [..]
+error(olaf_cli): Could not find: /WORK/cwd/missing.ogg
+error: FileNotFound
+error(olaf_rest_client): http://127.0.0.1:18920: empty body: send the audio file as the request body
+error: Failed to process /WORK/cwd/empty.wav: error.RemoteRequestFailed
+error(olaf_rest_client): http://127.0.0.1:18929: backend unreachable: ConnectionRefused
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.EndpointUnreachable
+error(olaf_cli): Could not find: /WORK/cwd/ftp:/x
+error: FileNotFound
+error(olaf_rest_client): http://127.0.0.1:18920/sub: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+error: Failed to process /WORK/cwd/vibe-ace-cut.opus: error.RemoteRequestFailed

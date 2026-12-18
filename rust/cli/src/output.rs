@@ -355,10 +355,6 @@ pub fn write_match_row(q: &QueryInfo<'_>, m: &Match) {
 }
 
 /// A query's CSV block for results that did not come from the local core.
-#[expect(
-    dead_code,
-    reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-)]
 pub fn write_query_csv(q: &QueryInfo<'_>, matches: &[Match]) {
     let mut w = QUERY_CSV_HEADER.as_bytes().to_vec();
     for m in matches {

@@ -20,7 +20,7 @@
 
 mod cache;
 mod clear;
-mod files;
+pub mod files;
 mod stats;
 mod transcode;
 

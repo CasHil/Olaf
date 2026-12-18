@@ -31,6 +31,7 @@ mod rest;
 mod session;
 mod sha256;
 mod threading;
+mod ui;
 mod util;
 mod zfmt;
 mod zmath;

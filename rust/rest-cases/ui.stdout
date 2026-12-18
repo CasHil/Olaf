@@ -1,0 +1,199 @@
+$ olaf store vibe-ace.mp3 drese-midi.ogg
+[exit 0]
+$ olaf store --with-ids hungarian-dance.flac hd
+[exit 0]
+$ olaf to_raw vibe-ace-cut.opus hungarian-dance.flac
+1/2,/WORK/cwd/vibe-ace-cut.opus,olaf_audio_vibe-ace-cut.raw
+2/2,/WORK/cwd/hungarian-dance.flac,olaf_audio_hungarian-dance.raw
+[exit 0]
+$ olaf rest serve --listen 18920 &
+> GET /ui
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[11206 bytes, sha256 2bf47948ef30c616]
+> HEAD /ui/
+HTTP/1.1 200 OK
+connection: close
+content-length: 11206
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+> PUT /ui < -
+HTTP/1.1 405 Method Not Allowed
+connection: close
+content-length: <body>
+
+/ui expects GET or POST
+> GET /ui?x=1
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[11206 bytes, sha256 2bf47948ef30c616]
+> form /ui audio=vibe-ace-cut.opus
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"query":{"query_index":1,"total_queries":1,"query_path":"vibe-ace-cut.opus","query_offset":0.000,"query_fingerprints":298,"query_duration_seconds":6.000,"fingerprints_per_second":49.667,"search_time_seconds":[..],"realtime_factor":[..],"query_duration_seconds_exact":6.000000,"name":"vibe-ace-cut.opus","duration":6.000},"query_audio":"<base64 191656 bytes, sha256 3c9ff4085774de2f>","matches":[{"match_count":55,"query_start":0.136,"query_stop":3.296,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":4.120,"reference_stop":7.280,"offset":3.984,"lead":0.000,"audio":"<base64 126616 bytes, sha256 c861dcb55f61fa0e>"},{"match_count":27,"query_start":0.088,"query_stop":3.232,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":4.096,"reference_stop":7.240,"offset":4.008,"lead":0.000,"audio":"<base64 121496 bytes, sha256 01505c0656e0afce>"},{"match_count":17,"query_start":0.656,"query_stop":5.264,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":0.968,"reference_stop":5.576,"offset":0.312,"lead":0.000,"audio":"<base64 192316 bytes, sha256 4bcb1c09d33653cb>"},{"match_count":6,"query_start":3.784,"query_stop":4.608,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":0.400,"reference_stop":1.224,"offset":-3.384,"lead":3.384,"audio":"<base64 81868 bytes, sha256 5be8a3d301e90db7>"}],"error":null}
+> form /ui audio=hungarian-dance-24.wav
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"query":{"query_index":1,"total_queries":1,"query_path":"hungarian-dance-24.wav","query_offset":0.000,"query_fingerprints":217,"query_duration_seconds":3.000,"fingerprints_per_second":72.333,"search_time_seconds":[..],"realtime_factor":[..],"query_duration_seconds_exact":3.000000,"name":"hungarian-dance-24.wav","duration":3.000},"query_audio":"<base64 84956 bytes, sha256 d56c144d46ca418a>","matches":[{"match_count":57,"query_start":0.176,"query_stop":1.704,"path":"hd","match_identifier":3032019988,"reference_start":2.160,"reference_stop":3.688,"offset":1.984,"lead":0.000,"audio_error":"no audio file at 'hd': items stored with an explicit identifier only record that identifier, not the file","audio":null}],"error":null}
+> form /ui other=vibe-ace-cut.opus
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"error":"no audio file in the upload"}
+> form /ui audio=empty.wav
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"error":"the uploaded file is empty"}
+> POST /ui < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"error":"send the audio as multipart/form-data (field \"audio\")"}
+> form /ui audio=not-audio.mp3
+HTTP/1.1 422 Unprocessable Entity
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"error":"could not decode the audio (ffmpeg failed)"}
+> raw POST /ui HTTP/1.1\r\ncontent-type: multipart/form-data; boundary=b\r\ncontent-length: 9\r\nconnection: close\r\n\r\nno parts!
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[results page, template 16166 bytes, sha256 08f58268ee71d3cf]
+{"error":"no audio file in the upload"}
+> GET /ui_live
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: text/html; charset=utf-8
+cache-control: no-store
+
+[19149 bytes, sha256 79ba0c6df01bb86f]
+> wav /ui_live olaf_audio_vibe-ace-cut.raw 6s x-olaf-session: s1 x-olaf-request: r9
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"s1","request_id":"r9","data":{"query_duration":6,"matches":[{"match_count":51,"query_start":1.336,"query_stop":3.232,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":5.344,"reference_stop":7.240,"recent":true,"reference_at_end":10.008,"clip_start":5.007999999999999,"audio":"<base64 701444 bytes, sha256 df8fe0150ccc7685>","clip_duration":2.9818820861678006},{"match_count":11,"query_start":2.968,"query_stop":5.264,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":3.280,"reference_stop":5.576,"recent":true},{"match_count":7,"query_start":3.784,"query_stop":4.6080000000000005,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":0.400,"reference_stop":1.224,"recent":true}],"selected_index":0},"error":null}
+> wav /ui_live olaf_audio_vibe-ace-cut.raw 3s 
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"","request_id":"","data":{"query_duration":3,"matches":[{"match_count":42,"query_start":0.12,"query_stop":2.536,"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"reference_start":4.120,"reference_stop":6.536,"recent":true,"reference_at_end":7,"clip_start":2,"audio":"<base64 1408928 bytes, sha256 203c86be32b0019f>","clip_duration":5.9898866213151924}],"selected_index":0},"error":null}
+> wav /ui_live olaf_audio_hungarian-dance.raw 15s 
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"","request_id":"","data":{"query_duration":4,"matches":[{"match_count":193,"query_start":0.088,"query_stop":3.712,"path":"hd","match_identifier":3032019988,"reference_start":0.088,"reference_stop":3.712,"recent":true,"reference_at_end":4,"clip_start":0,"audio":null,"audio_error":"Reference audio is unavailable"}],"selected_index":0},"error":null}
+> wav /ui_live olaf_audio_vibe-ace-cut.raw 0.001s 
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"","request_id":"","data":{"query_duration":0.001,"matches":[],"selected_index":null},"error":null}
+> POST /ui_live < -
+HTTP/1.1 415 Unsupported Media Type
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"","request_id":"","data":null,"error":"send mono PCM16 audio/wav"}
+> DELETE /ui_live
+HTTP/1.1 405 Method Not Allowed
+connection: close
+content-length: <body>
+content-type: application/json
+cache-control: no-store
+
+{"session_id":"","request_id":"","data":null,"error":"use GET or POST"}
+> GET /api/healthz
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "local",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "status": "ok",
+    "endpoints_ok": 1,
+    "endpoints_total": 1
+  }
+}
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/ (db_folder)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): POST /ui 50 KB -> 200 in [..] ms: 4 matches
+info(olaf_rest): POST /ui 195 KB -> 200 in [..] ms: 1 match
+info(olaf_rest): POST /ui 50 KB -> 400 in [..] ms: no audio file in the upload
+info(olaf_rest): POST /ui 1 KB -> 400 in [..] ms: the uploaded file is empty
+info(olaf_rest): POST /ui 0 KB -> 400 in [..] ms: send the audio as multipart/form-data (field "audio")
+stream: Invalid data found when processing input
+info(olaf_rest): POST /ui 4 KB -> 422 in [..] ms: could not decode the audio (ffmpeg failed)
+info(olaf_rest): POST /ui 1 KB -> 400 in [..] ms: no audio file in the upload
+hd: No such file or directory
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok

@@ -1,0 +1,262 @@
+$ olaf rest serve --listen 18921 -n 2 &
+$ olaf rest serve-lb --listen 18930 &
+$ olaf rest serve-lb --listen 18931 &
+> POST /api/store?identifier=drese < drese-midi.ogg
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "drese",
+        "internal_id": 235820012,
+        "fingerprints": 523,
+        "audio_seconds": 20.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 26.2,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 20.000000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "http://127.0.0.1:18921",
+    "action": "store",
+    "audio_identifier": "drese",
+    "internal_id": 235820012
+  }
+}
+> POST /api/query < drese-midi.ogg
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 4,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 873,
+            "query_duration_seconds": 20.000,
+            "fingerprints_per_second": 43.650,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 530,
+                "query_start": 0.128,
+                "query_stop": 19.504,
+                "path": "drese",
+                "match_identifier": 235820012,
+                "reference_start": 0.128,
+                "reference_stop": 19.504
+              },
+              {
+                "match_count": 7,
+                "query_start": 3.720,
+                "query_stop": 4.272,
+                "path": "drese",
+                "match_identifier": 235820012,
+                "reference_start": 3.536,
+                "reference_stop": 4.088
+              }
+            ],
+            "query_duration_seconds_exact": 20.000000
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 873,
+            "query_duration_seconds": 20.000,
+            "fingerprints_per_second": 43.650,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [],
+            "query_duration_seconds_exact": 20.000000
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "match_count": 2,
+    "matches": [
+      {
+        "endpoint": "http://127.0.0.1:18921",
+        "query_offset": 0.000,
+        "match_count": 530,
+        "query_start": 0.128,
+        "query_stop": 19.504,
+        "path": "drese",
+        "match_identifier": 235820012,
+        "reference_start": 0.128,
+        "reference_stop": 19.504
+      },
+      {
+        "endpoint": "http://127.0.0.1:18921",
+        "query_offset": 0.000,
+        "match_count": 7,
+        "query_start": 3.720,
+        "query_stop": 4.272,
+        "path": "drese",
+        "match_identifier": 235820012,
+        "reference_start": 3.536,
+        "reference_stop": 4.088
+      }
+    ]
+  }
+}
+> GET /api/healthz
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 4,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "status": "degraded",
+    "endpoints_ok": 2,
+    "endpoints_total": 4
+  }
+}
+--- log of olaf rest serve --listen 18921 -n 2 (sorted)
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] POST /api/query 75 KB -> 200 in [..] ms: 2 matches, best drese (match_count 530)
+info(olaf_rest): [127.0.0.1:18921] POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on local (internal_id 235820012)
+info(olaf_rest): [127.0.0.1:18921] database: /WORK/db/127-0-0-1_18921/ (db_folder /WORK/db/ + 127-0-0-1_18921/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18921] olaf rest serve listening on http://127.0.0.1:18921
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] POST /api/query 75 KB -> 200 in [..] ms: 0 matches
+info(olaf_rest): [127.0.0.1:18922] database: /WORK/db/127-0-0-1_18922/ (db_folder /WORK/db/ + 127-0-0-1_18922/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18922] olaf rest serve listening on http://127.0.0.1:18922
+info(olaf_rest): rest_lb_backends for these instances: ["http://127.0.0.1:18921","http://127.0.0.1:18922"]
+--- log of olaf rest serve-lb --listen 18930
+info(olaf_rest_lb): 3 backends, store strategy hash
+info(olaf_rest_lb): backend http://127.0.0.1:18921: ok
+info(olaf_rest_lb): backend http://127.0.0.1:18922: ok
+warning(olaf_rest_lb): backend http://127.0.0.1:18929: backend unreachable: ConnectionRefused
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18930
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/3 endpoints ok
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/3 endpoints ok
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on http://127.0.0.1:18921 (internal_id 235820012)
+info(olaf_rest_lb): POST /api/query 75 KB -> 200 in [..] ms: 2/3 endpoints ok, 2 matches, best drese (match_count 530) on http://127.0.0.1:18921
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/3 endpoints ok
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+--- log of olaf rest serve-lb --listen 18931
+info(olaf_rest_lb): 2 backends, store strategy hash
+warning(olaf_rest_lb): backend http://127.0.0.1:18930: backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): backend http://127.0.0.1:18929: backend unreachable: ConnectionRefused
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18931
+info(olaf_rest_lb): POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on http://127.0.0.1:18921 (internal_id 235820012)
+info(olaf_rest_lb): POST /api/query 75 KB -> 200 in [..] ms: 2/4 endpoints ok, 2 matches, best drese (match_count 530) on http://127.0.0.1:18921
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/4 endpoints ok
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused

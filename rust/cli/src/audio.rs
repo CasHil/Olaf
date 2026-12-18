@@ -49,10 +49,6 @@ extern "C" {
         value: *mut *const c_char,
     ) -> *const c_void;
     fn audio_export(decoder: *mut Decoder, path: *const c_char, wav: c_int) -> c_int;
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
     fn audio_preview(
         decoder: *mut Decoder,
         start: f64,
@@ -60,10 +56,6 @@ extern "C" {
         wav: c_int,
         bytes: *mut *mut u8,
     ) -> c_int;
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
     fn audio_free(bytes: *mut c_void);
 }
 
@@ -129,10 +121,6 @@ impl Stream {
     }
 
     /// Decodes an in-memory file (an upload). `data` must outlive the stream.
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
     pub fn memory(data: &[u8], rate: u32) -> Result<Stream> {
         if data.is_empty() {
             return Err(Error::AudioOpenFailed);
@@ -245,26 +233,46 @@ impl Stream {
         }
         Ok(())
     }
+}
 
-    /// An excerpt as stereo WAV or AAC bytes, for the web page.
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
-    pub fn preview(&mut self, start: f64, seconds: f64, wav: bool) -> Option<Vec<u8>> {
-        let mut bytes: *mut u8 = std::ptr::null_mut();
-        // SAFETY: the decoder is open; bytes receives an av_malloc'd buffer.
-        let n =
-            unsafe { audio_preview(self.decoder, start, seconds, c_int::from(wav), &mut bytes) };
-        if n < 0 || bytes.is_null() {
-            return None;
-        }
+/// An excerpt of a file (or of `data` when `path` is `None`) as stereo
+/// 44.1 kHz WAV or AAC bytes, for the web page (`preview.zig`).
+pub fn preview(
+    path: Option<&str>,
+    data: &[u8],
+    start: f64,
+    seconds: f64,
+    wav: bool,
+) -> Option<Vec<u8>> {
+    let name = match path {
+        Some(p) => Some(CString::new(p).ok()?),
+        None if data.is_empty() => return None,
+        None => None,
+    };
+    // SAFETY: name and data outlive the decoder, destroyed below.
+    let d = unsafe {
+        audio_open(
+            name.as_ref().map_or(std::ptr::null(), |n| n.as_ptr()),
+            if name.is_none() {
+                data.as_ptr()
+            } else {
+                std::ptr::null()
+            },
+            data.len(),
+            44100,
+            0,
+        )
+    };
+    let stream = Stream::wrap(d).ok()?;
+    let mut bytes: *mut u8 = std::ptr::null_mut();
+    // SAFETY: the decoder is open; bytes receives an av_malloc'd buffer.
+    let n = unsafe { audio_preview(stream.decoder, start, seconds, c_int::from(wav), &mut bytes) };
+    let out = (n > 0 && !bytes.is_null())
         // SAFETY: FFmpeg returned n bytes at bytes, freed below.
-        let out = unsafe { std::slice::from_raw_parts(bytes, n as usize) }.to_vec();
-        // SAFETY: allocated by FFmpeg for this call.
-        unsafe { audio_free(bytes.cast()) };
-        Some(out)
-    }
+        .then(|| unsafe { std::slice::from_raw_parts(bytes, n as usize) }.to_vec());
+    // SAFETY: allocated by FFmpeg for this call (or null).
+    unsafe { audio_free(bytes.cast()) };
+    out
 }
 
 struct SendPtr(*mut Decoder);

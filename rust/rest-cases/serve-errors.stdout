@@ -1,0 +1,38 @@
+$ olaf rest serve --listen 18920 &
+$ olaf rest serve --listen 18920
+[exit 1]
+$ olaf rest serve --listen 65535 -n 2
+[exit 1]
+$ olaf rest serve -n 2
+[exit 1]
+$ olaf rest serve
+[exit 1]
+$ olaf rest store drese-midi.ogg
+[exit 1]
+$ olaf rest serve-lb
+[exit 1]
+$ olaf rest serve-lb
+[exit 1]
+$ olaf rest serve-lb
+[exit 1]
+$ olaf rest serve --listen 192.0.2.1:18921
+[exit 1]
+$ olaf rest
+olaf rest <serve|serve-lb|store|query|has> ...
+  olaf rest serve [--listen host:port|port] [-n count]
+  olaf rest serve-lb [--listen host:port|port]
+  olaf rest store [url] [--threads n] [-f] [--format <human|csv|json>]
+                  [audio_file...] | --with-ids
+                  [[audio_file audio_identifier]...]
+  olaf rest query [url] [--fragmented] [--threads n] [--format <csv|json>]
+                  [audio_file...] | --with-ids
+                  [[audio_file audio_identifier]...]
+  olaf rest has [url] [--threshold n] [--threads n] [--format <json|text>]
+                [audio_file...] | --with-ids [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf rest serve extra.ogg
+'olaf rest serve' takes no audio files (got 'extra.ogg').
+[exit 2]
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920

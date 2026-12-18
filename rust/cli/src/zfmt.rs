@@ -122,6 +122,12 @@ pub fn fixed(v: f64, precision: usize) -> String {
     out
 }
 
+/// `std.fmt.parseFloat(f64, s)` for the decimal numbers JSON holds: both
+/// round to nearest.
+pub fn parse_float(s: &str) -> Option<f64> {
+    s.parse::<f64>().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

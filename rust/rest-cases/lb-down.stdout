@@ -1,0 +1,103 @@
+$ olaf rest serve-lb --listen 18930 &
+> GET /api/healthz
+HTTP/1.1 502 Bad Gateway
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 2,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18928",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "status": "down",
+    "endpoints_ok": 0,
+    "endpoints_total": 2
+  }
+}
+> POST /api/store?identifier=x < drese-midi.ogg
+HTTP/1.1 502 Bad Gateway
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 1,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {}
+}
+> GET /api/stats
+HTTP/1.1 502 Bad Gateway
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 2,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18928",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "song_count": 0,
+    "total_duration_seconds": 0.000,
+    "total_fingerprints": 0,
+    "avg_fingerprints_per_second": 0.000
+  }
+}
+$ olaf rest store http://127.0.0.1:18930 drese-midi.ogg
+[exit 1]
+--- log of olaf rest serve-lb --listen 18930
+info(olaf_rest_lb): 2 backends, store strategy hash
+warning(olaf_rest_lb): backend http://127.0.0.1:18928: backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): backend http://127.0.0.1:18929: backend unreachable: ConnectionRefused
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18930
+info(olaf_rest_lb): GET /api/healthz -> 502 in [..] ms: failed
+warning(olaf_rest_lb): http://127.0.0.1:18928: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): store: http://127.0.0.1:18928 unreachable, trying the next backend
+warning(olaf_rest_lb): store: http://127.0.0.1:18929 unreachable, trying the next backend
+info(olaf_rest_lb): POST /api/store identifier=x 75 KB -> 502 in [..] ms: failed
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): GET /api/stats -> 502 in [..] ms: failed
+warning(olaf_rest_lb): http://127.0.0.1:18928: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+warning(olaf_rest_lb): store: http://127.0.0.1:18929 unreachable, trying the next backend
+warning(olaf_rest_lb): store: http://127.0.0.1:18928 unreachable, trying the next backend
+info(olaf_rest_lb): POST /api/store identifier=/WORK/cwd/drese-midi.ogg 75 KB -> 502 in [..] ms: failed
+warning(olaf_rest_lb): http://127.0.0.1:18928: 502 backend unreachable: ConnectionRefused

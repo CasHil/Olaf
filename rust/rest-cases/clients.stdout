@@ -1,0 +1,185 @@
+$ olaf rest serve --listen 18920 &
+$ olaf rest store http://127.0.0.1:18920 drese-midi.ogg vibe-ace.mp3
+[exit 0]
+$ olaf rest store http://127.0.0.1:18920/ drese-midi.ogg
+[exit 0]
+$ olaf rest store -f --format csv http://127.0.0.1:18920 drese-midi.ogg
+[exit 0]
+$ olaf rest store --format json http://127.0.0.1:18920 solo-trumpet.m4a
+[exit 0]
+$ olaf rest store --with-ids http://127.0.0.1:18920 hungarian-dance.flac hd
+[exit 0]
+$ olaf rest query http://127.0.0.1:18920 vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 22564694, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 22564694, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 22564694, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 22564694, 0.400, 1.224
+[exit 0]
+$ olaf rest query --format json http://127.0.0.1:18920 vibe-ace-cut.opus
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/vibe-ace-cut.opus",
+  "query_offset": 0.000,
+  "query_fingerprints": 298,
+  "query_duration_seconds": 6.000,
+  "fingerprints_per_second": 49.667,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 55,
+      "query_start": 0.136,
+      "query_stop": 3.296,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 4.120,
+      "reference_stop": 7.280
+    },
+    {
+      "match_count": 27,
+      "query_start": 0.088,
+      "query_stop": 3.232,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 4.096,
+      "reference_stop": 7.240
+    },
+    {
+      "match_count": 17,
+      "query_start": 0.656,
+      "query_stop": 5.264,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.968,
+      "reference_stop": 5.576
+    },
+    {
+      "match_count": 6,
+      "query_start": 3.784,
+      "query_stop": 4.608,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.400,
+      "reference_stop": 1.224
+    }
+  ]
+}
+[exit 0]
+$ olaf rest query --fragmented http://127.0.0.1:18920 vibe-ace.mp3
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 206 ,0.096 ,7.280, /WORK/cwd/vibe-ace.mp3, 22564694, 0.096, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 8 ,4.096 ,6.976, /WORK/cwd/vibe-ace.mp3, 22564694, 0.400, 3.280
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 7 ,0.400 ,3.280, /WORK/cwd/vibe-ace.mp3, 22564694, 4.096, 6.976
+[exit 0]
+$ olaf rest query --format json --fragmented http://127.0.0.1:18920 vibe-ace.mp3
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/vibe-ace.mp3",
+  "query_offset": 0.000,
+  "query_fingerprints": 329,
+  "query_duration_seconds": 7.990,
+  "fingerprints_per_second": 41.177,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 206,
+      "query_start": 0.096,
+      "query_stop": 7.280,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.096,
+      "reference_stop": 7.280
+    },
+    {
+      "match_count": 8,
+      "query_start": 4.096,
+      "query_stop": 6.976,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.400,
+      "reference_stop": 3.280
+    },
+    {
+      "match_count": 7,
+      "query_start": 0.400,
+      "query_stop": 3.280,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 4.096,
+      "reference_stop": 6.976
+    }
+  ]
+}
+[exit 0]
+$ olaf rest query --no-identity-match http://127.0.0.1:18920 vibe-ace.mp3
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 0]
+$ olaf rest query http://127.0.0.1:18920 vibe-ace.mp3
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 206 ,0.096 ,7.280, /WORK/cwd/vibe-ace.mp3, 22564694, 0.096, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 8 ,4.096 ,6.976, /WORK/cwd/vibe-ace.mp3, 22564694, 0.400, 3.280
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 7 ,0.400 ,3.280, /WORK/cwd/vibe-ace.mp3, 22564694, 4.096, 6.976
+[exit 0]
+$ olaf rest query --with-ids http://127.0.0.1:18920 hungarian-dance-24.wav x
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/hungarian-dance-24.wav, 0.000, 57 ,0.176 ,1.704, hd, 3032019988, 2.160, 3.688
+[exit 0]
+$ olaf rest query --format human http://127.0.0.1:18920 vibe-ace.mp3
+query output has no human format; use --format csv or json.
+[exit 2]
+$ olaf rest has http://127.0.0.1:18920 vibe-ace-cut.opus drese-midi.wav
+{"query_path":"/WORK/cwd/vibe-ace-cut.opus","match":true,"match_count":55,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":22564694,"query_offset":0.000,"reference_start":4.120,"reference_stop":7.280,"tags":{"title":"Vibe Ace","artist":"Kevin MacLeod","encoder":"Lavf60.16.100"}}}
+{"query_path":"/WORK/cwd/drese-midi.wav","match":true,"match_count":103,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/drese-midi.ogg","match_identifier":2814792786,"query_offset":0.000,"reference_start":0.128,"reference_stop":4.600,"tags":{}}}
+[exit 0]
+$ olaf rest has --format text http://127.0.0.1:18920 vibe-ace-cut.opus hungarian-dance-24.wav
+/WORK/cwd/vibe-ace-cut.opus: match /WORK/cwd/vibe-ace.mp3 (match_count 55, 1/1 fragments)
+/WORK/cwd/hungarian-dance-24.wav: match hd (match_count 57, 1/1 fragments)
+[exit 0]
+$ olaf rest has --threshold 500 http://127.0.0.1:18920 vibe-ace-cut.opus
+{"query_path":"/WORK/cwd/vibe-ace-cut.opus","match":false,"match_count":55,"threshold":500,"fragments_matched":0,"fragments_total":1,"reference":null}
+[exit 0]
+$ olaf rest query http://127.0.0.1:18920 not-audio.mp3 missing.ogg
+[exit 1]
+$ olaf rest store http://127.0.0.1:18920 empty.wav
+[exit 1]
+$ olaf rest query http://127.0.0.1:18929 vibe-ace-cut.opus
+[exit 1]
+$ olaf rest query ftp://x vibe-ace-cut.opus
+[exit 1]
+$ olaf rest query http://127.0.0.1:18920/sub vibe-ace-cut.opus
+[exit 1]
+$ olaf rest query vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 22564694, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 22564694, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 22564694, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 22564694, 0.400, 1.224
+[exit 0]
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/drese-midi.ogg 75 KB -> 200 in [..] ms: stored on local (internal_id 2814792786)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: stored on local (internal_id 22564694)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/drese-midi.ogg 75 KB -> 200 in [..] ms: skipped (already stored) on local (internal_id 2814792786)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/drese-midi.ogg 75 KB -> 200 in [..] ms: stored on local (internal_id 2814792786)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/solo-trumpet.m4a 44 KB -> 200 in [..] ms: stored on local (internal_id 273173106)
+info(olaf_rest): POST /api/store identifier=hd 215 KB -> 200 in [..] ms: stored on local (internal_id 3032019988)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: 3 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 206)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: 3 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 206)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: 0 matches
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: 3 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 206)
+info(olaf_rest): POST /api/query identifier=x 194 KB -> 200 in [..] ms: 1 match, best hd (match_count 57)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/drese-midi.wav 108 KB -> 200 in [..] ms: 1 match, best /WORK/cwd/drese-midi.ogg (match_count 103)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/hungarian-dance-24.wav 194 KB -> 200 in [..] ms: 1 match, best hd (match_count 57)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /sub/api/query?identifier=%2Ftmp%2Folaf-rest-session%2Fcwd%2Fvibe-ace-cut.opus -> 404: unknown path; use /api/store, /api/query, /api/stats or /api/healthz
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)

@@ -785,10 +785,6 @@ pub fn stored_flags(cfg: &Config, identifiers: &[&str]) -> Result<Vec<bool>> {
 }
 
 /// Database totals; zeros when there is no database yet.
-#[expect(
-    dead_code,
-    reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-)]
 pub fn stats(cfg: &Config) -> Result<olaf::db::Stats> {
     let Some(mut db) = ReadDb::open(cfg)? else {
         return Ok(olaf::db::Stats::default());

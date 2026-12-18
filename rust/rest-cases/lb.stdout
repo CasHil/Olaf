@@ -1,0 +1,518 @@
+$ olaf rest serve --listen 18921 -n 2 &
+$ olaf rest serve-lb --listen 18930 &
+> GET /api/healthz
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 3,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "status": "degraded",
+    "endpoints_ok": 2,
+    "endpoints_total": 3
+  }
+}
+> POST /api/store?identifier=drese < drese-midi.ogg
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "drese",
+        "internal_id": 235820012,
+        "fingerprints": 523,
+        "audio_seconds": 20.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 26.2,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 20.000000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "http://127.0.0.1:18921",
+    "action": "store",
+    "audio_identifier": "drese",
+    "internal_id": 235820012
+  }
+}
+> POST /api/store?identifier=vibe < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "vibe",
+        "internal_id": 301953804,
+        "fingerprints": 206,
+        "audio_seconds": 8.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 25.8,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 7.989875,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "http://127.0.0.1:18921",
+    "action": "store",
+    "audio_identifier": "vibe",
+    "internal_id": 301953804
+  }
+}
+> POST /api/store?identifier=vibe2 < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "vibe2",
+        "internal_id": 2513632824,
+        "fingerprints": 206,
+        "audio_seconds": 8.0,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 25.8,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 7.989875,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "http://127.0.0.1:18922",
+    "action": "store",
+    "audio_identifier": "vibe2",
+    "internal_id": 2513632824
+  }
+}
+> POST /api/store?identifier=vibe2 < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "skip",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "vibe2",
+        "internal_id": 2513632824,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "http://127.0.0.1:18922",
+    "action": "skip",
+    "audio_identifier": "vibe2",
+    "internal_id": 2513632824
+  }
+}
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 3,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 2,
+        "total_duration_seconds": 27.990,
+        "total_fingerprints": 729,
+        "avg_fingerprints_per_second": 26.045,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 1,
+        "total_duration_seconds": 7.990,
+        "total_fingerprints": 206,
+        "avg_fingerprints_per_second": 25.783,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "song_count": 3,
+    "total_duration_seconds": 35.980,
+    "total_fingerprints": 935,
+    "avg_fingerprints_per_second": 25.987
+  }
+}
+> POST /api/query?fragmented < vibe-ace.mp3
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 3,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 329,
+            "query_duration_seconds": 7.990,
+            "fingerprints_per_second": 41.177,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 206,
+                "query_start": 0.096,
+                "query_stop": 7.280,
+                "path": "vibe",
+                "match_identifier": 301953804,
+                "reference_start": 0.096,
+                "reference_stop": 7.280
+              },
+              {
+                "match_count": 8,
+                "query_start": 4.096,
+                "query_stop": 6.976,
+                "path": "vibe",
+                "match_identifier": 301953804,
+                "reference_start": 0.400,
+                "reference_stop": 3.280
+              }
+            ],
+            "query_duration_seconds_exact": 7.989875
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 329,
+            "query_duration_seconds": 7.990,
+            "fingerprints_per_second": 41.177,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 206,
+                "query_start": 0.096,
+                "query_stop": 7.280,
+                "path": "vibe2",
+                "match_identifier": 2513632824,
+                "reference_start": 0.096,
+                "reference_stop": 7.280
+              },
+              {
+                "match_count": 8,
+                "query_start": 4.096,
+                "query_stop": 6.976,
+                "path": "vibe2",
+                "match_identifier": 2513632824,
+                "reference_start": 0.400,
+                "reference_stop": 3.280
+              }
+            ],
+            "query_duration_seconds_exact": 7.989875
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "match_count": 2,
+    "matches": [
+      {
+        "endpoint": "http://127.0.0.1:18921",
+        "query_offset": 0.000,
+        "match_count": 206,
+        "query_start": 0.096,
+        "query_stop": 7.280,
+        "path": "vibe",
+        "match_identifier": 301953804,
+        "reference_start": 0.096,
+        "reference_stop": 7.280
+      },
+      {
+        "endpoint": "http://127.0.0.1:18922",
+        "query_offset": 0.000,
+        "match_count": 206,
+        "query_start": 0.096,
+        "query_stop": 7.280,
+        "path": "vibe2",
+        "match_identifier": 2513632824,
+        "reference_start": 0.096,
+        "reference_stop": 7.280
+      }
+    ]
+  }
+}
+> POST /api/query?identifier=n < not-audio.mp3
+HTTP/1.1 422 Unprocessable Entity
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 3,
+  "endpoints_ok": 0,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:18921",
+      "ok": false,
+      "status": 422,
+      "error": "could not decode the audio (ffmpeg failed)"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18922",
+      "ok": false,
+      "status": 422,
+      "error": "could not decode the audio (ffmpeg failed)"
+    },
+    {
+      "endpoint": "http://127.0.0.1:18929",
+      "ok": false,
+      "status": 502,
+      "error": "backend unreachable: ConnectionRefused"
+    }
+  ],
+  "summary": {
+    "match_count": 0,
+    "matches": []
+  }
+}
+> POST /api/store?x < -
+HTTP/1.1 400 Bad Request
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": false,
+  "endpoint_count": 0,
+  "endpoints_ok": 0,
+  "error": "unknown parameter 'x' for /api/store",
+  "results": [],
+  "summary": {}
+}
+$ olaf rest query http://127.0.0.1:18930 vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, vibe, 301953804, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, vibe2, 2513632824, 4.120, 7.280
+[exit 0]
+$ olaf rest has --format text http://127.0.0.1:18930 vibe-ace-cut.opus
+/WORK/cwd/vibe-ace-cut.opus: match vibe (match_count 55, 1/1 fragments)
+[exit 0]
+$ olaf rest store --format json http://127.0.0.1:18930 hungarian-dance.flac solo-trumpet.m4a
+[exit 0]
+--- log of olaf rest serve --listen 18921 -n 2 (sorted)
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18921] GET /api/stats -> 200 in [..] ms: 2 songs
+info(olaf_rest): [127.0.0.1:18921] POST /api/query 95 KB -> 200 in [..] ms: 2 matches, best vibe (match_count 206)
+info(olaf_rest): [127.0.0.1:18921] POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2 matches, best vibe (match_count 55)
+info(olaf_rest): [127.0.0.1:18921] POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2 matches, best vibe (match_count 55)
+info(olaf_rest): [127.0.0.1:18921] POST /api/query identifier=n 3 KB -> 422 in [..] ms: failed
+info(olaf_rest): [127.0.0.1:18921] POST /api/store identifier=/WORK/cwd/solo-trumpet.m4a 44 KB -> 200 in [..] ms: stored on local (internal_id 273173106)
+info(olaf_rest): [127.0.0.1:18921] POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on local (internal_id 235820012)
+info(olaf_rest): [127.0.0.1:18921] POST /api/store identifier=vibe 95 KB -> 200 in [..] ms: stored on local (internal_id 301953804)
+info(olaf_rest): [127.0.0.1:18921] database: /WORK/db/127-0-0-1_18921/ (db_folder /WORK/db/ + 127-0-0-1_18921/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18921] olaf rest serve listening on http://127.0.0.1:18921
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): [127.0.0.1:18922] GET /api/stats -> 200 in [..] ms: 1 songs
+info(olaf_rest): [127.0.0.1:18922] POST /api/query 95 KB -> 200 in [..] ms: 2 matches, best vibe2 (match_count 206)
+info(olaf_rest): [127.0.0.1:18922] POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2 matches, best vibe2 (match_count 55)
+info(olaf_rest): [127.0.0.1:18922] POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2 matches, best vibe2 (match_count 55)
+info(olaf_rest): [127.0.0.1:18922] POST /api/query identifier=n 3 KB -> 422 in [..] ms: failed
+info(olaf_rest): [127.0.0.1:18922] POST /api/store identifier=/WORK/cwd/hungarian-dance.flac 215 KB -> 200 in [..] ms: stored on local (internal_id 739432414)
+info(olaf_rest): [127.0.0.1:18922] POST /api/store identifier=vibe2 95 KB -> 200 in [..] ms: skipped (already stored) on local (internal_id 2513632824)
+info(olaf_rest): [127.0.0.1:18922] POST /api/store identifier=vibe2 95 KB -> 200 in [..] ms: stored on local (internal_id 2513632824)
+info(olaf_rest): [127.0.0.1:18922] database: /WORK/db/127-0-0-1_18922/ (db_folder /WORK/db/ + 127-0-0-1_18922/, rest_append_db_path_with_addr)
+info(olaf_rest): [127.0.0.1:18922] olaf rest serve listening on http://127.0.0.1:18922
+info(olaf_rest): rest_lb_backends for these instances: ["http://127.0.0.1:18921","http://127.0.0.1:18922"]
+stream: Invalid data found when processing input
+stream: Invalid data found when processing input
+warning(olaf_rest): [127.0.0.1:18921] local: 422 could not decode the audio (ffmpeg failed)
+warning(olaf_rest): [127.0.0.1:18922] local: 422 could not decode the audio (ffmpeg failed)
+--- log of olaf rest serve-lb --listen 18930
+info(olaf_rest_lb): 3 backends, store strategy hash
+info(olaf_rest_lb): backend http://127.0.0.1:18921: ok
+info(olaf_rest_lb): backend http://127.0.0.1:18922: ok
+warning(olaf_rest_lb): backend http://127.0.0.1:18929: backend unreachable: ConnectionRefused
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18930
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/3 endpoints ok
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/store identifier=drese 75 KB -> 200 in [..] ms: stored on http://127.0.0.1:18921 (internal_id 235820012)
+warning(olaf_rest_lb): store: http://127.0.0.1:18929 unreachable, trying the next backend
+info(olaf_rest_lb): POST /api/store identifier=vibe 95 KB -> 200 in [..] ms: stored on http://127.0.0.1:18921 (internal_id 301953804)
+info(olaf_rest_lb): POST /api/store identifier=vibe2 95 KB -> 200 in [..] ms: stored on http://127.0.0.1:18922 (internal_id 2513632824)
+info(olaf_rest_lb): POST /api/store identifier=vibe2 95 KB -> 200 in [..] ms: skipped (already stored) on http://127.0.0.1:18922 (internal_id 2513632824)
+info(olaf_rest_lb): GET /api/stats -> 200 in [..] ms: 2/3 endpoints ok, 3 songs
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/query 95 KB -> 200 in [..] ms: 2/3 endpoints ok, 2 matches, best vibe (match_count 206) on http://127.0.0.1:18921
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/query identifier=n 3 KB -> 422 in [..] ms: failed
+warning(olaf_rest_lb): http://127.0.0.1:18921: 422 could not decode the audio (ffmpeg failed)
+warning(olaf_rest_lb): http://127.0.0.1:18922: 422 could not decode the audio (ffmpeg failed)
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/store?x -> 400: unknown parameter 'x' for /api/store
+info(olaf_rest_lb): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2/3 endpoints ok, 2 matches, best vibe (match_count 55) on http://127.0.0.1:18921
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 2/3 endpoints ok, 2 matches, best vibe (match_count 55) on http://127.0.0.1:18921
+warning(olaf_rest_lb): http://127.0.0.1:18929: 502 backend unreachable: ConnectionRefused
+info(olaf_rest_lb): POST /api/store identifier=/WORK/cwd/hungarian-dance.flac 215 KB -> 200 in [..] ms: stored on http://127.0.0.1:18922 (internal_id 739432414)
+info(olaf_rest_lb): POST /api/store identifier=/WORK/cwd/solo-trumpet.m4a 44 KB -> 200 in [..] ms: stored on http://127.0.0.1:18921 (internal_id 273173106)

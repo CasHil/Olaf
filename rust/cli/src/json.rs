@@ -36,16 +36,30 @@ pub enum Value {
 
 impl Value {
     /// The value of `key` in an object.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-        )
-    )]
     pub fn get(&self, key: &str) -> Option<&Value> {
         match self {
             Value::Object(entries) => entries.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+            _ => None,
+        }
+    }
+
+    /// Sets `key` of an object: in place when it is there, else at the end
+    /// (Zig's `ObjectMap.put`). Does nothing to other values.
+    pub fn put(&mut self, key: &str, value: Value) {
+        if let Value::Object(entries) = self {
+            match entries.iter_mut().find(|(k, _)| k == key) {
+                Some((_, v)) => *v = value,
+                None => entries.push((key.to_owned(), value)),
+            }
+        }
+    }
+
+    /// A number in any of its parsed forms (`envelope.number`).
+    pub fn number(&self) -> Option<f64> {
+        match self {
+            Value::Integer(i) => Some(*i as f64),
+            Value::Float(f) => Some(*f),
+            Value::NumberString(s) => crate::zfmt::parse_float(s),
             _ => None,
         }
     }
@@ -60,10 +74,21 @@ impl Value {
 
 /// Parses one JSON document.
 pub fn parse(text: &[u8]) -> Result<Value, Error> {
+    parse_document(text, false)
+}
+
+/// Parses one JSON document with every number kept as written
+/// (`parse_numbers = false`), so it can be repeated byte for byte.
+pub fn parse_numbers_as_text(text: &[u8]) -> Result<Value, Error> {
+    parse_document(text, true)
+}
+
+fn parse_document(text: &[u8], numbers_as_text: bool) -> Result<Value, Error> {
     let mut p = Parser {
         s: text,
         at: 0,
         depth: 0,
+        numbers_as_text,
     };
     p.blank();
     let v = p.value()?;
@@ -78,6 +103,7 @@ struct Parser<'a> {
     s: &'a [u8],
     at: usize,
     depth: usize,
+    numbers_as_text: bool,
 }
 
 impl Parser<'_> {
@@ -302,6 +328,9 @@ impl Parser<'_> {
             return Err(Error::SyntaxError);
         }
         let text = std::str::from_utf8(&self.s[start..self.at]).map_err(|_| Error::SyntaxError)?;
+        if self.numbers_as_text {
+            return Ok(Value::NumberString(text.to_owned()));
+        }
         let integer_like = text != "-0" && !text.contains(['.', 'e', 'E']);
         if integer_like {
             return Ok(match text.parse::<i64>() {
@@ -350,6 +379,44 @@ pub fn write(out: &mut Vec<u8>, v: &Value) {
             }
             out.push(b'}');
         }
+    }
+}
+
+/// Writes `v` as `std.json.Stringify` does with `.whitespace = .indent_2`,
+/// starting at nesting `level`.
+pub fn write_pretty(out: &mut Vec<u8>, v: &Value, level: usize) {
+    let indent = |out: &mut Vec<u8>, n: usize| {
+        out.push(b'\n');
+        out.extend(std::iter::repeat_n(b' ', 2 * n));
+    };
+    match v {
+        Value::Array(items) if !items.is_empty() => {
+            out.push(b'[');
+            for (i, item) in items.iter().enumerate() {
+                if i > 0 {
+                    out.push(b',');
+                }
+                indent(out, level + 1);
+                write_pretty(out, item, level + 1);
+            }
+            indent(out, level);
+            out.push(b']');
+        }
+        Value::Object(entries) if !entries.is_empty() => {
+            out.push(b'{');
+            for (i, (k, item)) in entries.iter().enumerate() {
+                if i > 0 {
+                    out.push(b',');
+                }
+                indent(out, level + 1);
+                write_string(out, k.as_bytes());
+                out.extend_from_slice(b": ");
+                write_pretty(out, item, level + 1);
+            }
+            indent(out, level);
+            out.push(b'}');
+        }
+        other => write(out, other),
     }
 }
 
