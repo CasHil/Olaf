@@ -360,6 +360,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_band_on_the_lower_bound_is_kept() {
+        crate::test_util::time_limited(|| {
+            // Bounds are inclusive: start exactly on a band centre.
+            let wide = Frontend::new(16000, 128, 12.0, 100.0, 4000.0, 440.0, false).unwrap();
+            let low = wide.frequencies()[3];
+            let front = Frontend::new(16000, 128, 12.0, low, 4000.0, 440.0, false).unwrap();
+            assert_eq!(front.frequencies()[0].to_bits(), low.to_bits());
+            let steps = band_steps(&front, 16000.0, 12.0, low, 4000.0, 440.0).unwrap();
+            assert_eq!(steps.len(), front.bin_count());
+        });
+    }
+
+    #[test]
+    fn a_band_on_the_upper_bound_is_kept() {
+        crate::test_util::time_limited(|| {
+            let wide = Frontend::new(16000, 128, 12.0, 100.0, 4000.0, 440.0, false).unwrap();
+            let high = wide.frequencies()[20];
+            let front = Frontend::new(16000, 128, 12.0, 100.0, high, 440.0, false).unwrap();
+            assert_eq!(
+                front.frequencies().last().unwrap().to_bits(),
+                high.to_bits()
+            );
+            let steps = band_steps(&front, 16000.0, 12.0, 100.0, high, 440.0).unwrap();
+            assert_eq!(steps.len(), front.bin_count());
+        });
+    }
+
+    #[test]
     fn gabor_spectra_hold_at_most_512_bins() {
         crate::test_util::time_limited(|| {
             let config = Config::default_desktop();

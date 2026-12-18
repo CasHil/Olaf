@@ -73,6 +73,12 @@ fn below_minimum(count: u32, minimum: u32) -> bool {
     count < minimum
 }
 
+/// Whether a robust match scores under the preset's threshold; a score
+/// equal to it passes, as in C.
+fn below_threshold(score: f64, threshold: f64) -> bool {
+    score < threshold
+}
+
 /// Whether a live match last seen `age` hops ago (of `step` seconds) is
 /// past `keep_for` seconds; 0 keeps matches for good.
 fn expired(age: i64, step: f64, keep_for: f32) -> bool {
@@ -203,7 +209,7 @@ impl Sink<'_> {
             #[expect(clippy::cast_sign_loss, reason = "C converts the int to uint32_t")]
             if !g.candidates
                 && (below_minimum(r.count, c.min_match_count as u32)
-                    || (g.strategy == INVARIANT && r.score < g.threshold))
+                    || (g.strategy == INVARIANT && below_threshold(r.score, g.threshold)))
             {
                 continue;
             }
@@ -545,6 +551,7 @@ mod tests {
             assert!(expired(17, 0.125, 2.0));
             assert!(!expired(1_000_000, 0.125, 0.0));
             assert!(below_minimum(3, 4) && !below_minimum(4, 4));
+            assert!(below_threshold(0.49, 0.5) && !below_threshold(0.5, 0.5));
         });
     }
 

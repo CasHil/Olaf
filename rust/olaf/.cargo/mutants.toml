@@ -80,6 +80,13 @@ exclude_re = [
     # Db::range: the fingerprint table holds 8-byte keys and values only
     # (fixed-size duplicates), so the size check guards a corrupt file.
     "replace \\|\\| with && in Db::range$",
+    # gabor diagnostics: the frontend builds its axis from the same scale and
+    # bounds, so the C guard off_axis never fires on a real run.
+    "in off_axis$",
+    # geometry: see early_reject's doc comment.
+    "in early_reject$",
+    "replace early_reject -> bool with false$",
+    "replace off_axis -> bool with false$",
     # log_peaks: see dominated's doc comment.
     "replace < with <= in dominated$",
     # geometry: see similar_pitch's doc comment. In refine a denominator of

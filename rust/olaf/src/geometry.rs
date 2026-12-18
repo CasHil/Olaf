@@ -138,8 +138,7 @@ impl Triplet {
         let r = ((key >> 19) & 127) as i32;
         let span = (key & MAX_SPAN as u64) as i32;
         let a = ((key >> 10) & MAX_BIN as u64) as i32;
-        // d + e must be even, as in C; d ^ e has the same lowest bit.
-        if (d ^ e) & 1 != 0 || r > 64 || span < 2 {
+        if early_reject(d, e, r) || span < 2 {
             return None;
         }
         let middle = ((r * span + 32) / 64).clamp(1, span - 1);
@@ -152,6 +151,14 @@ impl Triplet {
         };
         (t.encode()? == key).then_some(t)
     }
+}
+
+/// C's early rejection in decode: `d + e` must be even (`d ^ e` has the
+/// same lowest bit) and `r` at most 64. The round trip through `encode` at
+/// the end of decode rejects such keys anyway, so this only saves work and
+/// its mutants are equivalent.
+fn early_reject(d: i32, e: i32, r: i32) -> bool {
+    (d ^ e) & 1 != 0 || r > 64
 }
 
 /// A pending peak (`Olaf_Geometry_Peak`).
@@ -1322,6 +1329,8 @@ mod tests {
             let mut far = vote(100, 150, 0);
             far.rm = 6;
             assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 1);
+            far.rm = 5;
+            assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 2);
             far.rm = 0;
             far.rs = 6;
             assert_eq!(a.fit(&[vote(0, 50, 0), far]).count, 1);
