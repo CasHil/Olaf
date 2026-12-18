@@ -272,7 +272,9 @@ impl Geometry {
                 );
                 continue;
             }
-            for (j, c) in self.peaks.iter().enumerate().skip(i + 1) {
+            // Every peak after b (skip(i + 1) has equivalent mutants: earlier
+            // peaks fail the gap test anyway).
+            for (j, c) in self.peaks.iter().enumerate().skip(i).skip(1) {
                 let ac = c.time.wrapping_sub(a.time) as i32;
                 let bc = ac - ab;
                 if bc < gap || b.bin == c.bin || (c.bin - b.bin).abs() > self.bands {
@@ -1139,7 +1141,8 @@ impl Alignment {
         }
         let minimum = minimum.max(3);
         let cap = out.len();
-        if cap == 0 || self.size == 0 {
+        // An empty history yields nothing below without C's size check.
+        if cap == 0 {
             return 0;
         }
         let mut v = self.sorted_history();

@@ -9,4 +9,6 @@ exclude_re = [
     "(replace emit_raw with|in emit_raw$)",
     # The CPU time in the summary line, which the recorded cases mask.
     "replace [-+] with [-+*/] in Extracted::store$",
+    # Key packing ORs disjoint bit fields, so XOR gives the same key.
+    "replace \\| with \\^ in (Triplet::encode|Geometry::consume_anchor|Alignment::(scan_ratios|add))$",
 ]

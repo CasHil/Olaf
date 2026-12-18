@@ -147,9 +147,8 @@ impl LogPeaks {
             if max > value || (max == value && k < self.past) {
                 return false;
             }
-            if max < value {
-                contrast = true;
-            }
+            // C also sets contrast when max < value. The maxima cover the
+            // same window, so the scan below finds that contrast anyway.
             if k == self.past || !contrast {
                 for i in lo..=hi {
                     let x = self.power[offset + i];

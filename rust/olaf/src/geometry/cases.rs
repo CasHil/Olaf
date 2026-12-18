@@ -191,7 +191,7 @@ fn case(c: u32) -> String {
     if c.is_multiple_of(3) {
         strategy = INVARIANT;
     }
-    let bands = [12, 24, 36, 48, 96][rng.below(5) as usize];
+    let bands = [12, 24, 36, 48, 96, 300][rng.below(6) as usize];
     let fanout = if strategy == INVARIANT && rng.below(2) != 0 {
         1 + rng.below(10) as i32
     } else {

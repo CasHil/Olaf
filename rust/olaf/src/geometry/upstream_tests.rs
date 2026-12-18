@@ -61,7 +61,7 @@ impl RangeIndex for Oracle {
 impl Oracle {
     /// `index_key`: store a key for recording 42.
     fn index(&mut self, key: u64, time: u32) {
-        assert!(self.rows.len() < 2048);
+        assert!(self.rows.len() < 4096);
         self.rows.push(DbHit {
             key,
             value: u64::from(time) << 32 | 42,
@@ -429,5 +429,100 @@ fn repeated_material_is_flagged() {
         repeated(16, 0, 0.008, 6, false);
         repeated(17, 0, 0.008, 6, true);
         repeated(17, 0, 0.004, 6, false);
+    });
+}
+
+// Cases beyond upstream's tests, with expected values printed by the C
+// build for the same inputs.
+
+impl Oracle {
+    fn sort(&mut self) {
+        self.rows.sort_unstable_by_key(|h| (h.key, h.value));
+    }
+}
+
+/// Bounded retries use exact span bounds, and a second saturated ratio
+/// waits for budget.
+#[test]
+fn bounded_spans_and_budget() {
+    time_limited(|| {
+        for extra in [false, true] {
+            let mut db = Oracle::default();
+            let key = encode(30, 42, 35, 20, 40);
+            for i in 0..1025 {
+                db.index(encode(30, 42, 35, 40, 80), i);
+            }
+            if extra {
+                for i in 0..1025 {
+                    db.index(encode(30, 42, 35, 33, 64), 2000 + i);
+                }
+            }
+            // Same cell, but a span below the tolerance.
+            db.index(encode(30, 42, 35, 5, 10), 7);
+            db.index(key, 123);
+            db.sort();
+            let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+            assert!(a.set_lookup(Lookup::Bounded));
+            assert!(a.add(&mut db, key, 0));
+            let s = a.stats();
+            assert_eq!(
+                (s.scans, s.hits, s.suppressed_ranges),
+                (14, 1, 1 + u64::from(extra)),
+                "extra {extra}"
+            );
+        }
+    });
+}
+
+/// Pair and FFT-triplet lookups stay inside the key's own time field.
+#[test]
+fn time_fields_bound_the_search() {
+    time_limited(|| {
+        let pair = (7 << 20) | (600 << 10) | 60;
+        let triplet = (5 << 12) | (3 << 6);
+        for (strategy, q, hits) in [(PAIR, pair, [1, 1, 1, 0]), (TRIPLET, triplet, [0, 1, 0, 0])] {
+            for (near, want) in [q - 1, q + 5, q - 5, q + 9].into_iter().zip(hits) {
+                let mut db = Oracle::default();
+                db.index(near, 50);
+                let mut a = Alignment::new(strategy, 24, 8).unwrap();
+                assert!(a.add(&mut db, q, 0));
+                assert_eq!(a.stats().hits, want, "{strategy} {near}");
+            }
+        }
+    });
+}
+
+/// `repeated` with a second copy that runs `stretch` hops per 100 faster.
+fn repeated_stretched(distance: u32, minimum: u32, stretch: i32) -> AlignmentResult {
+    let mut db = Oracle::default();
+    let mut a = Alignment::new(INVARIANT, 24, 5).unwrap();
+    for i in 0..10 {
+        let key = encode(30, 42, 35 + i * 3, 20, 40);
+        db.index(key, 500 + i as u32 * 100);
+        db.index(key, (500 + i * (100 + stretch)) as u32 + distance);
+        for _ in 0..3 {
+            assert!(a.add(&mut db, key, i as u32 * 100));
+        }
+    }
+    db.sort();
+    let mut out = [AlignmentResult::default()];
+    assert_eq!(a.results_timed(&mut out, 0.008, minimum), 1);
+    out[0]
+}
+
+#[test]
+fn repeats_need_enough_anchors_and_distance() {
+    time_limited(|| {
+        // Ten anchors support the repeat.
+        let r = repeated_stretched(1177, 10, 0);
+        assert!(r.ambiguous);
+        assert_eq!((r.alternative_offset, r.alternative_score), (1677.0, 1.0));
+        assert!(!repeated_stretched(1177, 11, 0).ambiguous);
+        // A slower copy: the offsets differ by more than 128 ms at the
+        // middle of the shared span only from 42 hops on.
+        assert!(!repeated_stretched(40, 6, -4).ambiguous);
+        let r = repeated_stretched(42, 6, -4);
+        assert!(r.ambiguous);
+        assert_eq!((r.alternative_offset, r.alternative_score), (542.0, 1.0));
     });
 }

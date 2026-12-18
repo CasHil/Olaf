@@ -140,8 +140,8 @@ int main(int argc, char **argv) {
         rng = 0x9e3779b9u ^ (uint32_t)(c * 2654435761u);
         int strategy = 2 + (int)below(3);
         if (c % 3 == 0) strategy = 4;
-        static const int band_choices[] = {12, 24, 36, 48, 96};
-        int bands = band_choices[below(5)];
+        static const int band_choices[] = {12, 24, 36, 48, 96, 300};
+        int bands = band_choices[below(6)];
         int fanout = strategy == 4 && below(2) ? 1 + (int)below(10) : 0;
         int range = (int)below(9);
         int songs = 1 + (int)below(4);
