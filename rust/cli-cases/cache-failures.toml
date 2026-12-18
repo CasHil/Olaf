@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["cache", "not-audio.mp3", "empty.wav", "--", "store_cached", "--", "config=custom", "cache", "vibe-ace.ogg", "--", "config=custom", "store_cached"]
+fs.sandbox = true

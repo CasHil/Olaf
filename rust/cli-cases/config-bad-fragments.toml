@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=bad-fragments", "config", "--", "stats"]
+fs.sandbox = true

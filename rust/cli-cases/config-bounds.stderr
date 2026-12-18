@@ -1,0 +1,2 @@
+error: config: 'audio_block_size' = 1000 is out of range (1024..1024)
+error: config: 'audio_block_size' = 1000 is out of range (1024..1024)

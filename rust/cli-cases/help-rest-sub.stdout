@@ -1,0 +1,23 @@
+$ olaf rest store --help
+Unknown option '--help' for 'olaf rest store'.
+olaf rest store [url] [--threads n] [-f] [--format <human|csv|json>]
+                [audio_file...] | --with-ids [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf rest serve --help
+Unknown option '--help' for 'olaf rest serve'.
+olaf rest serve [--listen host:port|port] [-n count]
+[exit 2]
+$ olaf rest serve-lb --help
+Unknown option '--help' for 'olaf rest serve-lb'.
+olaf rest serve-lb [--listen host:port|port]
+[exit 2]
+$ olaf rest query --help
+Unknown option '--help' for 'olaf rest query'.
+olaf rest query [url] [--fragmented] [--threads n] [--format <csv|json>]
+                [audio_file...] | --with-ids [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf rest has --help
+Unknown option '--help' for 'olaf rest has'.
+olaf rest has [url] [--threshold n] [--threads n] [--format <json|text>]
+              [audio_file...] | --with-ids [[audio_file audio_identifier]...]
+[exit 2]

@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["print", "drese-midi.ogg"]
+fs.sandbox = true

@@ -81,9 +81,15 @@ pub fn text_matches(expected: &str, actual: &str) -> bool {
 
 /// Replays every case in `rust/<folder>/` against `bin` through
 /// `rust/olaf_session.sh`; there must be at least `min` cases.
+#[allow(dead_code)] // Not every test binary that includes this module uses it.
 pub fn replay(folder: &str, bin: &str, min: usize) {
+    replay_with(&rust_dir().join("olaf_session.sh"), folder, bin, min, &[]);
+}
+
+/// Replays every case in `rust/<folder>/` against `bin` through `script`,
+/// except the cases named in `pending`; there must be at least `min` cases.
+pub fn replay_with(script: &Path, folder: &str, bin: &str, min: usize, pending: &[&str]) {
     let cases = rust_dir().join(folder);
-    let script = rust_dir().join("olaf_session.sh");
     let mut names: Vec<_> = fs::read_dir(&cases)
         .expect("cases folder")
         .filter_map(|e| {
@@ -99,15 +105,15 @@ pub fn replay(folder: &str, bin: &str, min: usize) {
     );
 
     let mut failed = Vec::new();
-    for name in &names {
+    for name in names.iter().filter(|n| !pending.contains(&n.as_str())) {
         let read = |ext: &str| fs::read_to_string(cases.join(format!("{name}.{ext}"))).unwrap();
         let args = parse_args(&read("toml"));
         let out = Command::new("sh")
-            .arg(&script)
+            .arg(script)
             .arg(bin)
             .args(&args)
             .output()
-            .expect("run olaf_session.sh");
+            .expect("run the session script");
         let stdout = String::from_utf8_lossy(&out.stdout);
         let stderr = String::from_utf8_lossy(&out.stderr);
         if !out.status.success()
@@ -119,7 +125,7 @@ pub fn replay(folder: &str, bin: &str, min: usize) {
     }
     assert!(
         failed.is_empty(),
-        "{} of {} cases differ from C:\n{}",
+        "{} of {} cases differ from the recording:\n{}",
         failed.len(),
         names.len(),
         failed.join("\n")

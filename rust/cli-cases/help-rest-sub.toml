@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["rest", "store", "--help", "--", "rest", "serve", "--help", "--", "rest", "serve-lb", "--help", "--", "rest", "query", "--help", "--", "rest", "has", "--help"]
+fs.sandbox = true

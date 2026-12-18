@@ -1,0 +1,6 @@
+$ olaf to_wav --threads 3 vibe-ace.mp3 hungarian-dance.flac solo-trumpet.m4a vibe-ace-cut.opus
+1/4,/WORK/cwd/vibe-ace,/WORK/cwd/vibe-ace.wav
+2/4,/WORK/cwd/hungarian-dance,/WORK/cwd/hungarian-dance.wav
+3/4,/WORK/cwd/solo-trumpet,/WORK/cwd/solo-trumpet.wav
+4/4,/WORK/cwd/vibe-ace-cut,/WORK/cwd/vibe-ace-cut.wav
+[exit 0]

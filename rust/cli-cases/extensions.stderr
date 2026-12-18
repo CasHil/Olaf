@@ -1,0 +1,16 @@
+1/6 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+2/6 Stored 541 fp's from 20.0s (27 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+4/6 Stored 23 fp's from 5.3s (4 fp/s) in [..]
+5/6 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+6/6 Stored 615 fp's from 20.0s (31 fp/s) in [..]
+Matched 873 fp's from 20.0s (44 fp/s) in [..]
+Matched 937 fp's from 20.0s (47 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+Matched 30 fp's from 5.3s (6 fp/s) in [..]
+Matched 329 fp's from 8.0s (41 fp/s) in [..]
+Matched 970 fp's from 20.0s (48 fp/s) in [..]

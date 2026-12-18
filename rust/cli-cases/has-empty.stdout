@@ -1,0 +1,6 @@
+$ olaf has vibe-ace.mp3
+{"query_path":"/WORK/cwd/vibe-ace.mp3","match":false,"match_count":0,"threshold":20,"fragments_matched":0,"fragments_total":1,"reference":null}
+[exit 0]
+$ olaf has --format text vibe-ace.mp3
+/WORK/cwd/vibe-ace.mp3: no match (best match_count 0 < 20)
+[exit 0]

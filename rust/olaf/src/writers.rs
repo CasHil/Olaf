@@ -122,6 +122,57 @@ pub fn write_fingerprints(fingerprints: &[Fingerprint]) {
     }
 }
 
+/// Writes the CSV header of print and cache mode to `w`
+/// (`olaf_fp_file_writer_write_header`).
+///
+/// # Errors
+/// When writing to `w` fails.
+pub fn write_header_to(w: &mut dyn std::io::Write) -> std::io::Result<()> {
+    w.write_all(b"fp_hash, t1, f1, m1, t2, f2, m2, t3, f3, m3\n")
+}
+
+/// Writes one CSV line per fingerprint to `w` (`olaf_fp_file_writer_write`).
+///
+/// # Errors
+/// When writing to `w` fails.
+pub fn write_fingerprints_to(
+    w: &mut dyn std::io::Write,
+    fingerprints: &[Fingerprint],
+) -> std::io::Result<()> {
+    for f in fingerprints {
+        writeln!(
+            w,
+            "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}",
+            hash(f),
+            f.time_index1,
+            f.frequency_bin1,
+            fx(f.magnitude1, 6),
+            f.time_index2,
+            f.frequency_bin2,
+            fx(f.magnitude2, 6),
+            f.time_index3,
+            f.frequency_bin3,
+            fx(f.magnitude3, 6)
+        )?;
+    }
+    Ok(())
+}
+
+/// Writes the metadata lines of a cache entry (`olaf_fp_file_writer_destroy`).
+///
+/// # Errors
+/// When writing to `w` fails.
+pub fn write_meta_to(w: &mut dyn std::io::Write, meta: &Metadata) -> std::io::Result<()> {
+    w.write_all(b"path=")?;
+    w.write_all(&meta.path)?;
+    write!(
+        w,
+        "\nduration={}\nfingerprints={}\n",
+        fx(meta.duration, 3),
+        meta.fingerprints
+    )
+}
+
 /// `strtoull(text, NULL, 10)`: leading white space, an optional sign and
 /// decimal digits; saturates at `u64::MAX` and wraps a negative value.
 fn strtoull(text: &[u8]) -> u64 {

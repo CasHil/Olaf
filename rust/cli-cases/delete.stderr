@@ -1,0 +1,8 @@
+1/2 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+2/2 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+error(olaf_cli): Could not find: /WORK/cwd/missing.ogg
+error: FileNotFound
+1/1 Deleted 523 fingerprints: /WORK/cwd/drese-midi.ogg
+Matched 873 fp's from 20.0s (44 fp/s) in [..]
+Matched 298 fp's from 6.0s (50 fp/s) in [..]
+1/1 Deleted 206 fingerprints: /WORK/cwd/vibe-ace.mp3

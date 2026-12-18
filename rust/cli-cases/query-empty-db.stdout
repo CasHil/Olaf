@@ -1,0 +1,35 @@
+$ olaf query vibe-ace.mp3
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace.mp3, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+[exit 0]
+$ olaf query --format json vibe-ace.mp3
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/vibe-ace.mp3",
+  "query_offset": 0.000,
+  "query_fingerprints": 329,
+  "query_duration_seconds": 7.990,
+  "fingerprints_per_second": 41.177,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": []
+}
+[exit 0]
+$ olaf stats
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           0
+  Audio duration       0:00:00.0
+  Fingerprints         0
+  Fingerprints/second  0.00
+  Database size        24.00 KiB
+  Storage per hour     0.00 B
+[exit 0]
+$ olaf stats --format json
+{"location":"/WORK/home/.olaf/db/","recordings":0,"duration_seconds":0,"fingerprints":0,"fingerprints_per_second":0,"database_bytes":24576,"bytes_per_hour":0}
+[exit 0]
+$ olaf stats --format csv
+type,id,path,duration_seconds,fingerprints,fingerprints_per_second,recordings,database_bytes,bytes_per_hour
+summary,,/WORK/home/.olaf/db/,0,0,0,0,24576,0
+[exit 0]

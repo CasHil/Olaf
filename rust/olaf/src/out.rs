@@ -80,6 +80,16 @@ pub fn write_bytes(bytes: &[u8]) {
     let _ = out.write_all(bytes);
 }
 
+/// Write raw bytes to standard error, or to this thread's capture.
+pub fn write_stderr(bytes: &[u8]) {
+    CAPTURE.with(|c| match c.borrow_mut().as_mut() {
+        Some(buf) => buf.stderr.push_str(&String::from_utf8_lossy(bytes)),
+        None => {
+            let _ = std::io::stderr().write_all(bytes);
+        }
+    });
+}
+
 /// Output a worker thread produced while [`capture`] was active.
 #[derive(Default)]
 pub struct Captured {

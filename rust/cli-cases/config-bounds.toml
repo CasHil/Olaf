@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=bounds", "config", "--", "stats"]
+fs.sandbox = true

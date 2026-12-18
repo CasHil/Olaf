@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["store", "vibe-ace.mp3", "hungarian-dance.flac", "--", "has", "vibe-ace-cut.opus", "drese-midi.ogg", "--", "has", "--format", "text", "vibe-ace-cut.opus", "drese-midi.ogg", "--", "has", "--threshold", "300", "vibe-ace-cut.opus", "--", "has", "--threshold", "0", "--format", "text", "hungarian-dance-24.wav", "--", "sort", "has", "--threads", "2", "vibe-ace.mp3", "hungarian-dance.flac", "solo-trumpet.m4a", "--", "has", "not-audio.mp3", "--", "config=custom", "has", "hungarian-dance-24.wav"]
+fs.sandbox = true

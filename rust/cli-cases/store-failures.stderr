@@ -1,0 +1,12 @@
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+3/3 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+action,file_index,file_total,audio_identifier,internal_id,fingerprints,audio_seconds,cpu_seconds,fingerprints_per_second,realtime_factor
+/WORK/cwd/empty.wav: Invalid data found when processing input
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed

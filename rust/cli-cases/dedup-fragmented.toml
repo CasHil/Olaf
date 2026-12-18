@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["store", "vibe-ace.ogg", "--", "dedup", "--fragmented", "--skip-store", ".", "--", "dedup", "--no-identity-match", "--skip-store", "vibe-ace.mp3", "vibe-ace.ogg"]
+fs.sandbox = true
