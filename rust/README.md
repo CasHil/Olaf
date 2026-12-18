@@ -111,7 +111,8 @@ the AVX2 + PGO build (`OLAF_RS=... OLAF_RS_LABEL=... rust/bench/bench.sh`).
 ## Guardrails
 
 The `Rust port` workflow (`.github/workflows/rust.yml`) runs on every pull
-request that touches `rust/`:
+request that touches `rust/`, on the Rust version pinned in
+`rust/olaf/rust-toolchain.toml`:
 
 - `rustfmt --check` on every Rust file the change touches (older files get
   formatted when they are next edited) and `cargo clippy -- -D warnings`.
