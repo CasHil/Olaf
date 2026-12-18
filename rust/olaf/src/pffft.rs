@@ -928,6 +928,7 @@ mod tests {
     /// The four-float lanes the embedded targets use give SSE's bits.
     #[cfg(target_arch = "x86_64")]
     #[test]
+    #[expect(clippy::many_single_char_names, reason = "lane names")]
     fn portable_lanes_match_sse() {
         let a = [1.5f32, -2.25, 3.0e-3, 7.0e9];
         let b = [0.1f32, 4.0, -5.5, 1.0e-30];
