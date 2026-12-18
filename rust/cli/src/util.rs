@@ -416,6 +416,37 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (if m <= 2 { y + 1 } else { y }, m, d)
 }
 
+/// Fills `out` from the operating system's random source; false when it
+/// is not available.
+#[cfg(unix)]
+pub fn random_bytes(out: &mut [u8]) -> bool {
+    // SAFETY: out is a valid buffer of its length (at most 256 bytes).
+    out.len() <= 256 && unsafe { libc::getentropy(out.as_mut_ptr().cast(), out.len()) } == 0
+}
+
+/// Fills `out` from the operating system's random source; false when it
+/// is not available.
+#[cfg(windows)]
+pub fn random_bytes(out: &mut [u8]) -> bool {
+    #[link(name = "bcrypt")]
+    extern "system" {
+        fn BCryptGenRandom(alg: *mut core::ffi::c_void, buf: *mut u8, len: u32, flags: u32) -> i32;
+    }
+    const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 2;
+    let Ok(len) = u32::try_from(out.len()) else {
+        return false;
+    };
+    // SAFETY: out is a valid buffer of len bytes.
+    unsafe {
+        BCryptGenRandom(
+            core::ptr::null_mut(),
+            out.as_mut_ptr(),
+            len,
+            BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+        ) == 0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

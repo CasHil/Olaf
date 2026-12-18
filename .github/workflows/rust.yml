@@ -138,6 +138,128 @@ jobs:
       - name: Compare with upstream's image
         run: rust/bench/docker_check.sh olaf-rs:test linux/${{ matrix.arch }}
 
+  # The portable olaf.com (rust/ape): upstream's Cosmopolitan launcher with
+  # a native build of the Rust CLI for each system and CPU upstream ships.
+  ape:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+      - name: FFmpeg source (submodule)
+        run: git submodule update --init --depth 1 targets/cli/vendored/ffmpeg/upstream
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: '0.17.1'
+      - name: Install pinned Cosmopolitan toolchain
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 https://cosmo.zip/pub/cosmocc/cosmocc-4.0.2.zip -o cosmocc.zip
+          echo "85b8c37a406d862e656ad4ec14be9f6ce474c1b436b9615e91a55208aced3f44  cosmocc.zip" | sha256sum -c -
+          unzip -q cosmocc.zip -d cosmo
+          echo "$RUNNER_TEMP/cosmo/bin" >> "$GITHUB_PATH"
+      - name: Rust targets and cargo-zigbuild
+        working-directory: rust/cli
+        run: |
+          rustup toolchain install
+          rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu x86_64-unknown-freebsd x86_64-unknown-netbsd
+          rustup component add rust-src
+          cargo install --locked cargo-zigbuild@0.25.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/cli
+      - name: Build olaf.com
+        run: rust/ape/build.sh out
+      - name: Upstream's olaf.com, to compare with
+        run: zig build ape -p upstream
+      - name: Launcher, payloads and the recorded CLI cases
+        run: rust/bench/ape_check.sh out/olaf.com upstream/bin/olaf.com
+      - name: Same output as upstream's olaf.com
+        run: rust/bench/ape_compare.sh out/olaf.com upstream/bin/olaf.com rust/fixtures
+      - name: Package archives
+        run: |
+          unzip -p out/olaf.com payload/openbsd-x86_64 > "$RUNNER_TEMP/olaf"
+          chmod +x "$RUNNER_TEMP/olaf"
+          tar -czf olaf_cli-cosmopolitan.tar.gz -C out olaf.com -C "$GITHUB_WORKSPACE/targets/cli" olaf_config.example.json olaf_config.schema.json -C "$GITHUB_WORKSPACE/src/vendored/lmdb" LMDB-COPYRIGHT LMDB-LICENSE -C "$GITHUB_WORKSPACE" LICENSE src/vendored/gbr/LICENSE src/vendored/gbr/NOTICE targets/cli/vendored/ffmpeg/upstream/COPYING.LGPLv2.1 targets/cli/vendored/ffmpeg/README.md
+          tar -czf olaf_cli-openbsd-x86_64.tar.gz -C "$RUNNER_TEMP" olaf -C "$GITHUB_WORKSPACE/src/vendored/lmdb" LMDB-COPYRIGHT LMDB-LICENSE -C "$GITHUB_WORKSPACE" LICENSE src/vendored/gbr/LICENSE src/vendored/gbr/NOTICE targets/cli/vendored/ffmpeg/upstream/COPYING.LGPLv2.1 targets/cli/vendored/ffmpeg/README.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: olaf-rs-cosmopolitan
+          path: |
+            olaf_cli-cosmopolitan.tar.gz
+            olaf_cli-openbsd-x86_64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upstream-olaf-com
+          path: upstream/bin/olaf.com
+          if-no-files-found: error
+
+  # olaf.com on the other systems it carries a native build for.
+  ape-run:
+    needs: ape
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            rust/fixtures
+            rust/bench
+      - uses: actions/download-artifact@v4
+        with:
+          name: olaf-rs-cosmopolitan
+      - uses: actions/download-artifact@v4
+        with:
+          name: upstream-olaf-com
+          path: upstream
+      - name: Same output as upstream's olaf.com
+        run: |
+          tar xzf olaf_cli-cosmopolitan.tar.gz olaf.com
+          chmod +x upstream/olaf.com
+          rust/bench/ape_compare.sh olaf.com upstream/olaf.com rust/fixtures
+
+  # As upstream checks its OpenBSD path: the shell bootstrap in the ZIP
+  # comment, the cache, and recovery from a damaged cache.
+  ape-openbsd:
+    needs: ape
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        release: ['7.8', '8.0']
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: olaf-rs-cosmopolitan
+      - uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3
+        with:
+          release: ${{ matrix.release }}
+          copyback: false
+          prepare: pkg_add ffmpeg
+          run: |
+            set -e
+            tar xzf olaf_cli-cosmopolitan.tar.gz
+            tar xzf olaf_cli-openbsd-x86_64.tar.gz
+            export HOME="$PWD/test home"
+            mkdir -p "$HOME"
+            ./olaf.com help
+            set -- "$HOME"/.olaf-ape/*
+            cmp olaf "$1"
+            echo broken > "$1"
+            ffmpeg -nostdin -loglevel error -f lavfi -i anoisesrc=r=16000:d=25:seed=123 test.wav
+            sh ./olaf.com store test.wav < /dev/null
+            cmp olaf "$1"
+            sh ./olaf.com query test.wav < /dev/null > results.csv
+            grep -q 'test.wav' results.csv
+
   esp32c3-firmware:
     runs-on: ubuntu-latest
     defaults:

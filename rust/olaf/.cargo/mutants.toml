@@ -11,7 +11,9 @@ exclude_re = [
     # the no_std build (rust/nostd-check) against C in CI, diagnostics included.
     "replace set_sink with",
     "(replace emit_raw with|in emit_raw$)",
-    # The CPU time in the summary line, which the recorded cases mask.
+    # The CPU time in the summary line, which the recorded cases mask. The
+    # Windows clocks are not even compiled on the desktop CI runs on.
+    "(replace (cpu_clock|thread_cpu_clock) -> f64 with|in cpu_clock$)",
     "replace [-+] with [-+*/] in (Extracted::store|run)$",
     # Bit flags and (time << 32) | id combine disjoint bits, so ^ is the same.
     "replace \\| with \\^ in (open_environment|Db::import)$",

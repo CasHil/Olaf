@@ -710,6 +710,7 @@ impl ReadDb {
 }
 
 /// The Zig error `access()` reports.
+#[cfg(unix)]
 fn access_error(code: i32) -> Error {
     match code {
         libc::EPERM => Error::PermissionDenied,
@@ -719,6 +720,28 @@ fn access_error(code: i32) -> Error {
     }
 }
 
+#[cfg(unix)]
+const R_OK: i32 = libc::R_OK;
+#[cfg(unix)]
+const W_OK: i32 = libc::W_OK;
+#[cfg(windows)]
+const R_OK: i32 = 4;
+#[cfg(windows)]
+const W_OK: i32 = 2;
+
+/// Zig's `access` on Windows only asks whether the path exists.
+#[cfg(windows)]
+fn access(path: &str, _mode: i32) -> std::result::Result<(), Error> {
+    std::fs::metadata(path)
+        .map(|_| ())
+        .map_err(|e| match e.kind() {
+            std::io::ErrorKind::NotFound => Error::FileNotFound,
+            std::io::ErrorKind::PermissionDenied => Error::PermissionDenied,
+            _ => Error::from(&e),
+        })
+}
+
+#[cfg(unix)]
 fn access(path: &str, mode: i32) -> std::result::Result<(), Error> {
     let c = std::ffi::CString::new(path).map_err(|_| Error::FileNotFound)?;
     // SAFETY: c is a valid NUL-terminated path.
@@ -736,7 +759,7 @@ fn access(path: &str, mode: i32) -> std::result::Result<(), Error> {
 /// the core end the process, so the common causes are reported here.
 pub fn prepare_db(cfg: &Config, create: bool) -> Result<()> {
     let folder = &cfg.db_folder;
-    if let Err(e) = access(folder, libc::W_OK) {
+    if let Err(e) = access(folder, W_OK) {
         log::err(format_args!(
             "database folder '{folder}' is not writable ({e})"
         ));
@@ -744,7 +767,7 @@ pub fn prepare_db(cfg: &Config, create: bool) -> Result<()> {
     }
     for name in ["data.mdb", "lock.mdb"] {
         let path = crate::util::join(folder, name);
-        match access(&path, libc::R_OK | libc::W_OK) {
+        match access(&path, R_OK | W_OK) {
             Ok(()) | Err(Error::FileNotFound) => {}
             Err(e) => {
                 log::err(format_args!("database file '{path}' is not readable and writable ({e}); the bundled LMDB needs write access even to query"));

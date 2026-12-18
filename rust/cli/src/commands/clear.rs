@@ -53,11 +53,11 @@ impl Target {
 
 /// The regular files of `folder` that belong to `target`, in directory order.
 fn owned_files(folder: &str, target: Target) -> std::io::Result<Vec<std::fs::DirEntry>> {
-    use std::os::unix::ffi::OsStrExt as _;
     let mut out = Vec::new();
     for entry in std::fs::read_dir(folder)? {
         let entry = entry?;
-        if entry.file_type().is_ok_and(|t| t.is_file()) && target.owns(entry.file_name().as_bytes())
+        if entry.file_type().is_ok_and(|t| t.is_file())
+            && target.owns(entry.file_name().as_encoded_bytes())
         {
             out.push(entry);
         }

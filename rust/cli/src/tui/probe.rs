@@ -300,7 +300,9 @@ pub fn detect(io: &mut dyn Io, env: &Env) -> Caps {
     if !io.is_tty() {
         return caps;
     }
-    caps.mode_2027 = ask(io, b"\x1b[?2027$p", 250, 40, parse_2027, 512).unwrap_or(false);
+    // zigzag does not ask Windows consoles about mode 2027.
+    caps.mode_2027 =
+        !cfg!(windows) && ask(io, b"\x1b[?2027$p", 250, 40, parse_2027, 512).unwrap_or(false);
     if caps.mode_2027 {
         io.write(b"\x1b[?2027h");
     }

@@ -46,9 +46,7 @@ pub fn cache(args: &mut Args<'_>) -> Result<()> {
 
 fn nonce_hex() -> String {
     let mut bytes = [0u8; 12];
-    // SAFETY: bytes is a valid buffer of its length.
-    let n = unsafe { libc::getrandom(bytes.as_mut_ptr().cast(), bytes.len(), 0) };
-    if n != bytes.len() as isize {
+    if !crate::util::random_bytes(&mut bytes) {
         let t = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
@@ -114,7 +112,6 @@ struct Entry {
 }
 
 pub fn store_cached(args: &mut Args<'_>) -> Result<()> {
-    use std::os::unix::ffi::OsStrExt as _;
     let config = args.config;
     let folder = crate::config::expand_path(config.home.as_deref(), &config.cache_folder)?;
     let dir = match std::fs::read_dir(&folder) {
@@ -130,7 +127,7 @@ pub fn store_cached(args: &mut Args<'_>) -> Result<()> {
     for entry in dir {
         let entry = entry?;
         let name = entry.file_name();
-        let name = name.as_bytes();
+        let name = name.as_encoded_bytes();
         if !entry.file_type().is_ok_and(|t| t.is_file()) || !name.ends_with(b".tdb") {
             continue;
         }
