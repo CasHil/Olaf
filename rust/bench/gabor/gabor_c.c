@@ -39,12 +39,14 @@ int main(int argc, char **argv) {
     /* Overrides for the checks: OLAF_LOOKUP=0..5, OLAF_CANDIDATES=1. */
     if (getenv("OLAF_LOOKUP")) g.lookup = (enum Olaf_Lookup)atoi(getenv("OLAF_LOOKUP"));
     if (getenv("OLAF_CANDIDATES")) g.candidates = true;
-    c->searchRange = 5;
-    if (robust) c->filterSizeTime = 32; else c->minMatchCount = 32;
-    c->minEventPointMagnitude = robust ? 0.00001f : 0.0001f;
-    c->filterSizeFrequency = robust ? 13 : 9;
-    c->halfFilterSizeFrequency = c->filterSizeFrequency / 2;
-    c->halfFilterSizeTime = c->filterSizeTime / 2;
+    if (strncmp(preset, "olaf", 4)) { /* The Gabor presets' settings; olaf keeps the defaults. */
+        c->searchRange = 5;
+        if (robust) c->filterSizeTime = 32; else c->minMatchCount = 32;
+        c->minEventPointMagnitude = robust ? 0.00001f : 0.0001f;
+        c->filterSizeFrequency = robust ? 13 : 9;
+        c->halfFilterSizeFrequency = c->filterSizeFrequency / 2;
+        c->halfFilterSizeTime = c->filterSizeTime / 2;
+    }
     const char *profile = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     if (!strcmp(cmd, "diag")) {
         bool ok = olaf_diagnostics_print_index(c, argv[3], preset, profile, g.bands, g.low, g.high,

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Compare the Rust Gabor pipeline with the C build, byte for byte, for the
-# gabor-pair, gabor-triplet and robust presets over the test corpus:
+# gabor-pair, gabor-triplet and robust presets over the test corpus (and
+# the diagnostics of the FFT preset olaf):
 #   - diagnostics JSON Lines with every spectrum, peak and fingerprint,
 #   - cache mode (fingerprint and metadata files),
 #   - store into LMDB, then query excerpts and sped-up excerpts in file and
@@ -31,15 +32,17 @@ pass=0 fail=0
 check() { # name, then the two output files
 	if cmp -s "$2" "$3"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "DIFFERENT: $1"; diff "$2" "$3" | head -5; fi
 }
-for preset in gabor-pair gabor-triplet robust; do
+for preset in olaf gabor-pair gabor-triplet robust; do
 	for f in "${files[@]}" "${queries[@]::4}"; do
 		b=$(basename "$f")
 		"$work/c" diag $preset "$f" spectra >"$work/c.out"; "$rust" diag $preset "$f" spectra >"$work/r.out"
 		check "$preset diag $b" "$work/c.out" "$work/r.out"
+		[ $preset = olaf ] && continue
 		"$work/c" cache $preset "$f" "$work/c.tdb" "$work/c.meta" >"$work/c.out"
 		"$rust" cache $preset "$f" "$work/r.tdb" "$work/r.meta" >"$work/r.out"
 		check "$preset cache $b" <(cat "$work/c.out" "$work/c.tdb" "$work/c.meta") <(cat "$work/r.out" "$work/r.tdb" "$work/r.meta")
 	done
+	[ $preset = olaf ] && continue
 	for side in c r; do
 		bin="$work/c"; [ $side = r ] && bin=$rust
 		db="$work/db-$side/"; mkdir -p "$db"

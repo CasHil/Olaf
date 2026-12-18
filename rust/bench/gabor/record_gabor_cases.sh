@@ -41,16 +41,18 @@ for b in d:
 print("%016x %d" % (h, len(d)))' "$1"; }
 mkdir -p "$out"
 : >"$out/diag.txt"; : >"$out/cache.txt"
-for preset in gabor-pair gabor-triplet robust; do
+for preset in olaf gabor-pair gabor-triplet robust; do
 	for f in "${fixtures[@]}"; do
 		./c diag $preset "$f.raw" >d.out
 		echo "$preset $f 0 $(fnv d.out)" >>"$out/diag.txt"
 		./c diag $preset "$f.raw" spectra >d.out
 		echo "$preset $f 1 $(fnv d.out)" >>"$out/diag.txt"
+		[ $preset = olaf ] && continue
 		./c cache $preset "$f.raw" c.tdb c.meta >c.out
 		cat c.out c.tdb c.meta >all.out
 		echo "$preset $f $(fnv all.out)" >>"$out/cache.txt"
 	done
+	[ $preset = olaf ] && continue
 	rm -rf db && mkdir db
 	{
 		./c store $preset db/ "${fixtures[@]/%/.raw}"

@@ -85,7 +85,9 @@ fn main() {
     }
     let (cmd, preset) = (args[1].as_str(), args[2].as_str());
     let mut c = Config::default_desktop();
-    let mut gc = GaborConfig::apply_preset(preset, &mut c).expect("a Gabor preset");
+    // olaf (diagnostics only) keeps the default settings.
+    let mut gc = GaborConfig::apply_preset(preset, &mut c)
+        .unwrap_or_else(|| GaborConfig::preset("gabor-triplet").expect("a preset"));
     if let Ok(l) = std::env::var("OLAF_LOOKUP") {
         gc.lookup = lookup(l.parse().expect("a lookup number"));
     }

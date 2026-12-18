@@ -97,7 +97,9 @@ fn fnv(bytes: &[u8]) -> String {
 
 fn settings(preset: &str) -> (Config, GaborConfig) {
     let mut c = Config::default_desktop();
-    let g = GaborConfig::apply_preset(preset, &mut c).unwrap();
+    // olaf (diagnostics only) keeps the default settings.
+    let g = GaborConfig::apply_preset(preset, &mut c)
+        .unwrap_or_else(|| GaborConfig::preset("gabor-triplet").unwrap());
     (c, g)
 }
 
@@ -109,7 +111,7 @@ fn expected(name: &str) -> String {
 fn diagnostics_and_cache_match_c() {
     let audio: Vec<Vec<f32>> = FIXTURES.iter().map(|f| fixture(f)).collect();
     let (mut diag, mut cache) = (String::new(), String::new());
-    for preset in PRESETS {
+    for preset in ["olaf"].into_iter().chain(PRESETS) {
         let (c, gc) = settings(preset);
         for (name, samples) in FIXTURES.iter().zip(&audio) {
             for spectra in [false, true] {
@@ -129,6 +131,9 @@ fn diagnostics_and_cache_match_c() {
                 );
                 out.extend_from_slice(format!("ok={}\n", u8::from(ok)).as_bytes());
                 writeln!(diag, "{preset} {name} {} {}", u8::from(spectra), fnv(&out)).unwrap();
+            }
+            if preset == "olaf" {
+                continue;
             }
             let path = format!("{name}.raw");
             let (mut fps, mut meta) = (Vec::new(), Vec::new());
