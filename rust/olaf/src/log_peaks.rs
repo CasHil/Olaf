@@ -116,9 +116,6 @@ impl LogPeaks {
         }
         let (mut head, mut tail, mut right) = (0, 0, 0);
         for i in 0..n {
-            while head < tail && self.deque[head] + self.radius < i {
-                head += 1;
-            }
             while right < n && right <= i + self.radius {
                 if !power[right].is_finite() || power[right] < 0.0 {
                     return false;
@@ -129,6 +126,13 @@ impl LogPeaks {
                 self.deque[tail] = right;
                 tail += 1;
                 right += 1;
+            }
+            // C drops indices left of the window before adding new ones,
+            // checking that the deque isn't empty. Dropping them after
+            // gives the same maxima, and the deque then always holds
+            // `right - 1`, which is at least `i`, so it can't run empty.
+            while self.deque[head] + self.radius < i {
+                head += 1;
             }
             self.maxima[row * n + i] = power[self.deque[head]];
         }
@@ -253,6 +257,84 @@ mod tests {
             f[t][b] = v;
         }
         f
+    }
+
+    /// The spectra `rust/bench/gabor/log_peaks_cases.c` generates: ties,
+    /// plateaus, zeros and negative zeros, and ramps whose maxima sit at the
+    /// window edges. Recorded from C in `rust/gabor-cases/log_peaks.txt`.
+    #[test]
+    fn match_c_on_ties_plateaus_zeros_and_ramps() {
+        crate::test_util::time_limited(|| {
+            use std::fmt::Write as _;
+            let configs: [(usize, i32, i32, f32, bool); 16] = [
+                (20, 3, 2, 0.0, false),
+                (20, 5, 4, 0.25, false),
+                (40, 9, 6, 0.5, false),
+                (60, 35, 4, 0.25, false),
+                (60, 41, 8, 0.0, false),
+                (33, 33, 3, 0.0, false),
+                (50, 13, 32, 0.25, false),
+                (7, 1, 2, 0.0, false),
+                (64, 63, 5, 0.5, false),
+                (80, 35, 4, 0.0, true),
+                (120, 41, 6, 0.25, true),
+                (100, 35, 3, 0.0, true),
+                (64, 63, 5, 0.0, true),
+                (40, 33, 4, 0.0, true),
+                (40, 9, 4, 0.0, true),
+                (200, 101, 4, 0.0, true),
+            ];
+            let mut out = String::new();
+            for (c, &(bins, width, time, threshold, ramps)) in configs.iter().enumerate() {
+                let mut state = 2_463_534_242u32 + c as u32;
+                let mut p = LogPeaks::new(bins, width, time, threshold).unwrap();
+                writeln!(out, "config {c}").unwrap();
+                let mut print = |t: i64, b: i32, v: f32| {
+                    writeln!(out, "{t} {b} {:08x}", v.to_bits()).unwrap();
+                    true
+                };
+                let (mut v, mut dir) = (4.0f32, 0.125f32);
+                for t in 0..40 {
+                    let power: Vec<f32> = (0..bins)
+                        .map(|_| {
+                            state ^= state << 13;
+                            state ^= state >> 17;
+                            state ^= state << 5;
+                            let r = state % 64;
+                            if ramps {
+                                if r < 3 {
+                                    dir = -dir;
+                                } else if r < 5 {
+                                    v = r as f32;
+                                } else if r == 5 {
+                                    dir = if dir == 0.0 { 0.125 } else { 0.0 };
+                                }
+                                v += dir;
+                                if v < 0.0 {
+                                    v = 0.0;
+                                    dir = 0.125;
+                                }
+                                if v > 30.0 {
+                                    v = 30.0;
+                                    dir = -0.125;
+                                }
+                                v
+                            } else if r == 63 {
+                                -0.0
+                            } else if r < 48 {
+                                (r % 6) as f32 / 8.0
+                            } else {
+                                (r - 40) as f32
+                            }
+                        })
+                        .collect();
+                    assert!(p.feed(&power, t, &mut print), "config {c}");
+                }
+                assert!(p.flush(&mut print));
+            }
+            let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../gabor-cases/log_peaks.txt");
+            assert_eq!(out, std::fs::read_to_string(path).unwrap());
+        });
     }
 
     #[test]

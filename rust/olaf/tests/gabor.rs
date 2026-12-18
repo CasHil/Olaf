@@ -30,7 +30,6 @@ use olaf::config::Config;
 use olaf::db::Db;
 use olaf::gabor::{self, diagnostics, GaborConfig, Mode, Settings};
 use olaf::geometry::{AlignmentResult, Lookup};
-use olaf::log_peaks::LogPeaks;
 
 fn rust_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -436,51 +435,4 @@ fn store_query_and_delete_match_c() {
         let _ = fs::remove_dir_all(folder.trim_end_matches('/'));
         assert_eq!(out, expected(&format!("{preset}.out")), "{preset}");
     }
-}
-
-/// The spectra `rust/bench/gabor/log_peaks_cases.c` generates.
-#[test]
-fn log_peaks_match_c_on_ties_plateaus_and_zeros() {
-    let configs: [(usize, i32, i32, f32); 9] = [
-        (20, 3, 2, 0.0),
-        (20, 5, 4, 0.25),
-        (40, 9, 6, 0.5),
-        (60, 35, 4, 0.25),
-        (60, 41, 8, 0.0),
-        (33, 33, 3, 0.0),
-        (50, 13, 32, 0.25),
-        (7, 1, 2, 0.0),
-        (64, 63, 5, 0.5),
-    ];
-    let mut out = String::new();
-    for (c, &(bins, width, time, threshold)) in configs.iter().enumerate() {
-        let mut state = 2_463_534_242u32 + u32::try_from(c).unwrap();
-        let mut p = LogPeaks::new(bins, width, time, threshold).unwrap();
-        writeln!(out, "config {c}").unwrap();
-        let mut print = |t: i64, b: i32, v: f32| {
-            writeln!(out, "{t} {b} {:08x}", v.to_bits()).unwrap();
-            true
-        };
-        for t in 0..40 {
-            let power: Vec<f32> = (0..bins)
-                .map(|_| {
-                    state ^= state << 13;
-                    state ^= state >> 17;
-                    state ^= state << 5;
-                    let r = state % 64;
-                    #[expect(clippy::cast_precision_loss, reason = "small integers")]
-                    if r == 63 {
-                        -0.0
-                    } else if r < 48 {
-                        (r % 6) as f32 / 8.0
-                    } else {
-                        (r - 40) as f32
-                    }
-                })
-                .collect();
-            assert!(p.feed(&power, t, &mut print), "config {c}");
-        }
-        assert!(p.flush(&mut print));
-    }
-    assert_eq!(out, expected("log_peaks.txt"));
 }

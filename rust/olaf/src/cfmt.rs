@@ -185,7 +185,7 @@ impl fmt::Display for General {
             if !tail.is_empty() {
                 write!(f, ".{tail}")?;
             }
-            let sign = if x < 0 { '-' } else { '+' };
+            let sign = if x.is_negative() { '-' } else { '+' };
             return write!(f, "e{sign}{:02}", x.unsigned_abs());
         }
         // Fixed style with p - 1 - x decimals: the same p digits.

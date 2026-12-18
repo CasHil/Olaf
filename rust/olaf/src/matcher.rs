@@ -182,8 +182,6 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
         self.db_results = results;
     }
 
-    /// Matches one batch of fingerprints, printing interim results and
-    /// forgetting old matches when the settings ask for it.
     /// Matches one fingerprint key with anchor hop `query_t1`
     /// (`olaf_fp_matcher_match_single_fingerprint`), without printing or
     /// ageing results.
@@ -196,6 +194,8 @@ impl<'a, F: FnMut(&Match<'_>)> Matcher<'a, F> {
         self.match_single(db, query_t1, key);
     }
 
+    /// Matches one batch of fingerprints, printing interim results and
+    /// forgetting old matches when the settings ask for it.
     pub fn match_fingerprints<I: Index + ?Sized>(
         &mut self,
         db: &mut I,
@@ -362,11 +362,14 @@ mod tests {
             let ((), captured) = crate::out::capture(|| {
                 let mut matcher = Matcher::new(&config, |_: &Match<'_>| {});
                 matcher.match_single(&mut OneHit, 25, 1000);
+                // The inspector's entry point matches the same way.
+                matcher.match_single_fingerprint(&mut OneHit, 31, 1000);
             });
             assert!(
                 captured
                     .stderr
-                    .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n"),
+                    .contains("\taudio id: 7\n\tref t1: 10 \n\tdelta qt1-ft1: 15 \n")
+                    && captured.stderr.contains("\tdelta qt1-ft1: 21 \n"),
                 "{}",
                 captured.stderr
             );

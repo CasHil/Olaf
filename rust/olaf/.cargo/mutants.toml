@@ -75,4 +75,7 @@ exclude_re = [
     "replace (ds_buffer_bins -> u32 with [01]|own_zone -> bool with true|up_to_nyquist -> bool with false)$",
     "in (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for)$",
     "replace (fft_size_supported|fits_i32|usable_support|fits_aligned|Grid::has_room_for) -> bool with true$",
+    # Db::range: the fingerprint table holds 8-byte keys and values only
+    # (fixed-size duplicates), so the size check guards a corrupt file.
+    "replace \\|\\| with && in Db::range$",
 ]
