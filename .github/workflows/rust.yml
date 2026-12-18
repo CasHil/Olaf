@@ -3,9 +3,9 @@ name: Rust port
 on:
   push:
     branches: [ "master" ]
-    paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "!rust/*.md", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
   pull_request:
-    paths: [ "rust/**", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
+    paths: [ "rust/**", "!rust/*.md", "src/**", "targets/wasm/**", ".github/workflows/rust.yml" ]
   # The release workflow (rust-release.yml) runs every check first.
   workflow_call:
 
@@ -24,11 +24,70 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Which of the heavier, self-contained jobs a pull request can affect. Every
+  # crate depends on rust/olaf, so a change there (or to the C sources, the
+  # shared CI scripts or this file) still runs everything; pushes to master
+  # and releases always run everything.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      cli: ${{ steps.filter.outputs.cli }}
+      wasm: ${{ steps.filter.outputs.wasm }}
+      inspector: ${{ steps.filter.outputs.inspector }}
+      esp32: ${{ steps.filter.outputs.esp32 }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            core: &core
+              - 'rust/olaf/**'
+              - 'src/**'
+              - 'support/**'
+              - 'rust/ci/**'
+              - 'rust/fixtures/**'
+              - 'rust/bench/*.sh'
+              - 'rust/bench/*.py'
+              - '.github/workflows/rust.yml'
+            cli:
+              - *core
+              - 'rust/cli/**'
+              - 'rust/*-cases/**'
+              - 'rust/app-inputs.jsonl'
+              - 'rust/ape/**'
+              - 'rust/docker/**'
+              - 'targets/**'
+              - 'build.zig'
+              - 'build.zig.zon'
+            wasm:
+              - *core
+              - 'rust/wasm/**'
+              - 'targets/wasm/**'
+            inspector:
+              - *core
+              - 'rust/wasm-inspector/**'
+              - 'rust/bench/gabor/**'
+            esp32:
+              - *core
+              - 'rust/esp32/**'
+
   check:
     # The gbr tests compare with values C computed with glibc 2.39's libm
     # (erf, exp, sin); glibc on newer images rounds a few of them
     # differently, like the C side does there. Same image as the C jobs.
     runs-on: ubuntu-24.04
+    env:
+      # Optimized test builds (debug assertions and overflow checks stay on):
+      # the recorded-case tests run several times faster. The same settings
+      # as the mutants job, so the two share one build cache.
+      CARGO_PROFILE_DEV_OPT_LEVEL: 2
+      CARGO_PROFILE_TEST_OPT_LEVEL: 2
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,6 +97,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust/olaf
+          shared-key: olaf-opt2
       - name: Format the Rust files this change touches
         run: |
           base=${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
@@ -88,9 +148,17 @@ jobs:
   cli:
     # As for the embedded job: where the comparison was established.
     runs-on: ubuntu-24.04
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.cli != 'false' }}
     defaults:
       run:
         working-directory: rust/cli
+    env:
+      # Optimized test builds, as in the check job.
+      CARGO_PROFILE_DEV_OPT_LEVEL: 2
+      CARGO_PROFILE_TEST_OPT_LEVEL: 2
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v5
         with:
@@ -120,6 +188,8 @@ jobs:
   # running the Rust CLI over the Panako test dataset.
   upstream-tests:
     runs-on: ubuntu-24.04
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.cli != 'false' }}
     defaults:
       run:
         working-directory: .
@@ -145,11 +215,16 @@ jobs:
       - name: ffmpeg for the live UI test
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - name: Upstream's tests against the Rust CLI
+        env:
+          # A fixed scratch path, so Zig's cache (kept by setup-zig) hits.
+          OLAF_UPSTREAM_WORK: ${{ runner.temp }}/upstream-tests
         run: rust/ci/upstream_tests.sh rust/cli/target/release/olaf "$RUNNER_TEMP/dataset"
 
   # The container image (rust/docker), compared with upstream's image
   # (rust/docker-cases): settings, files and what containers print.
   docker:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.cli != 'false' }}
     strategy:
       matrix:
         include:
@@ -183,6 +258,8 @@ jobs:
   # a native build of the Rust CLI for each system and CPU upstream ships.
   ape:
     runs-on: ubuntu-24.04
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.cli != 'false' }}
     defaults:
       run:
         working-directory: .
@@ -206,13 +283,26 @@ jobs:
           rustup toolchain install
           rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-gnu x86_64-unknown-freebsd x86_64-unknown-netbsd
           rustup component add rust-src
-          cargo install --locked cargo-zigbuild@0.25.0
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild@0.25.0
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust/cli
       - name: Build olaf.com
         run: rust/ape/build.sh out
+      # Upstream's olaf.com only depends on upstream's sources and Zig, so it
+      # is rebuilt only when those change.
+      - name: FFmpeg revision
+        id: ffmpeg
+        run: echo "rev=$(git rev-parse HEAD:targets/cli/vendored/ffmpeg/upstream)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: upstream-ape
+        with:
+          path: upstream/bin/olaf.com
+          key: upstream-olaf-com-zig-0.17.1-${{ steps.ffmpeg.outputs.rev }}-${{ hashFiles('build.zig', 'build.zig.zon', 'src/**', 'support/**', 'targets/**', '!targets/cli/vendored/ffmpeg/upstream/**') }}
       - name: Upstream's olaf.com, to compare with
+        if: steps.upstream-ape.outputs.cache-hit != 'true'
         run: zig build ape -p upstream
       - name: Launcher, payloads and the recorded CLI cases
         run: rust/bench/ape_check.sh out/olaf.com upstream/bin/olaf.com
@@ -303,6 +393,8 @@ jobs:
 
   esp32c3-firmware:
     runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.esp32 != 'false' }}
     defaults:
       run:
         working-directory: rust/esp32/firmware
@@ -320,6 +412,8 @@ jobs:
   # upstream's C olaf.wasm (built here with zig), then upstream's own test.
   wasm:
     runs-on: ubuntu-24.04
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.wasm != 'false' }}
     defaults:
       run:
         working-directory: rust/wasm
@@ -377,6 +471,8 @@ jobs:
   # zig), plus upstream's own inspector test.
   wasm-inspector:
     runs-on: ubuntu-24.04
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.inspector != 'false' }}
     defaults:
       run:
         working-directory: rust/wasm-inspector
@@ -469,8 +565,11 @@ jobs:
     env:
       # Optimized test builds: the recorded-case tests run several times
       # faster, which outweighs the slower incremental build per mutant.
+      # Same settings as the check job, whose build cache this reuses.
       CARGO_PROFILE_DEV_OPT_LEVEL: 2
       CARGO_PROFILE_TEST_OPT_LEVEL: 2
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v5
         with:
@@ -483,8 +582,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust/olaf
-          shared-key: mutants
-          save-if: ${{ matrix.shard == 0 }}
+          shared-key: olaf-opt2
+          save-if: false  # the check job saves it
       - uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mutants-db
@@ -495,6 +594,10 @@ jobs:
       - name: Reuse earlier results
         run: python3 ../ci/mutants_cache.py restore "$RUNNER_TEMP/mutants-db/results.tsv"
       - name: Every changed line is caught by a test
+        env:
+          # rust-cache turns incremental builds off; each mutant changes one
+          # function, so an incremental rebuild takes about 3 s, not 18 s.
+          CARGO_INCREMENTAL: 1
         run: |
           git diff --relative "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/pr.diff"
           # --in-place: build.rs and the tests read files outside the crate (LMDB, rust/app-cases).
