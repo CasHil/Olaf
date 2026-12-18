@@ -107,3 +107,23 @@ rust/bench/bench.sh 20       # needs hyperfine
 Results from one run are in `rust/bench/results/summary.md`, with the raw
 hyperfine JSON next to it. `rust/bench/results-tuned/` has the same run for
 the AVX2 + PGO build (`OLAF_RS=... OLAF_RS_LABEL=... rust/bench/bench.sh`).
+
+## Guardrails
+
+The `Rust port` workflow (`.github/workflows/rust.yml`) runs on every pull
+request that touches `rust/`:
+
+- `rustfmt --check` on every Rust file the change touches (older files get
+  formatted when they are next edited) and `cargo clippy -- -D warnings`.
+  Every `unsafe` block needs a `// SAFETY:` comment (`[lints]` in `Cargo.toml`).
+- `rust/ci/clippy_ratchet.py`: `clippy::pedantic` findings per file and lint may
+  never go up, and when they go down the baseline must be lowered with
+  `--update`. Fix a new finding instead of raising the baseline.
+- `cargo test`, which includes `tests/golden.rs`: all 63 cases recorded from the
+  C binary, byte for byte. Needs `ffmpeg`.
+- `cargo deny check` (`deny.toml`): known vulnerabilities, licences, sources.
+- `cargo mutants --in-diff` on the lines the pull request changes: every
+  mutant on a changed line must make a test fail.
+
+Changes to the workflow, `deny.toml`, the `[lints]` table or
+`rust/ci/` lower the bar for everything else, so only Casper merges those.
