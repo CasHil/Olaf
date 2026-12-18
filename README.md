@@ -4,10 +4,11 @@ A Rust port of [Olaf](https://github.com/JorenSix/Olaf) (Overly Lightweight Acou
 
 Olaf identifies recordings from short audio excerpts. This repository is an
 **experiment**. It takes Olaf's C core and its small command line tool
-`olaf_c`, rewrites them in Rust with the help of
-[rust-anything](https://github.com/erkamyaman/rust-anything), and then measures
-what the rewrite changes. The aim is a port that behaves byte for byte like
-the original, plus an honest before/after benchmark.
+`olaf_c` and rewrites them in Rust. An AI coding agent did the rewrite, with
+[rust-anything](https://github.com/erkamyaman/rust-anything) as the
+behavioural safety net. Then the repository measures what the rewrite
+changes. The aim is a port that behaves byte for byte like the original, plus
+an honest before/after benchmark. See [How this was built](#how-this-was-built).
 
 For using Olaf as an audio search tool, go to the
 [original project](https://github.com/JorenSix/Olaf). It has the full desktop
@@ -26,6 +27,28 @@ CLI, the browser and ESP32 builds, documentation, releases and a paper.
 The original C, Zig, WASM and ESP32 code is still in the tree (`src/`,
 `targets/`). The benchmark builds the C tool from it to compare against. The
 original README is kept in [README.upstream.md](README.upstream.md).
+
+## How this was built
+
+The Rust code, tests, benchmark scripts and documentation in `rust/` were
+written by an AI coding agent in one working session, on 18 December 2026. The
+repository owner chose the scope and the next steps and decided what to
+merge. The agent:
+
+1. Read the C sources and translated them to Rust, module by module.
+2. Recorded the C tool's behaviour with rust-anything (`app record`), giving
+   63 cases of stdout, stderr and exit codes. It replayed them against every
+   Rust build (`app replay`). rust-anything checked the port; it did not
+   generate the Rust code.
+3. Compared the two tools on full recordings and edge-case inputs after
+   every change, and kept only changes that left the output byte-identical.
+4. Profiled with callgrind and timed with hyperfine to find and measure each
+   speedup.
+
+The correctness evidence is the automated comparison described below, not a
+line-by-line human review. Treat olaf-rs as an experiment and a case study,
+not as a maintained replacement for Olaf. Bugs found here are bugs in the
+port, not in Olaf.
 
 ## Benchmark
 
@@ -100,6 +123,7 @@ More detail on the port is in [rust/README.md](rust/README.md).
 ## Usage
 
 ```bash
+git clone https://github.com/CasHil/olaf-rs && cd olaf-rs
 cd rust/olaf && cargo build --release
 ffmpeg -i song.mp3 -ac 1 -ar 16000 -f f32le song.raw
 target/release/olaf_rs store song.raw song.mp3
@@ -115,9 +139,10 @@ The index lives in `~/.olaf/db/`. Other commands: `print`, `delete`,
 **Olaf** was designed and written by [Joren Six](https://github.com/JorenSix)
 at IPEM, Ghent University, with contributions from
 [the Olaf contributors](https://github.com/JorenSix/Olaf/graphs/contributors).
-Every algorithm here is theirs: the spectral front end, peak extraction,
-fingerprint design, matching and index layout. This repository only changes
-the language they are written in. If you use Olaf in research, cite the
+The algorithms here are theirs: the spectral front end, peak extraction,
+fingerprint design, matching and index layout. The port translates them to
+Rust and adds multi-threading and restructured loops, but it computes exactly
+the same results. If you use Olaf in research, cite the
 original:
 
 > Joren Six. *Olaf: a lightweight, portable audio search system.*
@@ -128,9 +153,17 @@ Citation metadata is in [CITATION.cff](CITATION.cff).
 
 **The Rust port** uses ported or vendored code from:
 
-- [PFFFT](https://github.com/bungee-audio-stretch/pffft) by Julien Pommier and contributors (BSD). Ported line by line to Rust.
-- [C Algorithms](https://github.com/fragglet/c-algorithms) by Simon Howard (ISC). The hash table is ported to Rust.
-- [LMDB](https://symas.com/lmdb/) by Howard Chu and Symas Corporation (OpenLDAP Public License). Vendored as C.
+- [PFFFT](https://github.com/bungee-audio-stretch/pffft) by Julien Pommier,
+  based on FFTPACK by Paul N. Swarztrauber (NCAR/UCAR). It is under the
+  FFTPACK license, a BSD-style license. `rust/olaf/src/pffft.rs` is a
+  translation of it and carries its full copyright and license notice.
+- [C Algorithms](https://github.com/fragglet/c-algorithms) by Simon Howard,
+  under the ISC license. `rust/olaf/src/hash_table.rs` follows its hash table
+  and carries its notice.
+- [LMDB](https://symas.com/lmdb/) by Howard Chu and Symas Corporation, under
+  the OpenLDAP Public License. It is used unchanged as vendored C, with its
+  [license](src/vendored/lmdb/LMDB-LICENSE) and
+  [copyright](src/vendored/lmdb/LMDB-COPYRIGHT) files.
 
 The test clips in `rust/fixtures/` and the benchmark corpus come from
 [librosa/data](https://github.com/librosa/data). Their licenses are listed in
@@ -143,7 +176,12 @@ libsamplerate-js) are credited in [README.upstream.md](README.upstream.md).
 
 Like Olaf, olaf-rs is available under the
 [GNU Affero General Public License, version 3 or later](LICENSE). It is a
-modified version of Olaf. The Rust port in `rust/` was added in December 2026.
+modified version of Olaf: the Rust port in `rust/` was added in December 2026,
+and the rest of the tree is Olaf as of upstream commit `a2238e7`. Each Rust
+source file carries the AGPL notice with Joren Six's copyright. The ported
+third-party files also carry their original notices. Third-party components
+keep their own licenses, as listed above and in
+[README.upstream.md](README.upstream.md).
 
 ## Patent advisory
 
