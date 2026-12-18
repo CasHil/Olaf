@@ -14,7 +14,15 @@
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 bin=$(realpath "$1")
-work=$(mktemp -d)
+# OLAF_UPSTREAM_WORK names a fixed scratch folder (emptied first), so Zig's
+# cache, which keys on source paths, hits from one run to the next.
+if [ -n "${OLAF_UPSTREAM_WORK:-}" ]; then
+	work=$OLAF_UPSTREAM_WORK
+	rm -rf "$work"
+	mkdir -p "$work"
+else
+	work=$(mktemp -d)
+fi
 trap 'if [ -n "${dataset:-}" ] && [ -d "$work/dataset" ]; then cp -a "$work/dataset/." "$dataset/"; fi; rm -rf "$work"' EXIT
 git -C "$root" archive HEAD | tar -x -C "$work"
 cp -r "$root/targets/cli/vendored/ffmpeg/upstream/." "$work/targets/cli/vendored/ffmpeg/upstream/"

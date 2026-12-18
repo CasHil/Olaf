@@ -27,16 +27,23 @@ payloads=(
 	"openbsd-x86_64 x86_64-unknown-openbsd build-std"
 	"netbsd-x86_64 x86_64-unknown-netbsd"
 )
+# One cargo run per kind of target, so cargo builds the targets side by
+# side: each link (fat LTO, one codegen unit) uses a single core.
+plain=() std_targets=()
+for entry in "${payloads[@]}"; do
+	read -r name target std <<< "$entry"
+	if [[ ${std:-} == build-std ]]; then
+		std_targets+=(--target "$target")
+	else
+		plain+=(--target "$target")
+	fi
+done
+(cd "$cli" && cargo zigbuild --release --locked "${plain[@]}")
+(cd "$cli" && RUSTC_BOOTSTRAP=1 cargo zigbuild --release --locked -Zbuild-std=std,panic_abort "${std_targets[@]}")
+
 args=()
 for entry in "${payloads[@]}"; do
 	read -r name target std <<< "$entry"
-	flags=()
-	if [[ ${std:-} == build-std ]]; then
-		flags=(-Zbuild-std=std,panic_abort)
-		export RUSTC_BOOTSTRAP=1
-	fi
-	(cd "$cli" && cargo zigbuild --release --locked --target "$target" "${flags[@]}")
-	unset RUSTC_BOOTSTRAP
 	exe="$cli/target/$target/release/olaf"
 	[[ $target == *windows* ]] && exe+=.exe
 	args+=("$name" "$exe")
