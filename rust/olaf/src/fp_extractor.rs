@@ -488,7 +488,7 @@ mod tests {
 }
 
 #[cfg(test)]
-mod tests {
+mod zig_tests {
     use super::*;
 
     #[test]

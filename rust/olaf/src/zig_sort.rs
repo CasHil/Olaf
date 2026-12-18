@@ -528,7 +528,7 @@ mod tests {
                     5 => i % 8,
                     6 => i.min(n - i),
                     7 => {
-                        if r % 16 == 0 {
+                        if r.is_multiple_of(16) {
                             r % (n + 1)
                         } else {
                             i
@@ -551,7 +551,7 @@ mod tests {
                     }
                     11 => r % 2,
                     12 => {
-                        if r % 3 == 0 {
+                        if r.is_multiple_of(3) {
                             0
                         } else {
                             i
