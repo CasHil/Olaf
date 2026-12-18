@@ -875,12 +875,14 @@ mod tests {
 
     #[test]
     fn sizes_follow_c() {
-        assert!(valid_size(1 << 26, 32));
-        assert!(!valid_size((1 << 26) + 32, 32));
-        assert!(!valid_size(0, 32));
-        assert!(!valid_size(48, 32));
-        assert!(valid_size(64, 32));
-        assert!(valid_size(16, 16));
+        crate::test_util::time_limited(|| {
+            assert!(valid_size(1 << 26, 32));
+            assert!(!valid_size((1 << 26) + 32, 32));
+            assert!(!valid_size(0, 32));
+            assert!(!valid_size(48, 32));
+            assert!(valid_size(64, 32));
+            assert!(valid_size(16, 16));
+        });
     }
 
     fn signal(n: usize, seed: u32) -> Vec<f32> {
@@ -968,41 +970,49 @@ mod tests {
 
     #[test]
     fn real_transforms_match_a_dft() {
-        for n in [32, 64, 128, 256, 512] {
-            check_real(Setup::new_simd(n, Transform::Real).unwrap());
-            check_real(Setup::new_scalar(n, Transform::Real).unwrap());
-        }
+        crate::test_util::time_limited(|| {
+            for n in [32, 64, 128, 256, 512] {
+                check_real(Setup::new_simd(n, Transform::Real).unwrap());
+                check_real(Setup::new_scalar(n, Transform::Real).unwrap());
+            }
+        });
     }
 
     #[test]
     fn complex_transforms_match_a_dft() {
-        for n in [16, 32, 64, 128, 256] {
-            check_complex(Setup::new_simd(n, Transform::Complex).unwrap());
-            check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
-        }
+        crate::test_util::time_limited(|| {
+            for n in [16, 32, 64, 128, 256] {
+                check_complex(Setup::new_simd(n, Transform::Complex).unwrap());
+                check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
+            }
+        });
     }
 
     #[test]
     fn simd_real_forward_matches_the_1024_plan() {
-        let x = signal(1024, 5);
-        let mut want = vec![0.0; 1024];
-        super::super::Pffft::new(1024)
-            .unwrap()
-            .forward(&x, &mut want);
-        let mut got = vec![0.0; 1024];
-        Setup::new_simd(1024, Transform::Real)
-            .unwrap()
-            .transform_ordered(&x, &mut got, Direction::Forward);
-        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-        assert_eq!(bits(&want), bits(&got));
+        crate::test_util::time_limited(|| {
+            let x = signal(1024, 5);
+            let mut want = vec![0.0; 1024];
+            super::super::Pffft::new(1024)
+                .unwrap()
+                .forward(&x, &mut want);
+            let mut got = vec![0.0; 1024];
+            Setup::new_simd(1024, Transform::Real)
+                .unwrap()
+                .transform_ordered(&x, &mut got, Direction::Forward);
+            let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&want), bits(&got));
+        });
     }
 
     #[test]
     fn rejects_unsupported_sizes() {
-        assert!(Setup::new_simd(0, Transform::Real).is_none());
-        assert!(Setup::new_simd(48, Transform::Real).is_none());
-        assert!(Setup::new_simd(24, Transform::Complex).is_none());
-        assert!(Setup::new_scalar(96, Transform::Real).is_none());
-        assert!(Setup::new_scalar(4, Transform::Complex).is_some());
+        crate::test_util::time_limited(|| {
+            assert!(Setup::new_simd(0, Transform::Real).is_none());
+            assert!(Setup::new_simd(48, Transform::Real).is_none());
+            assert!(Setup::new_simd(24, Transform::Complex).is_none());
+            assert!(Setup::new_scalar(96, Transform::Real).is_none());
+            assert!(Setup::new_scalar(4, Transform::Complex).is_some());
+        });
     }
 }
