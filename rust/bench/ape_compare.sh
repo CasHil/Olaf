@@ -7,6 +7,9 @@
 #
 #   rust/bench/ape_compare.sh <olaf.com> <upstream olaf.com> <fixtures folder>
 set -euo pipefail
+abs() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+rust_ape=$(abs "$1")
+upstream_ape=$(abs "$2")
 fixtures=$(cd "$3" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
@@ -33,8 +36,8 @@ session() { # olaf.com label
 		-e "s#$work/$label#/WORK#g" \
 		-e 's/ in [0-9.]+s \([0-9]+ times realtime\)/ in [..]/g' > "$work/$label.txt"
 }
-session "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")" rust
-session "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")" upstream
+session "$rust_ape" rust
+session "$upstream_ape" upstream
 if diff -u "$work/upstream.txt" "$work/rust.txt"; then
 	echo "same output as upstream's olaf.com ($(wc -l < "$work/rust.txt") lines)"
 else
