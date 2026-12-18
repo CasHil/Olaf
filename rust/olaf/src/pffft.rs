@@ -878,13 +878,15 @@ mod tests {
     #[test]
     #[ignore = "prints the tables; run by hand"]
     fn print_tables() {
-        let (twiddle, e) = bits(&Pffft::with_trig(1024, f32::cos, f32::sin).unwrap());
-        println!(
-            "pub const TWIDDLE_1024: [u32; {}] = {:?};",
-            twiddle.len(),
-            twiddle
-        );
-        println!("pub const E_1024: [u32; {}] = {:?};", e.len(), e);
+        crate::test_util::time_limited(|| {
+            let (twiddle, e) = bits(&Pffft::with_trig(1024, f32::cos, f32::sin).unwrap());
+            println!(
+                "pub const TWIDDLE_1024: [u32; {}] = {:?};",
+                twiddle.len(),
+                twiddle
+            );
+            println!("pub const E_1024: [u32; {}] = {:?};", e.len(), e);
+        });
     }
 
     /// The `no_std` build takes the 1024-point twiddles from tables (libm's
@@ -892,37 +894,41 @@ mod tests {
     /// values, as the C build computes them.
     #[test]
     fn tables_match_the_platform() {
-        let platform = bits(&Pffft::with_trig(1024, f32::cos, f32::sin).unwrap());
-        assert_eq!(platform.0, tables::TWIDDLE_1024);
-        assert_eq!(platform.1, tables::E_1024);
-        assert_eq!(bits(&Pffft::from_tables_1024()), platform);
+        crate::test_util::time_limited(|| {
+            let platform = bits(&Pffft::with_trig(1024, f32::cos, f32::sin).unwrap());
+            assert_eq!(platform.0, tables::TWIDDLE_1024);
+            assert_eq!(platform.1, tables::E_1024);
+            assert_eq!(bits(&Pffft::from_tables_1024()), platform);
+        });
     }
 
     #[test]
     fn matches_a_naive_dft() {
-        let n = 1024;
-        let input: Vec<f32> = (0..n)
-            .map(|i| ((i * 37 % 101) as f32 / 50.0 - 1.0) * (i as f32 * 0.01).sin())
-            .collect();
-        let mut out = vec![0f32; n];
-        Pffft::new(n).unwrap().forward(&input, &mut out);
-        for k in [0usize, 1, 7, 100, 511] {
-            let (mut re, mut im) = (0f64, 0f64);
-            for (t, &x) in input.iter().enumerate() {
-                let a = -2.0 * std::f64::consts::PI * (k * t) as f64 / n as f64;
-                re += x as f64 * a.cos();
-                im += x as f64 * a.sin();
+        crate::test_util::time_limited(|| {
+            let n = 1024;
+            let input: Vec<f32> = (0..n)
+                .map(|i| ((i * 37 % 101) as f32 / 50.0 - 1.0) * (i as f32 * 0.01).sin())
+                .collect();
+            let mut out = vec![0f32; n];
+            Pffft::new(n).unwrap().forward(&input, &mut out);
+            for k in [0usize, 1, 7, 100, 511] {
+                let (mut re, mut im) = (0f64, 0f64);
+                for (t, &x) in input.iter().enumerate() {
+                    let a = -2.0 * std::f64::consts::PI * (k * t) as f64 / n as f64;
+                    re += x as f64 * a.cos();
+                    im += x as f64 * a.sin();
+                }
+                let (gr, gi) = if k == 0 {
+                    (out[0] as f64, 0.0)
+                } else {
+                    (out[2 * k] as f64, out[2 * k + 1] as f64)
+                };
+                assert!(
+                    (gr - re).abs() < 1e-2 && (gi - im).abs() < 1e-2,
+                    "bin {k}: {gr},{gi} vs {re},{im}"
+                );
             }
-            let (gr, gi) = if k == 0 {
-                (out[0] as f64, 0.0)
-            } else {
-                (out[2 * k] as f64, out[2 * k + 1] as f64)
-            };
-            assert!(
-                (gr - re).abs() < 1e-2 && (gi - im).abs() < 1e-2,
-                "bin {k}: {gr},{gi} vs {re},{im}"
-            );
-        }
+        });
     }
 
     /// The four-float lanes the embedded targets use give SSE's bits.
@@ -930,79 +936,89 @@ mod tests {
     #[test]
     #[expect(clippy::many_single_char_names, reason = "lane names")]
     fn portable_lanes_match_sse() {
-        let a = [1.5f32, -2.25, 3.0e-3, 7.0e9];
-        let b = [0.1f32, 4.0, -5.5, 1.0e-30];
-        let (pa, pb) = (portable::V4::load(&a), portable::V4::load(&b));
-        let (sa, sb) = (lanes::V4::load(&a), lanes::V4::load(&b));
-        let bits = |v: [f32; 4]| v.map(f32::to_bits);
-        assert_eq!(bits((pa + pb).to_array()), bits((sa + sb).to_array()));
-        assert_eq!(bits((pa - pb).to_array()), bits((sa - sb).to_array()));
-        assert_eq!(bits((pa * pb).to_array()), bits((sa * sb).to_array()));
-        let pair = |(x, y): (portable::V4, portable::V4)| [bits(x.to_array()), bits(y.to_array())];
-        let lane = |(x, y): (lanes::V4, lanes::V4)| [bits(x.to_array()), bits(y.to_array())];
-        assert_eq!(
-            pair(portable::V4::interleave2(pa, pb)),
-            lane(lanes::V4::interleave2(sa, sb))
-        );
-        assert_eq!(
-            pair(portable::V4::uninterleave2(pa, pb)),
-            lane(lanes::V4::uninterleave2(sa, sb))
-        );
-        assert_eq!(
-            bits(portable::V4::swap_hl(pa, pb).to_array()),
-            bits(lanes::V4::swap_hl(sa, sb).to_array())
-        );
-        let c = [9.0f32, -8.0, 0.5, 2.0e5];
-        let d = [-0.0f32, 6.5, 1.0e10, -3.0];
-        let (mut p0, mut p1, mut p2, mut p3) =
-            (pa, pb, portable::V4::load(&c), portable::V4::load(&d));
-        let (mut s0, mut s1, mut s2, mut s3) = (sa, sb, lanes::V4::load(&c), lanes::V4::load(&d));
-        portable::V4::transpose4(&mut p0, &mut p1, &mut p2, &mut p3);
-        lanes::V4::transpose4(&mut s0, &mut s1, &mut s2, &mut s3);
-        for (p, s) in [(p0, s0), (p1, s1), (p2, s2), (p3, s3)] {
+        crate::test_util::time_limited(|| {
+            let a = [1.5f32, -2.25, 3.0e-3, 7.0e9];
+            let b = [0.1f32, 4.0, -5.5, 1.0e-30];
+            let (pa, pb) = (portable::V4::load(&a), portable::V4::load(&b));
+            let (sa, sb) = (lanes::V4::load(&a), lanes::V4::load(&b));
+            let bits = |v: [f32; 4]| v.map(f32::to_bits);
+            assert_eq!(bits((pa + pb).to_array()), bits((sa + sb).to_array()));
+            assert_eq!(bits((pa - pb).to_array()), bits((sa - sb).to_array()));
+            assert_eq!(bits((pa * pb).to_array()), bits((sa * sb).to_array()));
+            let pair =
+                |(x, y): (portable::V4, portable::V4)| [bits(x.to_array()), bits(y.to_array())];
+            let lane = |(x, y): (lanes::V4, lanes::V4)| [bits(x.to_array()), bits(y.to_array())];
+            assert_eq!(
+                pair(portable::V4::interleave2(pa, pb)),
+                lane(lanes::V4::interleave2(sa, sb))
+            );
+            assert_eq!(
+                pair(portable::V4::uninterleave2(pa, pb)),
+                lane(lanes::V4::uninterleave2(sa, sb))
+            );
+            assert_eq!(
+                bits(portable::V4::swap_hl(pa, pb).to_array()),
+                bits(lanes::V4::swap_hl(sa, sb).to_array())
+            );
+            let c = [9.0f32, -8.0, 0.5, 2.0e5];
+            let d = [-0.0f32, 6.5, 1.0e10, -3.0];
+            let (mut p0, mut p1, mut p2, mut p3) =
+                (pa, pb, portable::V4::load(&c), portable::V4::load(&d));
+            let (mut s0, mut s1, mut s2, mut s3) =
+                (sa, sb, lanes::V4::load(&c), lanes::V4::load(&d));
+            portable::V4::transpose4(&mut p0, &mut p1, &mut p2, &mut p3);
+            lanes::V4::transpose4(&mut s0, &mut s1, &mut s2, &mut s3);
+            for (p, s) in [(p0, s0), (p1, s1), (p2, s2), (p3, s3)] {
+                assert_eq!(bits(p.to_array()), bits(s.to_array()));
+            }
+            let (mut p, mut s) = (portable::V4::splat(2.5), lanes::V4::splat(2.5));
+            p.set_lane0(-1.0);
+            s.set_lane0(-1.0);
             assert_eq!(bits(p.to_array()), bits(s.to_array()));
-        }
-        let (mut p, mut s) = (portable::V4::splat(2.5), lanes::V4::splat(2.5));
-        p.set_lane0(-1.0);
-        s.set_lane0(-1.0);
-        assert_eq!(bits(p.to_array()), bits(s.to_array()));
-        let mut out = [0.0f32; 4];
-        p.store(&mut out);
-        assert_eq!(bits(out), bits(s.to_array()));
+            let mut out = [0.0f32; 4];
+            p.store(&mut out);
+            assert_eq!(bits(out), bits(s.to_array()));
+        });
     }
 
     #[test]
     fn scalar_plan_uses_the_scalar_path() {
-        let input: Vec<f32> = (0..256)
-            .map(|i: u16| f32::from(u8::try_from(u32::from(i) * 7919 % 97).unwrap()) / 48.0 - 1.0)
-            .collect();
-        let mut want = vec![0.0; 256];
-        let mut got = vec![0.0; 256];
-        Setup::new_scalar(256, Transform::Real)
-            .unwrap()
-            .transform_ordered(&input, &mut want, Direction::Forward);
-        Pffft::new_scalar(256).unwrap().forward(&input, &mut got);
-        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-        assert_eq!(bits(&want), bits(&got));
-        assert!(Pffft::new_scalar(100).is_none());
+        crate::test_util::time_limited(|| {
+            let input: Vec<f32> = (0..256)
+                .map(|i: u16| {
+                    f32::from(u8::try_from(u32::from(i) * 7919 % 97).unwrap()) / 48.0 - 1.0
+                })
+                .collect();
+            let mut want = vec![0.0; 256];
+            let mut got = vec![0.0; 256];
+            Setup::new_scalar(256, Transform::Real)
+                .unwrap()
+                .transform_ordered(&input, &mut want, Direction::Forward);
+            Pffft::new_scalar(256).unwrap().forward(&input, &mut got);
+            let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&want), bits(&got));
+            assert!(Pffft::new_scalar(100).is_none());
+        });
     }
 
     /// The `no_std` plan from tables computes the same spectrum as the
     /// platform's plan.
     #[test]
     fn table_plan_matches_the_platform_plan() {
-        let mut seed = 3u32;
-        let input: Vec<f32> = (0..1024)
-            .map(|_| {
-                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-                f32::from_bits(0x3f00_0000 | (seed >> 9)) - 0.75
-            })
-            .collect();
-        let mut want = vec![0.0; 1024];
-        let mut got = vec![0.0; 1024];
-        Pffft::new(1024).unwrap().forward(&input, &mut want);
-        Pffft::from_tables_1024().forward(&input, &mut got);
-        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-        assert_eq!(bits(&want), bits(&got));
+        crate::test_util::time_limited(|| {
+            let mut seed = 3u32;
+            let input: Vec<f32> = (0..1024)
+                .map(|_| {
+                    seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                    f32::from_bits(0x3f00_0000 | (seed >> 9)) - 0.75
+                })
+                .collect();
+            let mut want = vec![0.0; 1024];
+            let mut got = vec![0.0; 1024];
+            Pffft::new(1024).unwrap().forward(&input, &mut want);
+            Pffft::from_tables_1024().forward(&input, &mut got);
+            let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&want), bits(&got));
+        });
     }
 }

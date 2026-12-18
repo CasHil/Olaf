@@ -80,6 +80,12 @@ pub struct Setup {
     s2: Vec<f32>,
 }
 
+/// `pffft_new_setup`'s size checks: positive, at most 2^26 (C asserts
+/// beyond that), and a multiple of the transform's block.
+fn valid_size(n: usize, multiple: usize) -> bool {
+    n > 0 && n <= 1 << 26 && n.is_multiple_of(multiple)
+}
+
 impl Setup {
     /// A plan on the path C uses on this target: scalar on `wasm32`, SIMD
     /// elsewhere. `None` for sizes PFFFT rejects or that have factors other
@@ -111,7 +117,7 @@ impl Setup {
             Transform::Real => 2 * lanes * lanes,
             Transform::Complex => lanes * lanes,
         };
-        if n == 0 || n > 1 << 26 || !n.is_multiple_of(multiple) {
+        if !valid_size(n, multiple) {
             return None;
         }
         let ncvec = match transform {
@@ -162,14 +168,8 @@ impl Setup {
 
     /// The transform size.
     #[must_use]
-    pub fn len(&self) -> usize {
+    pub fn size(&self) -> usize {
         self.n
-    }
-
-    /// Whether the size is zero (never, for a valid plan).
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.n == 0
     }
 
     /// Floats in the input and the output: n for real, 2n for complex.
@@ -355,7 +355,6 @@ fn cffti1(n: usize, factors: &[usize], cosf: Trig, sinf: Trig) -> Vec<f32> {
         let idot = ido + ido + 2;
         let mut ld = 0;
         for _ in 1..ip {
-            let i1 = i;
             let mut fi = 0;
             wa[i - 1] = 1.0;
             wa[i] = 0.0;
@@ -368,10 +367,6 @@ fn cffti1(n: usize, factors: &[usize], cosf: Trig, sinf: Trig) -> Vec<f32> {
                 wa[i - 1] = cosf(black_box(fi as f32 * argld));
                 wa[i] = sinf(black_box(fi as f32 * argld));
                 ii += 2;
-            }
-            if ip > 5 {
-                wa[i1 - 1] = wa[i - 1];
-                wa[i1] = wa[i];
             }
         }
         l1 = l2;
@@ -487,10 +482,13 @@ fn radb2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32]) {
         wr!(ch, k + l1ido, a - b);
         k += ido;
     }
-    if ido < 2 {
+    // Plans only use factors 2 and 4, with the 2 first, so ido is 1 or an
+    // even number of at least 4 here: C's ido == 2 and odd-ido paths are
+    // unreachable.
+    if ido % 2 == 1 {
         return;
     }
-    if ido != 2 {
+    {
         let mut k = 0;
         while k < l1ido {
             let mut i = 2;
@@ -512,9 +510,6 @@ fn radb2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32]) {
                 i += 2;
             }
             k += ido;
-        }
-        if ido % 2 == 1 {
-            return;
         }
     }
     let mut k = 0;
@@ -556,10 +551,11 @@ fn radb4<L: Lane>(
         c0 += 4 * ido;
         h0 += ido;
     }
-    if ido < 2 {
+    // As in radb2, ido is 1 or an even number of at least 4.
+    if ido % 2 == 1 {
         return;
     }
-    if ido != 2 {
+    {
         let mut k = 0;
         while k < l1ido {
             // pc = cc - 1 + 4k, ph = ch + k + 1.
@@ -610,9 +606,6 @@ fn radb4<L: Lane>(
             }
             k += ido;
         }
-        if ido % 2 == 1 {
-            return;
-        }
     }
     let minus_sqrt2 = L::splat(MINUS_SQRT2);
     let mut k = 0;
@@ -633,33 +626,31 @@ fn radb4<L: Lane>(
 }
 
 fn passf2<L: Lane>(ido: usize, l1: usize, cc: &[L], ch: &mut [L], wa1: &[f32], fsign: f32) {
+    // Plans put their only factor 2 first, so this pass sees l1 = 1 and
+    // C's loop over l1 runs once.
+    debug_assert_eq!(l1, 1);
     let l1ido = l1 * ido;
     assert!(cc.len() >= 2 * l1ido && ch.len() >= 2 * l1ido);
     assert!(ido <= 2 || wa1.len() >= ido);
-    let (mut c, mut h) = (0, 0);
-    while h < l1ido {
-        if ido <= 2 {
-            wr!(ch, h, rd!(cc, c) + rd!(cc, c + ido));
-            wr!(ch, h + l1ido, rd!(cc, c) - rd!(cc, c + ido));
-            wr!(ch, h + 1, rd!(cc, c + 1) + rd!(cc, c + ido + 1));
-            wr!(ch, h + l1ido + 1, rd!(cc, c + 1) - rd!(cc, c + ido + 1));
-        } else {
-            let mut i = 0;
-            while i + 1 < ido {
-                let mut tr2 = rd!(cc, c + i) - rd!(cc, c + i + ido);
-                let mut ti2 = rd!(cc, c + i + 1) - rd!(cc, c + i + ido + 1);
-                let wr = L::splat(rd!(wa1, i));
-                let wi = L::splat(fsign) * L::splat(rd!(wa1, i + 1));
-                wr!(ch, h + i, rd!(cc, c + i) + rd!(cc, c + i + ido));
-                wr!(ch, h + i + 1, rd!(cc, c + i + 1) + rd!(cc, c + i + ido + 1));
-                cplx_mul(&mut tr2, &mut ti2, wr, wi);
-                wr!(ch, h + i + l1ido, tr2);
-                wr!(ch, h + i + l1ido + 1, ti2);
-                i += 2;
-            }
-        }
-        h += ido;
-        c += 2 * ido;
+    if ido <= 2 {
+        wr!(ch, 0, rd!(cc, 0) + rd!(cc, ido));
+        wr!(ch, l1ido, rd!(cc, 0) - rd!(cc, ido));
+        wr!(ch, 1, rd!(cc, 1) + rd!(cc, ido + 1));
+        wr!(ch, l1ido + 1, rd!(cc, 1) - rd!(cc, ido + 1));
+        return;
+    }
+    let mut i = 0;
+    while i < ido {
+        let mut tr2 = rd!(cc, i) - rd!(cc, i + ido);
+        let mut ti2 = rd!(cc, i + 1) - rd!(cc, i + ido + 1);
+        let wr = L::splat(rd!(wa1, i));
+        let wi = L::splat(fsign) * L::splat(rd!(wa1, i + 1));
+        wr!(ch, i, rd!(cc, i) + rd!(cc, i + ido));
+        wr!(ch, i + 1, rd!(cc, i + 1) + rd!(cc, i + ido + 1));
+        cplx_mul(&mut tr2, &mut ti2, wr, wi);
+        wr!(ch, i + l1ido, tr2);
+        wr!(ch, i + l1ido + 1, ti2);
+        i += 2;
     }
 }
 
@@ -700,7 +691,7 @@ fn passf4<L: Lane>(
             wr!(ch, h + 3 * l1ido + 1, ti1 - ti4);
         } else {
             let mut i = 0;
-            while i + 1 < ido {
+            while i < ido {
                 let x = |j: usize| rd!(cc, c + i + j);
                 let tr1 = x(0) - x(2 * ido);
                 let tr2 = x(0) + x(2 * ido);
@@ -873,6 +864,27 @@ fn real_preprocess(ncvec: usize, input: &[V4], out: &mut [V4], e: &[V4]) {
 mod tests {
     use super::*;
 
+    #[test]
+    fn complex_factors_put_the_two_first() {
+        assert_eq!(decompose_complex(2), [2]);
+        assert_eq!(decompose_complex(8), [2, 4]);
+        assert_eq!(decompose_complex(16), [4, 4]);
+        assert_eq!(decompose_complex(32), [2, 4, 4]);
+        assert_eq!(decompose_complex(120), [2, 5, 3, 4]);
+    }
+
+    #[test]
+    fn sizes_follow_c() {
+        crate::test_util::time_limited(|| {
+            assert!(valid_size(1 << 26, 32));
+            assert!(!valid_size((1 << 26) + 32, 32));
+            assert!(!valid_size(0, 32));
+            assert!(!valid_size(48, 32));
+            assert!(valid_size(64, 32));
+            assert!(valid_size(16, 16));
+        });
+    }
+
     fn signal(n: usize, seed: u32) -> Vec<f32> {
         let mut s = seed;
         (0..n)
@@ -909,7 +921,7 @@ mod tests {
     }
 
     fn check_real(mut s: Setup) {
-        let n = s.len();
+        let n = s.size();
         let x = signal(n, u32::try_from(n).unwrap());
         let mut y = vec![0.0; n];
         s.transform_ordered(&x, &mut y, Direction::Forward);
@@ -934,7 +946,7 @@ mod tests {
     }
 
     fn check_complex(mut s: Setup) {
-        let n = s.len();
+        let n = s.size();
         let x = signal(2 * n, 7 + u32::try_from(n).unwrap());
         let mut y = vec![0.0; 2 * n];
         s.transform_ordered(&x, &mut y, Direction::Forward);
@@ -958,41 +970,55 @@ mod tests {
 
     #[test]
     fn real_transforms_match_a_dft() {
-        for n in [32, 64, 128, 256, 512] {
-            check_real(Setup::new_simd(n, Transform::Real).unwrap());
-            check_real(Setup::new_scalar(n, Transform::Real).unwrap());
-        }
+        crate::test_util::time_limited(|| {
+            for n in [32, 64, 128, 256, 512] {
+                check_real(Setup::new_simd(n, Transform::Real).unwrap());
+                check_real(Setup::new_scalar(n, Transform::Real).unwrap());
+            }
+            for n in [2, 4, 8, 16] {
+                check_real(Setup::new_scalar(n, Transform::Real).unwrap());
+            }
+        });
     }
 
     #[test]
     fn complex_transforms_match_a_dft() {
-        for n in [16, 32, 64, 128, 256] {
-            check_complex(Setup::new_simd(n, Transform::Complex).unwrap());
-            check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
-        }
+        crate::test_util::time_limited(|| {
+            for n in [16, 32, 64, 128, 256] {
+                check_complex(Setup::new_simd(n, Transform::Complex).unwrap());
+                check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
+            }
+            for n in [1, 2, 4, 8] {
+                check_complex(Setup::new_scalar(n, Transform::Complex).unwrap());
+            }
+        });
     }
 
     #[test]
     fn simd_real_forward_matches_the_1024_plan() {
-        let x = signal(1024, 5);
-        let mut want = vec![0.0; 1024];
-        super::super::Pffft::new(1024)
-            .unwrap()
-            .forward(&x, &mut want);
-        let mut got = vec![0.0; 1024];
-        Setup::new_simd(1024, Transform::Real)
-            .unwrap()
-            .transform_ordered(&x, &mut got, Direction::Forward);
-        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-        assert_eq!(bits(&want), bits(&got));
+        crate::test_util::time_limited(|| {
+            let x = signal(1024, 5);
+            let mut want = vec![0.0; 1024];
+            super::super::Pffft::new(1024)
+                .unwrap()
+                .forward(&x, &mut want);
+            let mut got = vec![0.0; 1024];
+            Setup::new_simd(1024, Transform::Real)
+                .unwrap()
+                .transform_ordered(&x, &mut got, Direction::Forward);
+            let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&want), bits(&got));
+        });
     }
 
     #[test]
     fn rejects_unsupported_sizes() {
-        assert!(Setup::new_simd(0, Transform::Real).is_none());
-        assert!(Setup::new_simd(48, Transform::Real).is_none());
-        assert!(Setup::new_simd(24, Transform::Complex).is_none());
-        assert!(Setup::new_scalar(96, Transform::Real).is_none());
-        assert!(Setup::new_scalar(4, Transform::Complex).is_some());
+        crate::test_util::time_limited(|| {
+            assert!(Setup::new_simd(0, Transform::Real).is_none());
+            assert!(Setup::new_simd(48, Transform::Real).is_none());
+            assert!(Setup::new_simd(24, Transform::Complex).is_none());
+            assert!(Setup::new_scalar(96, Transform::Real).is_none());
+            assert!(Setup::new_scalar(4, Transform::Complex).is_some());
+        });
     }
 }
