@@ -222,12 +222,24 @@ fn abort_discards_and_destroy_commits() {
 fn dropping_a_writer_aborts() {
     time_limited(|| {
         let dir = temp_dir("drop");
+        Db::new(&dir, false).destroy();
+        // A reader keeps the environment open, so LMDB's lock table is not
+        // set up afresh when the writer below goes away.
+        let reader = Db::new(&dir, true);
         let mut db = Db::new(&dir, false);
         db.store(&[7], &[70]);
         drop(db);
-        let mut db = Db::new(&dir, false);
-        db.store(&[8], &[80]);
-        db.destroy();
+        // A writer on another thread: it would wait forever for LMDB's
+        // writer lock if the dropped handle had kept its transaction.
+        let other = dir.clone();
+        std::thread::spawn(move || {
+            let mut db = Db::new(&other, false);
+            db.store(&[8], &[80]);
+            db.destroy();
+        })
+        .join()
+        .unwrap();
+        reader.destroy();
         let mut db = Db::new(&dir, true);
         let mut hits = [0u64; 4];
         assert_eq!(db.find(7, 7, &mut hits), 0);
