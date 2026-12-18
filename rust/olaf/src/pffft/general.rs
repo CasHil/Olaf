@@ -80,6 +80,12 @@ pub struct Setup {
     s2: Vec<f32>,
 }
 
+/// `pffft_new_setup`'s size checks: positive, at most 2^26 (C asserts
+/// beyond that), and a multiple of the transform's block.
+fn valid_size(n: usize, multiple: usize) -> bool {
+    n > 0 && n <= 1 << 26 && n.is_multiple_of(multiple)
+}
+
 impl Setup {
     /// A plan on the path C uses on this target: scalar on `wasm32`, SIMD
     /// elsewhere. `None` for sizes PFFFT rejects or that have factors other
@@ -111,7 +117,7 @@ impl Setup {
             Transform::Real => 2 * lanes * lanes,
             Transform::Complex => lanes * lanes,
         };
-        if n == 0 || n > 1 << 26 || !n.is_multiple_of(multiple) {
+        if !valid_size(n, multiple) {
             return None;
         }
         let ncvec = match transform {
@@ -872,6 +878,16 @@ fn real_preprocess(ncvec: usize, input: &[V4], out: &mut [V4], e: &[V4]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sizes_follow_c() {
+        assert!(valid_size(1 << 26, 32));
+        assert!(!valid_size((1 << 26) + 32, 32));
+        assert!(!valid_size(0, 32));
+        assert!(!valid_size(48, 32));
+        assert!(valid_size(64, 32));
+        assert!(valid_size(16, 16));
+    }
 
     fn signal(n: usize, seed: u32) -> Vec<f32> {
         let mut s = seed;
