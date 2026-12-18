@@ -421,7 +421,11 @@ md += [f"## {outro[0]}", "", outro[1], ""]
 (OUT / "README.md").write_text("\n".join(md))
 
 page = ["<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
-        "<title>Olaf in Rust: the full benchmark</title><style>",
+        "<title>Olaf in Rust: the full benchmark</title>",
+        "<meta name=\"claude:search\" content=\"A benchmark report comparing the Rust port of the Olaf audio fingerprinter "
+        "with the original C and Zig programs. Five annotated bar and line charts show run times, scaling to hours of "
+        "audio, two slow spots and their causes, binary size and memory. A static data story.\">",
+        "<style>",
         f"body{{font-family:{FONT};color:{INK};max-width:880px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#fff}}",
         "figure{margin:2.2rem 0}figure svg{max-width:100%;height:auto}figcaption{color:#5f5f5f;font-size:.92rem}",
         "details{font-size:.9rem;color:#3f3f3f}.setup{color:#5f5f5f;font-size:.9rem}</style></head><body>",
