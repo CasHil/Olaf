@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["config=bad-preset", "config", "--", "stats"]
+fs.sandbox = true

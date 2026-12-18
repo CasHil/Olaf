@@ -1,0 +1,1279 @@
+No DB needed in PRINT or CACHE mode
+1/1 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+Open DB at in readonly mode 1 folder '/WORK/home/.olaf/db/'
+Matched fp hash 4955156715 with database at q t1 11, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 512 
+	delta qt1-ft1: -501 
+	audio id: 2343541452
+	ref t1: 540 
+	delta qt1-ft1: -529 
+Matched fp hash 4137836969 with database at q t1 11, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7858180319 with database at q t1 11, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7858180457 with database at q t1 11, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7858176250 with database at q t1 11, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4362764382 with database at q t1 12, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7906955422 with database at q t1 12, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 604680426 with database at q t1 12, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4362768505 with database at q t1 12, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4899115175 with database at q t1 15, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 515 
+	delta qt1-ft1: -500 
+Matched fp hash 5971607803 with database at q t1 25, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5434737019 with database at q t1 25, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1408213116 with database at q t1 25, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6035038458 with database at q t1 26, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5498167418 with database at q t1 26, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1471635579 with database at q t1 26, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4955152590 with database at q t1 40, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 540 
+	delta qt1-ft1: -500 
+Matched fp hash 3881414902 with database at q t1 40, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 391753962 with database at q t1 40, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4955156715 with database at q t1 40, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 512 
+	delta qt1-ft1: -472 
+	audio id: 2343541452
+	ref t1: 540 
+	delta qt1-ft1: -500 
+Matched fp hash 4840391003 with database at q t1 42, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 543 
+	delta qt1-ft1: -501 
+Matched fp hash 4571955560 with database at q t1 42, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8560745 with database at q t1 42, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 543 
+	delta qt1-ft1: -501 
+Matched fp hash 4899115177 with database at q t1 42, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 515 
+	delta qt1-ft1: -473 
+Matched fp hash 4908023899 with database at q t1 42, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 543 
+	delta qt1-ft1: -501 
+Matched fp hash 4639596648 with database at q t1 42, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 76193897 with database at q t1 42, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 543 
+	delta qt1-ft1: -501 
+Matched fp hash 4121440506 with database at q t1 52, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3047698554 with database at q t1 52, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7611093370 with database at q t1 52, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3844616634 with database at q t1 52, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4634796475 with database at q t1 54, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 554 
+	delta qt1-ft1: -500 
+Matched fp hash 4907432349 with database at q t1 54, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 805394728 with database at q t1 54, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 92603 with database at q t1 54, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 554 
+	delta qt1-ft1: -500 
+Matched fp hash 1133162732 with database at q t1 69, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 569 
+	delta qt1-ft1: -500 
+Matched fp hash 881504345 with database at q t1 69, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 76194028 with database at q t1 69, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 569 
+	delta qt1-ft1: -500 
+Matched fp hash 4568285420 with database at q t1 69, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 71954685 with database at q t1 82, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 121 
+	delta qt1-ft1: -39 
+	audio id: 2343541452
+	ref t1: 583 
+	delta qt1-ft1: -501 
+Matched fp hash 1128915167 with database at q t1 82, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 583 
+	delta qt1-ft1: -501 
+Matched fp hash 4903784828 with database at q t1 82, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 121 
+	delta qt1-ft1: -39 
+Matched fp hash 3767124221 with database at q t1 82, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 108796 with database at q t1 83, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1086425246 with database at q t1 83, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 583 
+	delta qt1-ft1: -500 
+Matched fp hash 4831943035 with database at q t1 83, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3812722876 with database at q t1 83, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6775689436 with database at q t1 84, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 584 
+	delta qt1-ft1: -500 
+Matched fp hash 5701943546 with database at q t1 84, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 584 
+	delta qt1-ft1: -500 
+Matched fp hash 656204216 with database at q t1 84, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8172388663 with database at q t1 84, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3622985848 with database at q t1 84, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8115077495 with database at q t1 84, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 598892792 with database at q t1 84, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8182694519 with database at q t1 84, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 584 
+	delta qt1-ft1: -500 
+Matched fp hash 666509560 with database at q t1 84, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 584 
+	delta qt1-ft1: -500 
+Matched fp hash 3559579767 with database at q t1 85, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1115906352 with database at q t1 94, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3800252593 with database at q t1 94, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4848828784 with database at q t1 94, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 594 
+	delta qt1-ft1: -500 
+Matched fp hash 16998641 with database at q t1 94, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 594 
+	delta qt1-ft1: -500 
+Matched fp hash 1180000352 with database at q t1 110, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3864355041 with database at q t1 110, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 695 
+	delta qt1-ft1: -585 
+Matched fp hash 4384452841 with database at q t1 110, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 610 
+	delta qt1-ft1: -500 
+Matched fp hash 5726621818 with database at q t1 110, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4312305831 with database at q t1 112, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5654483256 with database at q t1 112, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 596160615 with database at q t1 112, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4370561446 with database at q t1 113, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 844 
+	delta qt1-ft1: -731 
+	audio id: 2343541452
+	ref t1: 614 
+	delta qt1-ft1: -501 
+	audio id: 2343541452
+	ref t1: 153 
+	delta qt1-ft1: -40 
+Matched fp hash 5712730423 with database at q t1 113, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 536957286 with database at q t1 113, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 153 
+	delta qt1-ft1: -40 
+Matched fp hash 6817140850 with database at q t1 168, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 668 
+	delta qt1-ft1: -500 
+Matched fp hash 3864355067 with database at q t1 168, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 786 
+	delta qt1-ft1: -618 
+	audio id: 2343541452
+	ref t1: 668 
+	delta qt1-ft1: -500 
+Matched fp hash 6769690912 with database at q t1 186, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 688 
+	delta qt1-ft1: -502 
+Matched fp hash 3816900777 with database at q t1 186, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 688 
+	delta qt1-ft1: -502 
+Matched fp hash 1473605932 with database at q t1 195, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2278912429 with database at q t1 195, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6305444271 with database at q t1 195, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2547347771 with database at q t1 195, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2206773346 with database at q t1 196, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8695353506 with database at q t1 196, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 697 
+	delta qt1-ft1: -501 
+Matched fp hash 596160625 with database at q t1 196, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 697 
+	delta qt1-ft1: -501 
+Matched fp hash 2252906798 with database at q t1 196, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2268537053 with database at q t1 196, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1378431081 with database at q t1 198, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2183737578 with database at q t1 198, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6210261228 with database at q t1 198, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2452160888 with database at q t1 198, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1477796059 with database at q t1 218, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 718 
+	delta qt1-ft1: -500 
+Matched fp hash 2283102426 with database at q t1 218, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 718 
+	delta qt1-ft1: -500 
+Matched fp hash 8624886052 with database at q t1 218, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7819575477 with database at q t1 218, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7539593361 with database at q t1 225, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8688832861 with database at q t1 225, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7883522286 with database at q t1 225, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4062515409 with database at q t1 225, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2181120145 with database at q t1 227, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1375822226 with database at q t1 227, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4303440172 with database at q t1 227, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 730 
+	delta qt1-ft1: -503 
+Matched fp hash 545352109 with database at q t1 227, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4865737065 with database at q t1 230, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 33906794 with database at q t1 230, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 272 
+	delta qt1-ft1: -42 
+	audio id: 2343541452
+	ref t1: 731 
+	delta qt1-ft1: -501 
+Matched fp hash 4316283241 with database at q t1 230, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 502 
+	delta qt1-ft1: -272 
+Matched fp hash 558194922 with database at q t1 230, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 47 
+	delta qt1-ft1: 183 
+	audio id: 2343541452
+	ref t1: 272 
+	delta qt1-ft1: -42 
+	audio id: 2343541452
+	ref t1: 731 
+	delta qt1-ft1: -501 
+Matched fp hash 8709980495 with database at q t1 239, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 740 
+	delta qt1-ft1: -501 
+Matched fp hash 7904674016 with database at q t1 239, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 740 
+	delta qt1-ft1: -501 
+Matched fp hash 3504849069 with database at q t1 239, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7262945580 with database at q t1 239, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8655012174 with database at q t1 240, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7849705695 with database at q t1 240, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7321223467 with database at q t1 240, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3563135404 with database at q t1 240, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7383654697 with database at q t1 242, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3625558442 with database at q t1 242, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5760462956 with database at q t1 242, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 742 
+	delta qt1-ft1: -500 
+Matched fp hash 3612979445 with database at q t1 242, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 742 
+	delta qt1-ft1: -500 
+Matched fp hash 5712730410 with database at q t1 244, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3565255091 with database at q t1 244, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 744 
+	delta qt1-ft1: -500 
+Matched fp hash 1342263603 with database at q t1 244, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 744 
+	delta qt1-ft1: -500 
+Matched fp hash 5704421673 with database at q t1 245, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3556946354 with database at q t1 245, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 745 
+	delta qt1-ft1: -500 
+Matched fp hash 1350734194 with database at q t1 245, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 745 
+	delta qt1-ft1: -500 
+Matched fp hash 7036571872 with database at q t1 254, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1399435387 with database at q t1 254, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 754 
+	delta qt1-ft1: -500 
+Matched fp hash 2473173244 with database at q t1 254, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6799655082 with database at q t1 271, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 323662062 with database at q t1 271, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2471145578 with database at q t1 271, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 772 
+	delta qt1-ft1: -501 
+Matched fp hash 1397403884 with database at q t1 271, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 772 
+	delta qt1-ft1: -501 
+Matched fp hash 2436976937 with database at q t1 272, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 772 
+	delta qt1-ft1: -500 
+Matched fp hash 1363243435 with database at q t1 272, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 772 
+	delta qt1-ft1: -500 
+Matched fp hash 289501613 with database at q t1 272, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6822207709 with database at q t1 284, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4674723934 with database at q t1 284, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3261235452 with database at q t1 284, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 785 
+	delta qt1-ft1: -501 
+Matched fp hash 7270990012 with database at q t1 284, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 785 
+	delta qt1-ft1: -501 
+Matched fp hash 3864359133 with database at q t1 286, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 786 
+	delta qt1-ft1: -500 
+Matched fp hash 2790617311 with database at q t1 286, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3864355066 with database at q t1 286, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 786 
+	delta qt1-ft1: -500 
+	audio id: 2343541452
+	ref t1: 668 
+	delta qt1-ft1: -382 
+Matched fp hash 8159314298 with database at q t1 286, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3796111508 with database at q t1 295, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1078198513 with database at q t1 295, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3796107441 with database at q t1 295, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 795 
+	delta qt1-ft1: -500 
+Matched fp hash 21242097 with database at q t1 295, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 795 
+	delta qt1-ft1: -500 
+Matched fp hash 1133027396 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 59285727 with database at q t1 313, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 150 
+	delta qt1-ft1: 163 
+	audio id: 2343541452
+	ref t1: 612 
+	delta qt1-ft1: -299 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -500 
+Matched fp hash 1116250335 with database at q t1 313, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -500 
+Matched fp hash 1090617501 with database at q t1 315, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 815 
+	delta qt1-ft1: -500 
+Matched fp hash 1133027396 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 59285727 with database at q t1 313, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 150 
+	delta qt1-ft1: 163 
+	audio id: 2343541452
+	ref t1: 612 
+	delta qt1-ft1: -299 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -500 
+Matched fp hash 1116250335 with database at q t1 313, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -500 
+Matched fp hash 4891115903 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 921006203 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7095017727 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5752844523 with database at q t1 313, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -500 
+Matched fp hash 8168755577 with database at q t1 313, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5689446634 with database at q t1 314, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 814 
+	delta qt1-ft1: -500 
+Matched fp hash 8105365880 with database at q t1 314, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 857616506 with database at q t1 314, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7031619838 with database at q t1 314, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1090617501 with database at q t1 315, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 815 
+	delta qt1-ft1: -500 
+Matched fp hash 6442555753 with database at q t1 315, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 815 
+	delta qt1-ft1: -500 
+Matched fp hash 4831938941 with database at q t1 315, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6459461991 with database at q t1 317, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 817 
+	delta qt1-ft1: -500 
+Matched fp hash 4848845179 with database at q t1 317, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7074861279 with database at q t1 341, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 317845947 with database at q t1 341, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 841 
+	delta qt1-ft1: -500 
+Matched fp hash 8102465722 with database at q t1 341, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8148599038 with database at q t1 341, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4907432354 with database at q t1 344, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 844 
+	delta qt1-ft1: -500 
+Matched fp hash 4370561444 with database at q t1 344, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 844 
+	delta qt1-ft1: -500 
+	audio id: 2343541452
+	ref t1: 614 
+	delta qt1-ft1: -270 
+	audio id: 2343541452
+	ref t1: 153 
+	delta qt1-ft1: 191 
+Matched fp hash 6543204770 with database at q t1 344, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5737898404 with database at q t1 344, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4942459106 with database at q t1 344, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 845 
+	delta qt1-ft1: -501 
+Matched fp hash 4405588196 with database at q t1 344, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 845 
+	delta qt1-ft1: -501 
+Matched fp hash 6532088034 with database at q t1 344, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5726781668 with database at q t1 344, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 638414936 with database at q t1 356, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4316811480 with database at q t1 356, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2517459056 with database at q t1 356, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 856 
+	delta qt1-ft1: -500 
+Matched fp hash 4853682390 with database at q t1 356, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 856 
+	delta qt1-ft1: -500 
+Matched fp hash 7896219846 with database at q t1 370, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1738993914 with database at q t1 370, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8181436795 with database at q t1 370, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7644573947 with database at q t1 370, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4955156678 with database at q t1 372, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 872 
+	delta qt1-ft1: -500 
+Matched fp hash 4418281672 with database at q t1 372, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7530451193 with database at q t1 372, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2539233504 with database at q t1 372, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 666345721 with database at q t1 372, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8329330937 with database at q t1 372, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 872 
+	delta qt1-ft1: -500 
+	audio id: 2343541452
+	ref t1: 410 
+	delta qt1-ft1: -38 
+Matched fp hash 613064772 with database at q t1 376, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2492112988 with database at q t1 376, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 876 
+	delta qt1-ft1: -500 
+Matched fp hash 1678418012 with database at q t1 376, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 604676324 with database at q t1 376, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 876 
+	delta qt1-ft1: -500 
+Matched fp hash 1619085594 with database at q t1 378, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 545344162 with database at q t1 378, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2185326899 with database at q t1 378, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 879 
+	delta qt1-ft1: -501 
+Matched fp hash 843145657 with database at q t1 378, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 879 
+	delta qt1-ft1: -501 
+Matched fp hash 8564849 with database at q t1 380, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1350734199 with database at q t1 380, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 879 
+	delta qt1-ft1: -499 
+Matched fp hash 4571959665 with database at q t1 380, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 879 
+	delta qt1-ft1: -499 
+Matched fp hash 2172813617 with database at q t1 380, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3071799520 with database at q t1 403, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 903 
+	delta qt1-ft1: -500 
+Matched fp hash 2986725535 with database at q t1 404, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 905 
+	delta qt1-ft1: -501 
+Matched fp hash 4601528665 with database at q t1 404, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1380311135 with database at q t1 404, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1107685471 with database at q t1 404, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 905 
+	delta qt1-ft1: -501 
+Matched fp hash 1073830167 with database at q t1 412, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3024187799 with database at q t1 412, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 910 
+	delta qt1-ft1: -498 
+Matched fp hash 8336900319 with database at q t1 471, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 510 
+	delta qt1-ft1: -39 
+Matched fp hash 8453193885 with database at q t1 473, search range 2.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 512 
+	delta qt1-ft1: -39 
+	audio id: 2343541452
+	ref t1: 50 
+	delta qt1-ft1: 423 
+Matched fp hash 8336900319 with database at q t1 471, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 510 
+	delta qt1-ft1: -39 
+Matched fp hash 1357578593 with database at q t1 471, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3765112996 with database at q t1 471, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2431320292 with database at q t1 471, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8453193885 with database at q t1 473, search range 2.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 512 
+	delta qt1-ft1: -39 
+	audio id: 2343541452
+	ref t1: 50 
+	delta qt1-ft1: 423 
+Matched fp hash 1473880351 with database at q t1 473, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7379460384 with database at q t1 473, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2547622306 with database at q t1 473, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6038319189 with database at q t1 486, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3781775509 with database at q t1 486, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3858198740 with database at q t1 487, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3767128288 with database at q t1 544, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 71954685 with database at q t1 544, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 121 
+	delta qt1-ft1: 423 
+	audio id: 2343541452
+	ref t1: 583 
+	delta qt1-ft1: -39 
+Matched fp hash 3767124221 with database at q t1 544, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4903784827 with database at q t1 544, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 121 
+	delta qt1-ft1: 423 
+Matched fp hash 3812726943 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 112892 with database at q t1 545, search range 1.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 583 
+	delta qt1-ft1: -38 
+Matched fp hash 3812722876 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4831943034 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 106766777 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5743915433 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3537699129 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4879876282 with database at q t1 545, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 48521656 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5685661864 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3504619896 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4846797049 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3770290409 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 549061238 with database at q t1 546, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8065253624 with database at q t1 546, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5400346974 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2984427743 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 883093752 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4418888094 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 5459533918 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3043614943 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4629057820 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4360618142 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4625830236 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4357390558 with database at q t1 572, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4891115869 with database at q t1 574, search range 4.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 612 
+	delta qt1-ft1: -38 
+	audio id: 2343541452
+	ref t1: 150 
+	delta qt1-ft1: 424 
+Matched fp hash 59285727 with database at q t1 574, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 150 
+	delta qt1-ft1: 424 
+	audio id: 2343541452
+	ref t1: 612 
+	delta qt1-ft1: -38 
+	audio id: 2343541452
+	ref t1: 813 
+	delta qt1-ft1: -239 
+Matched fp hash 596160614 with database at q t1 574, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4312305830 with database at q t1 574, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4907423901 with database at q t1 576, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4370561444 with database at q t1 576, search range 4.
+	Number of results: 3 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 844 
+	delta qt1-ft1: -268 
+	audio id: 2343541452
+	ref t1: 614 
+	delta qt1-ft1: -38 
+	audio id: 2343541452
+	ref t1: 153 
+	delta qt1-ft1: 423 
+Matched fp hash 7054907700 with database at q t1 576, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 536957284 with database at q t1 576, search range 1.
+	Number of results: 2 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 614 
+	delta qt1-ft1: -38 
+	audio id: 2343541452
+	ref t1: 153 
+	delta qt1-ft1: 423 
+Matched fp hash 853500138 with database at q t1 586, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 613064777 with database at q t1 603, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 6485938463 with database at q t1 628, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3885474047 with database at q t1 628, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2543300849 with database at q t1 628, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8180437368 with database at q t1 628, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 2474731932 with database at q t1 649, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 557935035 with database at q t1 649, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3816900778 with database at q t1 649, search range 2.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 688 
+	delta qt1-ft1: -39 
+Matched fp hash 1363237034 with database at q t1 649, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8633766253 with database at q t1 657, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 849145966 with database at q t1 657, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7023153392 with database at q t1 657, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 1380495585 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 3527967087 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 575185138 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 596160626 with database at q t1 658, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 697 
+	delta qt1-ft1: -39 
+Matched fp hash 8612286764 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 827666733 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7001673903 with database at q t1 658, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 545534202 with database at q t1 677, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 558112863 with database at q t1 677, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4349759647 with database at q t1 677, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4349755577 with database at q t1 677, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4405588184 with database at q t1 684, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4405584114 with database at q t1 684, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4942455027 with database at q t1 684, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7798771861 with database at q t1 684, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4370561425 with database at q t1 691, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 545352108 with database at q t1 691, search range 1.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4370557355 with database at q t1 691, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4907428268 with database at q t1 691, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 8605122719 with database at q t1 702, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4418281669 with database at q t1 703, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 7907934302 with database at q t1 703, search range 2.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4418281695 with database at q t1 703, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 4955152608 with database at q t1 703, search range 4.
+	Number of results: 0 
+	Max num results: 2500 
+Matched fp hash 604676318 with database at q t1 705, search range 4.
+	Number of results: 1 
+	Max num results: 2500 
+	audio id: 2343541452
+	ref t1: 876 
+	delta qt1-ft1: -171 
+Matched 298 fp's from 6.0s (50 fp/s) in [..]

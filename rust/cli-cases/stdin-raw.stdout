@@ -1,0 +1,23 @@
+$ olaf to_raw drese-midi.ogg
+1/1,/WORK/cwd/drese-midi.ogg,olaf_audio_drese-midi.raw
+[exit 0]
+$ olaf store --with-ids --stdin-format f32le - 99 stdin=drese-midi.raw
+[exit 2]
+$ olaf query --stdin-format f32le - stdin=drese-midi.raw
+[exit 2]
+$ olaf query - stdin=drese-midi.ogg
+[exit 2]
+$ olaf query --format json - stdin=vibe-ace.mp3
+[exit 2]
+$ olaf store --with-ids - 5 stdin=vibe-ace.mp3
+[exit 2]
+$ olaf stats --files
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           0
+  Audio duration       0:00:00.0
+  Fingerprints         0
+  Fingerprints/second  0.00
+  Database size        0.00 B
+  Storage per hour     0.00 B
+[exit 0]

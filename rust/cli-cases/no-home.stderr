@@ -1,0 +1,3 @@
+error(olaf_cli): cannot expand '~/.olaf/db/': neither HOME nor USERPROFILE is set
+error(olaf_cli): cannot expand '~/.olaf/db/': neither HOME nor USERPROFILE is set
+error(olaf_cli): cannot expand '~/.olaf/db/': neither HOME nor USERPROFILE is set

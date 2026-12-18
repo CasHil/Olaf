@@ -1,0 +1,27 @@
+$ olaf store --with-ids vibe-ace.mp3 101 drese-midi.ogg 202
+[exit 0]
+$ olaf stats --files
+        ID  Duration    Fingerprints    FP/s  Path
+       101  0:00:08.0           206   25.78  101
+       202  0:00:20.0           523   26.15  202
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           2
+  Audio duration       0:00:28.0
+  Fingerprints         729
+  Fingerprints/second  26.05
+  Database size        88.00 KiB
+  Storage per hour     11.05 MiB
+[exit 0]
+$ olaf query --with-ids vibe-ace-cut.opus 7
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, 101, 101, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, 101, 101, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, 101, 101, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, 101, 101, 0.400, 1.224
+[exit 0]
+$ olaf store --with-ids hungarian-dance.flac 0
+[exit 0]
+$ olaf store --with-ids hungarian-dance.flac abc
+[exit 0]

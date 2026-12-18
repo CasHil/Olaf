@@ -1,0 +1,31 @@
+$ olaf store .
+[exit 1]
+$ olaf stats --files
+        ID  Duration    Fingerprints    FP/s  Path
+2054313420  0:00:05.3            23    4.31  /WORK/cwd/solo-trumpet.ogg
+2343541452  0:00:08.0           206   25.78  /WORK/cwd/vibe-ace.mp3
+2593350605  0:00:20.0           523   26.15  /WORK/cwd/drese-midi.ogg
+3601056326  0:00:20.0           615   30.75  /WORK/cwd/vibe-ace.ogg
+3914107360  0:00:20.0           541   27.07  /WORK/cwd/hungarian-dance.ogg
+
+Olaf database
+  Location             /WORK/home/custom-db/
+  Recordings           5
+  Audio duration       0:01:13.3
+  Fingerprints         1,908
+  Fingerprints/second  26.03
+  Database size        212.00 KiB
+  Storage per hour     10.17 MiB
+[exit 0]
+$ olaf dedup --skip-store .
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,6 ,/WORK/cwd/drese-midi.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+2 ,6 ,/WORK/cwd/hungarian-dance.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+4 ,6 ,/WORK/cwd/solo-trumpet.ogg, 0.000, 0 ,0.000 ,0.000, , 0, 0.000, 0.000
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+5 ,6 ,/WORK/cwd/vibe-ace.mp3, 0.000, 185 ,0.096 ,7.280, /WORK/cwd/vibe-ace.ogg, 3601056326, 0.096, 7.280
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+6 ,6 ,/WORK/cwd/vibe-ace.ogg, 0.000, 186 ,0.096 ,7.280, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.096, 7.280
+[exit 1]

@@ -77,6 +77,35 @@ jobs:
           make mem
           rust/bench/esp32_check.sh
 
+  # The desktop CLI (`olaf`), with FFmpeg's audio decoders built from
+  # upstream's vendored source, replayed against the cases recorded from
+  # upstream's Zig build (rust/cli-cases).
+  cli:
+    # As for the embedded job: where the comparison was established.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/cli
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: FFmpeg source (submodule)
+        working-directory: .
+        run: git submodule update --init --depth 1 targets/cli/vendored/ffmpeg/upstream
+      - run: rustup toolchain install  # the version pinned in rust-toolchain.toml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/cli
+      - name: Format the Rust files this change touches
+        run: |
+          base=${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+          git diff --relative --name-only --diff-filter=d "$base...HEAD" -- '*.rs' | xargs -r rustfmt --check --edition 2021
+      - name: Clippy (default lints fail)
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests, including the cases recorded from upstream's CLI
+        run: cargo test --locked
+
   esp32c3-firmware:
     runs-on: ubuntu-latest
     defaults:
@@ -130,6 +159,11 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: rust/olaf/Cargo.toml
+      - name: The same policy for the desktop CLI
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          # rust/cli/deny.toml is a link to rust/olaf/deny.toml.
+          manifest-path: rust/cli/Cargo.toml
       - name: The same policy for libolaf.so in Rust
         uses: EmbarkStudios/cargo-deny-action@v2
         with:

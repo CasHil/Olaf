@@ -1,0 +1,25 @@
+$ olaf store vibe-ace.mp3 hungarian-dance.flac
+[exit 0]
+$ olaf has vibe-ace-cut.opus drese-midi.ogg
+{"query_path":"/WORK/cwd/vibe-ace-cut.opus","match":true,"match_count":55,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":2343541452,"query_offset":0.000,"reference_start":4.120,"reference_stop":7.280,"tags":{"title":"Vibe Ace","artist":"Kevin MacLeod","encoder":"Lavf60.16.100"}}}
+{"query_path":"/WORK/cwd/drese-midi.ogg","match":false,"match_count":0,"threshold":20,"fragments_matched":0,"fragments_total":1,"reference":null}
+[exit 0]
+$ olaf has --format text vibe-ace-cut.opus drese-midi.ogg
+/WORK/cwd/vibe-ace-cut.opus: match /WORK/cwd/vibe-ace.mp3 (match_count 55, 1/1 fragments)
+/WORK/cwd/drese-midi.ogg: no match (best match_count 0 < 20)
+[exit 0]
+$ olaf has --threshold 300 vibe-ace-cut.opus
+{"query_path":"/WORK/cwd/vibe-ace-cut.opus","match":false,"match_count":55,"threshold":300,"fragments_matched":0,"fragments_total":1,"reference":null}
+[exit 0]
+$ olaf has --threshold 0 --format text hungarian-dance-24.wav
+'--threshold' expects a positive match count, got '0'
+[exit 2]
+$ olaf has --threads 2 vibe-ace.mp3 hungarian-dance.flac solo-trumpet.m4a
+{"query_path":"/WORK/cwd/hungarian-dance.flac","match":true,"match_count":193,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/hungarian-dance.flac","match_identifier":2886553029,"query_offset":0.000,"reference_start":0.088,"reference_stop":3.712,"tags":{"title":"Hungarian Dance No. 5","encoder":"Lavf60.16.100"}}}
+{"query_path":"/WORK/cwd/solo-trumpet.m4a","match":false,"match_count":0,"threshold":20,"fragments_matched":0,"fragments_total":1,"reference":null}
+{"query_path":"/WORK/cwd/vibe-ace.mp3","match":true,"match_count":206,"threshold":20,"fragments_matched":1,"fragments_total":1,"reference":{"path":"/WORK/cwd/vibe-ace.mp3","match_identifier":2343541452,"query_offset":0.000,"reference_start":0.096,"reference_stop":7.280,"tags":{"title":"Vibe Ace","artist":"Kevin MacLeod","encoder":"Lavf60.16.100"}}}
+[exit 0]
+$ olaf has not-audio.mp3
+[exit 1]
+$ olaf has hungarian-dance-24.wav
+[exit 1]

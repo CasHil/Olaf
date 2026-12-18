@@ -1,0 +1,6 @@
+$ olaf stats
+[exit 1]
+$ olaf store drese-midi.ogg
+[exit 1]
+$ olaf help
+[exit 1]

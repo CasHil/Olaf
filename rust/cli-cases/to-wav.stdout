@@ -1,0 +1,20 @@
+$ olaf to_wav vibe-ace.mp3 hungarian-dance.flac drese-midi.wav solo-trumpet.m4a vibe-ace-cut.opus hungarian-dance-24.wav drese-midi.ogg
+1/5,/WORK/cwd/vibe-ace,/WORK/cwd/vibe-ace.wav
+2/5,/WORK/cwd/hungarian-dance,/WORK/cwd/hungarian-dance.wav
+3/5,/WORK/cwd/solo-trumpet,/WORK/cwd/solo-trumpet.wav
+4/5,/WORK/cwd/vibe-ace-cut,/WORK/cwd/vibe-ace-cut.wav
+5/5,/WORK/cwd/drese-midi,/WORK/cwd/drese-midi.wav,SKIPPED: output exists (use -f to re-convert)
+WAV conversion completed with 2 error(s)
+[exit 1]
+$ olaf to_raw vibe-ace.mp3 hungarian-dance-24.wav
+1/2,/WORK/cwd/vibe-ace.mp3,olaf_audio_vibe-ace.raw
+2/2,/WORK/cwd/hungarian-dance-24.wav,olaf_audio_hungarian-dance-24.raw
+[exit 0]
+$ olaf to_wav vibe-ace.mp3
+1/1,/WORK/cwd/vibe-ace,/WORK/cwd/vibe-ace.wav,SKIPPED: output exists (use -f to re-convert)
+[exit 0]
+$ olaf to_wav -f vibe-ace.mp3
+1/1,/WORK/cwd/vibe-ace,/WORK/cwd/vibe-ace.wav
+[exit 0]
+$ olaf to_raw not-audio.mp3 empty.wav missing.ogg
+[exit 1]

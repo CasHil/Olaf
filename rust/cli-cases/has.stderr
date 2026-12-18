@@ -1,0 +1,7 @@
+1/2 Stored 206 fp's from 8.0s (26 fp/s) in [..]
+2/2 Stored 187 fp's from 4.0s (47 fp/s) in [..]
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
+error(olaf_cli): File is not an audio file: /WORK/cwd/hungarian-dance-24.wav
+error: NotAudioFile

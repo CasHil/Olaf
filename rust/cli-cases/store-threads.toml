@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["sort", "store", "--threads", "4", ".", "--", "sort", "query", "--threads", "3", "vibe-ace-cut.opus", "drese-midi.ogg", "hungarian-dance-24.wav"]
+fs.sandbox = true

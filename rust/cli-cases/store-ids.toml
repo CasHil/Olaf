@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["store", "--with-ids", "vibe-ace.mp3", "101", "drese-midi.ogg", "202", "--", "stats", "--files", "--", "query", "--with-ids", "vibe-ace-cut.opus", "7", "--", "store", "--with-ids", "hungarian-dance.flac", "0", "--", "store", "--with-ids", "hungarian-dance.flac", "abc"]
+fs.sandbox = true

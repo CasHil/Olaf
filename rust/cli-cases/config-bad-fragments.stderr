@@ -1,0 +1,2 @@
+error: config: 'fragment_overlap_in_seconds' = 3: must be smaller than fragment_duration_in_seconds
+error: config: 'fragment_overlap_in_seconds' = 3: must be smaller than fragment_duration_in_seconds

@@ -20,10 +20,14 @@
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
+/// Samples from a caller-owned decoder (see [`Reader::from_pcm`]).
+pub type PcmRead = Box<dyn FnMut(&mut [f32]) -> i32>;
+
 /// Reads little-endian `f32` samples from a file or standard input, one hop
 /// at a time.
 pub struct Reader {
     source: Box<dyn Read>,
+    pcm: Option<PcmRead>,
     hop: usize,
     bytes: Vec<u8>,
     total_samples_read: usize,
@@ -47,6 +51,7 @@ impl Reader {
         };
         Ok(Reader {
             source: input,
+            pcm: None,
             hop,
             bytes: vec![0; hop * 4],
             total_samples_read: 0,
@@ -55,9 +60,35 @@ impl Reader {
         })
     }
 
+    /// A reader that takes samples from `read` instead of a file
+    /// (`config->pcmRead`): it fills the slice it is given and returns how
+    /// many samples it wrote, 0 at the end and a negative value on failure.
+    #[must_use]
+    pub fn from_pcm(hop: usize, read: PcmRead) -> Reader {
+        Reader {
+            source: Box::new(io::empty()),
+            pcm: Some(read),
+            hop,
+            bytes: Vec::new(),
+            total_samples_read: 0,
+            failed: false,
+            end_of_file_reached: false,
+        }
+    }
+
     /// Reads up to one hop of fresh samples into `samples` and returns how many
     /// complete samples were read, like `fread` with a 4-byte item size.
     pub fn read_samples(&mut self, samples: &mut [f32]) -> usize {
+        if let Some(read) = self.pcm.as_mut() {
+            let n = usize::try_from(read(&mut samples[..self.hop]))
+                .ok()
+                .filter(|&n| n <= self.hop);
+            self.failed = n.is_none();
+            self.end_of_file_reached = n.is_none_or(|n| n < self.hop);
+            let n = n.unwrap_or(0);
+            self.total_samples_read += n;
+            return n;
+        }
         let want = self.hop * 4;
         let mut got = 0;
         while got < want {
@@ -100,5 +131,46 @@ impl Drop for Reader {
         if !self.end_of_file_reached {
             crate::ceprintln!("Warning: not reached end of file");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[allow(clippy::float_cmp, reason = "exact expected values")]
+    fn samples_from_a_callback() {
+        let mut chunks = vec![-1, 9, 0, 2, 4].into_iter();
+        let mut reader = Reader::from_pcm(
+            4,
+            Box::new(move |out: &mut [f32]| {
+                assert_eq!(out.len(), 4);
+                let n = chunks.next_back().unwrap();
+                for (i, s) in out
+                    .iter_mut()
+                    .take(usize::try_from(n).unwrap_or(0))
+                    .enumerate()
+                {
+                    *s = f32::from(u8::try_from(i).unwrap());
+                }
+                n
+            }),
+        );
+        let mut samples = [7.0f32; 6];
+        assert_eq!(reader.read_samples(&mut samples), 4);
+        assert_eq!(samples, [0.0, 1.0, 2.0, 3.0, 7.0, 7.0]);
+        assert!(!reader.failed && !reader.end_of_file_reached);
+        assert_eq!(reader.read_samples(&mut samples), 2);
+        assert!(!reader.failed && reader.end_of_file_reached);
+        assert_eq!(reader.read_samples(&mut samples), 0);
+        assert!(!reader.failed && reader.end_of_file_reached);
+        assert_eq!(reader.total_samples_read(), 6);
+        // More than asked for, or a negative count, is a failure.
+        assert_eq!(reader.read_samples(&mut samples), 0);
+        assert!(reader.failed && reader.end_of_file_reached);
+        assert_eq!(reader.read_samples(&mut samples), 0);
+        assert!(reader.failed);
+        assert_eq!(reader.total_samples_read(), 6);
     }
 }

@@ -1,0 +1,30 @@
+$ olaf store vibe-ace.mp3 drese-midi.ogg
+[exit 0]
+$ olaf query vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 90 ,0.120 ,3.432, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.120, 7.432
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 35 ,0.672 ,5.664, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.968, 5.960
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 32 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 14 ,3.768 ,5.264, /WORK/cwd/vibe-ace.mp3, 2343541452, 0.384, 1.880
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,0.896 ,4.360, /WORK/cwd/vibe-ace.mp3, 2343541452, 3.056, 6.520
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,1.928 ,2.504, /WORK/cwd/vibe-ace.mp3, 2343541452, 4.320, 4.896
+[exit 0]
+$ olaf stats --verbose
+        ID  Duration    Fingerprints    FP/s  Path
+2343541452  0:00:08.0           254   31.79  /WORK/cwd/vibe-ace.mp3
+2593350605  0:00:20.0           723   36.15  /WORK/cwd/drese-midi.ogg
+
+Olaf database
+  Location             /WORK/home/.olaf/db/
+  Recordings           2
+  Audio duration       0:00:28.0
+  Fingerprints         977
+  Fingerprints/second  34.91
+  Database size        92.00 KiB
+  Storage per hour     11.56 MiB
+
+LMDB
+  Page size            4,096 bytes
+  B-tree depth         2
+  Index entries        925
+[exit 0]

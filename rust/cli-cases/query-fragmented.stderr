@@ -1,0 +1,8 @@
+1/2 Stored 615 fp's from 20.0s (31 fp/s) in [..]
+2/2 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+Matched 298 fp's from 6.0s (50 fp/s) in [..]
+Matched 873 fp's from 20.0s (44 fp/s) in [..]
+1/2 Stored 615 fp's from 20.0s (31 fp/s) in [..]
+2/2 Stored 523 fp's from 20.0s (26 fp/s) in [..]
+error(olaf_cli): File is not an audio file: /WORK/cwd/vibe-ace-cut.opus
+error: NotAudioFile

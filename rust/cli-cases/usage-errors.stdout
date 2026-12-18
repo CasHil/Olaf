@@ -1,0 +1,65 @@
+$ olaf store
+This command needs audio files, none are found.
+olaf store [--stdin-format f32le] [-f] [--threads n] [--format <human|csv|json>]
+           [audio_file...] | --with-ids [[audio_file audio_identifier] ...]
+[exit 2]
+$ olaf query --bogus
+Unknown option '--bogus' for 'olaf query'.
+olaf query [--stdin-format f32le] [--fragmented] [--threads n]
+           [--format <csv|json>] [audio_file...] | --with-ids
+           [[audio_file audio_identifier]...]
+[exit 2]
+$ olaf query --threads
+Expected a numeric argument for '--threads': 'olaf cache files --threads 8'
+[exit 2]
+$ olaf query --threads x a.ogg
+'--threads' expects a positive integer, got 'x'
+[exit 2]
+$ olaf query --threads 0 drese-midi.ogg
+'--threads' expects a positive integer, got '0'
+[exit 2]
+$ olaf query --threads 99999999999999999999 drese-midi.ogg
+'--threads' expects a positive integer, got '99999999999999999999'
+[exit 2]
+$ olaf store --format xml drese-midi.ogg
+Unknown --format value 'xml', expected 'csv', 'json', 'human' or 'text'.
+[exit 2]
+$ olaf query --format human drese-midi.ogg
+query output has no human format; use --format csv or json.
+[exit 2]
+$ olaf has --format csv drese-midi.ogg
+'has' prints json or text; use --format json or --format text.
+[exit 2]
+$ olaf has --threshold -1 drese-midi.ogg
+'--threshold' expects a positive match count, got '-1'
+[exit 2]
+$ olaf stats --limit x
+'--limit' expects a positive recording count.
+[exit 2]
+$ olaf stats --limit
+'--limit' expects a positive recording count.
+[exit 2]
+$ olaf store --with-ids drese-midi.ogg
+--with-ids expects pairs: audio_file audio_identifier ('drese-midi.ogg' has no identifier)
+[exit 2]
+$ olaf store -
+Use --with-ids - <identifier> for stdin
+[exit 2]
+$ olaf store --with-ids -
+Use --with-ids - <identifier> for stdin
+[exit 2]
+$ olaf query drese-midi.ogg -
+stdin must be the only input to query, print, store or cache
+[exit 2]
+$ olaf stats --stdin-format f32le
+[exit 2]
+$ olaf query --stdin-format s16le -
+Expected --stdin-format f32le
+[exit 2]
+$ olaf clear --bogus
+Unknown option '--bogus' for 'olaf clear'.
+olaf clear [-f]
+[exit 2]
+$ olaf stats extra.ogg
+'olaf stats' takes no audio files (got 'extra.ogg').
+[exit 2]

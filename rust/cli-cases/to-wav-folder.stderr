@@ -1,0 +1,9 @@
+/WORK/cwd/empty.wav: Invalid data found when processing input
+/WORK/cwd/not-audio.mp3: Invalid data found when processing input
+[mp3 @ 0x[..]] Failed to find two consecutive MPEG audio frames.
+error: /WORK/cwd/drese-midi.wav: output olaf_audio_drese-midi.raw is already produced by /WORK/cwd/drese-midi.ogg in this run, skipping
+error: /WORK/cwd/hungarian-dance.ogg: output olaf_audio_hungarian-dance.raw is already produced by /WORK/cwd/hungarian-dance.flac in this run, skipping
+error: /WORK/cwd/solo-trumpet.ogg: output olaf_audio_solo-trumpet.raw is already produced by /WORK/cwd/solo-trumpet.m4a in this run, skipping
+error: /WORK/cwd/vibe-ace.ogg: output olaf_audio_vibe-ace.raw is already produced by /WORK/cwd/vibe-ace.mp3 in this run, skipping
+error: Failed to process /WORK/cwd/empty.wav: error.AudioOpenFailed
+error: Failed to process /WORK/cwd/not-audio.mp3: error.AudioOpenFailed
