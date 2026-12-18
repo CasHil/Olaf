@@ -420,8 +420,13 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 /// is not available.
 #[cfg(unix)]
 pub fn random_bytes(out: &mut [u8]) -> bool {
+    // In every libc this runs on (glibc, musl, macOS and the BSDs), though
+    // the libc crate leaves it out for musl.
+    extern "C" {
+        fn getentropy(buf: *mut core::ffi::c_void, len: usize) -> core::ffi::c_int;
+    }
     // SAFETY: out is a valid buffer of its length (at most 256 bytes).
-    out.len() <= 256 && unsafe { libc::getentropy(out.as_mut_ptr().cast(), out.len()) } == 0
+    out.len() <= 256 && unsafe { getentropy(out.as_mut_ptr().cast(), out.len()) } == 0
 }
 
 /// Fills `out` from the operating system's random source; false when it
