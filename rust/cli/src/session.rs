@@ -643,14 +643,9 @@ pub fn store_cached_files(entries: &[CachedFile<'_>], cfg: &Config) -> Result<Ve
 }
 
 /// Metadata of a stored recording.
-#[expect(
-    dead_code,
-    reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-)]
 #[derive(Clone, Debug)]
 pub struct ResourceMeta {
     pub duration: f32,
-    pub fingerprints: i64,
     pub path: Vec<u8>,
 }
 
@@ -679,17 +674,12 @@ impl ReadDb {
         self.db.has_meta_data(name_to_id(identifier))
     }
 
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
     pub fn meta(&mut self, id: u32) -> Option<ResourceMeta> {
         if !self.db.has_meta_data(id) {
             return None;
         }
         self.db.find_meta_data(id).map(|m| ResourceMeta {
             duration: m.duration,
-            fingerprints: m.fingerprints,
             path: m.path,
         })
     }
@@ -795,10 +785,6 @@ pub fn stats(cfg: &Config) -> Result<olaf::db::Stats> {
 }
 
 /// Metadata for `id`; `None` when unknown or there is no database.
-#[expect(
-    dead_code,
-    reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-)]
 pub fn lookup_meta(cfg: &Config, id: u32) -> Result<Option<ResourceMeta>> {
     let Some(mut db) = ReadDb::open(cfg)? else {
         return Ok(None);

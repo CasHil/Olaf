@@ -176,17 +176,6 @@ impl Stream {
         Ok(Some(start as f32))
     }
 
-    /// Fills `out` with samples: the count, 0 at the end, negative on error.
-    #[expect(
-        dead_code,
-        reason = "used by the REST server and browser UI (PARITY.md phase 7)"
-    )]
-    pub fn read(&mut self, out: &mut [f32]) -> i32 {
-        let count = c_int::try_from(out.len()).unwrap_or(c_int::MAX);
-        // SAFETY: out has room for count samples.
-        unsafe { audio_read(self.decoder.cast(), out.as_mut_ptr(), count) }
-    }
-
     /// A sample source for the core's reader that reads from this stream.
     /// The stream must outlive the reader.
     pub fn pcm(&mut self) -> olaf::reader::PcmRead {

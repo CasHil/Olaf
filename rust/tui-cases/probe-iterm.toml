@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["env=TERM_PROGRAM=iTerm.app", "env=TERM_FEATURES=T3Sx", "answer=2027,iterm", "file=⌚ watch.mp3", "q"]
+fs.sandbox = true

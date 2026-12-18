@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["size=12x4", "j", "j", "q"]
+fs.sandbox = true

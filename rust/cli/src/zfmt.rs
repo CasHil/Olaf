@@ -48,8 +48,19 @@ pub fn fixed(v: f64, precision: usize) -> String {
     if !v.is_finite() {
         return shortest(v);
     }
-    // Shortest digits and decimal exponent: v = 0.d1d2d3... * 10^exp.
-    let sci = format!("{:e}", v.abs());
+    fixed_from(&format!("{:e}", v.abs()), v.is_sign_negative(), precision)
+}
+
+/// `{d:.N}` of an `f32`: its own shortest digits, rounded half up.
+pub fn fixed32(v: f32, precision: usize) -> String {
+    if !v.is_finite() {
+        return shortest32(v);
+    }
+    fixed_from(&format!("{:e}", v.abs()), v.is_sign_negative(), precision)
+}
+
+/// `sci` is the shortest scientific form of the magnitude ("1.25e3").
+fn fixed_from(sci: &str, negative: bool, precision: usize) -> String {
     let (mantissa, exp) = sci.split_once('e').expect("exponent");
     let exp: i32 = exp.parse().expect("exponent digits");
     let mut digits: Vec<u8> = mantissa
@@ -96,7 +107,7 @@ pub fn fixed(v: f64, precision: usize) -> String {
         }
     }
     let mut out = String::new();
-    if v.is_sign_negative() {
+    if negative {
         out.push('-');
     }
     let digit = |i: i32| -> char {

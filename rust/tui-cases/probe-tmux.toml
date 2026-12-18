@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["env=TMUX=/tmp/x", "answer=2027,da1", "file=⌚ watch.mp3", "q"]
+fs.sandbox = true

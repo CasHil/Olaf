@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["env=KITTY_WINDOW_ID=1", "answer=cpr,kitty,da1", "file=⌚ watch.mp3", "q"]
+fs.sandbox = true

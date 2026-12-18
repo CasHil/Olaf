@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["j", "j", "j", "s", "m", "f", "j", "j", "j", "j", "m", "s", "j", "j", "j", "j", "j", "j", "s", "m", "Q"]
+fs.sandbox = true

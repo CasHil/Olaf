@@ -1,0 +1,3 @@
+bin.name = "olaf"
+args = ["many=40", "\\e[B", "\\r", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "j", "k", "k", "\\x7f", "q"]
+fs.sandbox = true
