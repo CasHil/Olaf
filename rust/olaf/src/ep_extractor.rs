@@ -65,9 +65,13 @@ impl EpExtractor {
         &self.latest
     }
 
-    /// Processes one power (or amplitude) spectrum at hop `frame`.
-    pub fn extract_power(&mut self, power: &[f32; BINS], frame: i32) {
+    /// Loads the next power (or amplitude) spectrum for [`Self::extract`].
+    pub fn set_input(&mut self, power: &[f32; BINS]) {
         self.latest = *power;
+    }
+
+    /// Processes the spectrum loaded with [`Self::set_input`] at hop `frame`.
+    pub fn extract(&mut self, frame: i32) {
         let rows = self.rows;
         let max_bin = self.max_bin;
         {

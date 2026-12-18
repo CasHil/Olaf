@@ -232,6 +232,46 @@ pub struct Db {
     readonly: bool,
     warning_given: bool,
     path: String,
+    /// False for read views, which share another handle's environment.
+    owns_env: bool,
+}
+
+/// An index environment that worker threads can open read views on.
+#[derive(Clone, Copy)]
+pub struct SharedEnv {
+    env: *mut MDB_env,
+    dbi_fps: MDB_dbi,
+    dbi_resource_map: MDB_dbi,
+}
+
+// SAFETY: an LMDB environment handle may be used from any thread, and the
+// environment is opened with MDB_NOTLS, so each thread can hold its own read
+// transaction. The owning `Db` outlives every view (scoped threads).
+unsafe impl Send for SharedEnv {}
+unsafe impl Sync for SharedEnv {}
+
+impl SharedEnv {
+    /// A read-only handle with its own read transaction on the shared
+    /// environment. Dropping it ends the transaction but keeps the
+    /// environment open.
+    pub fn read_view(&self) -> Db {
+        let mut txn = ptr::null_mut();
+        // SAFETY: env is open for the lifetime of the owning Db.
+        let status = unsafe { mdb_txn_begin(self.env, ptr::null_mut(), MDB_RDONLY, &mut txn) };
+        if status != 0 {
+            fail(status, "mdb_txn_begin", None);
+        }
+        Db {
+            env: self.env,
+            txn,
+            dbi_fps: self.dbi_fps,
+            dbi_resource_map: self.dbi_resource_map,
+            readonly: true,
+            warning_given: false,
+            path: String::new(),
+            owns_env: false,
+        }
+    }
 }
 
 fn os_error(e: &std::io::Error) -> c_int {
@@ -260,6 +300,7 @@ impl Db {
             readonly,
             warning_given: false,
             path,
+            owns_env: true,
         };
         let status = db.open(readonly);
         if status != 0 {
@@ -446,7 +487,7 @@ impl Db {
                 if index >= results.len() {
                     if !self.warning_given {
                         self.warning_given = true;
-                        eprintln!("Warning: Results full, expected less than {} hash collisions, configure config->maxDBCollisions to a higher number for larger indexex ", results.len());
+                        crate::ceprintln!("Warning: Results full, expected less than {} hash collisions, configure config->maxDBCollisions to a higher number for larger indexex ", results.len());
                     }
                     break;
                 }
@@ -577,6 +618,17 @@ impl Db {
     }
 
     /// Commits (or, read-only, ends) the transaction and closes the index.
+    /// The environment, for read views on other threads (see
+    /// [`SharedEnv::read_view`]). Only for read-only handles.
+    pub fn share(&self) -> SharedEnv {
+        assert!(self.readonly && self.owns_env);
+        SharedEnv {
+            env: self.env,
+            dbi_fps: self.dbi_fps,
+            dbi_resource_map: self.dbi_resource_map,
+        }
+    }
+
     pub fn destroy(self) {
         self.finish(true)
     }
@@ -615,7 +667,7 @@ impl Drop for Db {
             if !self.txn.is_null() {
                 mdb_txn_abort(self.txn);
             }
-            if !self.env.is_null() {
+            if !self.env.is_null() && self.owns_env {
                 mdb_env_close(self.env);
             }
         }

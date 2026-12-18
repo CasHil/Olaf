@@ -3,14 +3,15 @@
 //!
 //! ```text
 //! olaf_rs store [--threads N] audio.raw name [audio.raw name]...
-//! olaf_rs query audio.raw name [audio.raw name]...   (or raw audio on stdin)
+//! olaf_rs query [--threads N] audio.raw name [audio.raw name]...   (or raw audio on stdin)
 //! olaf_rs print audio.raw name | delete audio.raw name
 //! olaf_rs stats | has name... | name_to_id name | store_cached cache.csv...
 //! ```
 //!
-//! `store` is the one addition to the C interface: it fingerprints several
-//! recordings in parallel, on all cores unless `--threads N` says otherwise.
-//! Messages and the index come out the same as with one thread.
+//! The one addition to the C interface: `store`, `query` and `print` process
+//! several recordings in parallel, on all cores unless `--threads N` (right
+//! after the command) says otherwise. Output and the index come out the same
+//! as with one thread.
 
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStrExt;
@@ -20,7 +21,7 @@ use olaf::config::Config;
 use olaf::cprint;
 use olaf::db::{identifier_id, Db};
 use olaf::out;
-use olaf::processor::{extract_for_store, process, Mode, Runner};
+use olaf::processor::{extract_for_store, process, Extracted, Mode, Runner};
 use olaf::writers;
 
 fn print_help(message: &str) -> ! {
@@ -73,10 +74,12 @@ fn store_cached(args: &[OsString]) -> ! {
     out::exit(0)
 }
 
-/// Removes a leading `--threads N` after `store` and returns N. Defaults to
+/// Removes a leading `--threads N` after `store`, `query` or `print` and
+/// returns N. Defaults to
 /// the number of available cores.
 fn take_threads(args: &mut Vec<OsString>) -> usize {
-    if args.len() >= 4 && args[1].as_bytes() == b"store" && args[2].as_bytes() == b"--threads" {
+    let parallel_command = matches!(args.get(1).map(|a| a.as_bytes()), Some(b"store" | b"query" | b"print"));
+    if args.len() >= 4 && parallel_command && args[2].as_bytes() == b"--threads" {
         let n = args[3].to_str().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0);
         let Some(n) = n else {
             eprintln!("Error: --threads needs a positive number");
@@ -88,27 +91,62 @@ fn take_threads(args: &mut Vec<OsString>) -> usize {
     std::thread::available_parallelism().map_or(1, |n| n.get())
 }
 
-/// Store mode with fingerprinting spread over `threads` workers. The main
-/// thread owns the index and writes each recording in argument order, so the
-/// index, the messages and the error handling match the sequential loop.
-fn store_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: usize) -> ! {
+/// The outcome of one recording, computed on a worker thread.
+enum Outcome {
+    /// The audio could not be opened.
+    OpenFailed(std::io::Error),
+    /// Reading the audio failed half way.
+    ReadFailed,
+    /// Store mode: postings to write on the main thread.
+    Store(Extracted),
+    /// Print and query mode: everything is in the captured output.
+    Done,
+}
+
+/// Processes `jobs` on `threads` workers. The main thread writes each
+/// recording's output (and, for `store`, its index entries) in argument
+/// order, so stdout, stderr, the index and the error handling are the same
+/// as one recording after the other. Only reported CPU times differ.
+fn run_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: usize) -> ! {
     use std::collections::BTreeMap;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc;
 
+    let mode = runner.mode;
     let config = runner.config.clone();
+    let shared = (mode == Mode::Query).then(|| runner.db.as_ref().expect("query mode opens the index").share()); // INFALLIBLE: Runner::new
     let next_job = AtomicUsize::new(0);
     let (tx, rx) = mpsc::channel();
+
+    let work = |raw: &str, orig: &[u8]| -> Outcome {
+        if mode == Mode::Store {
+            return match extract_for_store(&config, raw, orig) {
+                Err(e) => Outcome::OpenFailed(e),
+                Ok(Err(())) => Outcome::ReadFailed,
+                Ok(Ok(extracted)) => Outcome::Store(extracted),
+            };
+        }
+        let mut local = Runner {
+            config: config.clone(),
+            mode,
+            db: shared.as_ref().map(|s| s.read_view()),
+        };
+        match process(&mut local, Some(raw), orig) {
+            Err(e) => Outcome::OpenFailed(e),
+            Ok(Err(())) => Outcome::ReadFailed,
+            Ok(Ok(_)) => Outcome::Done,
+        }
+    };
+
     std::thread::scope(|scope| {
         for _ in 0..threads.min(jobs.len()) {
-            let tx = tx.clone();
-            let (config, next_job) = (&config, &next_job);
+            let (tx, next_job, work) = (tx.clone(), &next_job, &work);
             scope.spawn(move || loop {
                 let i = next_job.fetch_add(1, Ordering::Relaxed);
                 let Some(&(raw, orig)) = jobs.get(i) else { break };
-                let raw = raw.expect("store reads files, not stdin"); // INFALLIBLE: stdin is query only
-                let (result, messages) = out::capture_stderr(|| extract_for_store(config, raw, orig));
-                if tx.send((i, result, messages)).is_err() {
+                let raw = raw.expect("parallel jobs read files, not stdin"); // INFALLIBLE: stdin is a single job
+                let (outcome, output) = out::capture(|| work(raw, orig));
+                if tx.send((i, outcome, output)).is_err() {
                     break;
                 }
             });
@@ -116,33 +154,49 @@ fn store_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: u
         drop(tx);
 
         let mut pending = BTreeMap::new();
+        // The index handle warns about full results once per process.
+        let mut warned = false;
         for i in 0..jobs.len() {
-            let (result, messages) = loop {
+            let (outcome, mut output) = loop {
                 if let Some(done) = pending.remove(&i) {
                     break done;
                 }
-                let (j, result, messages) = rx.recv().expect("a worker owns every job"); // INFALLIBLE: workers send each job they take
-                pending.insert(j, (result, messages));
+                let (j, outcome, output) = rx.recv().expect("a worker owns every job"); // INFALLIBLE: workers send each job they take
+                pending.insert(j, (outcome, output));
             };
-            eprint!("{messages}");
-            match result {
-                Err(e) => {
+            if output.stderr.contains(RESULTS_FULL) {
+                if warned {
+                    output.stderr = output
+                        .stderr
+                        .lines()
+                        .filter(|l| !l.starts_with(RESULTS_FULL))
+                        .map(|l| format!("{l}\n"))
+                        .collect();
+                }
+                warned = true;
+            }
+            output.emit();
+            match outcome {
+                Outcome::OpenFailed(e) => {
                     perror("Olaf stream processor", &e);
                     runner.destroy();
                     out::exit(1);
                 }
-                Ok(Err(())) => {
+                Outcome::ReadFailed => {
                     eprintln!("Error reading FFT features");
                     runner.abort();
                     out::exit(1);
                 }
-                Ok(Ok(extracted)) => extracted.store(&mut runner),
+                Outcome::Store(extracted) => extracted.store(&mut runner),
+                Outcome::Done => {}
             }
         }
         runner.destroy();
         out::exit(0)
     })
 }
+
+const RESULTS_FULL: &str = "Warning: Results full,";
 
 fn main() {
     let mut args: Vec<OsString> = std::env::args_os().collect();
@@ -205,8 +259,8 @@ fn main() {
         }
     }
 
-    if mode == Mode::Store && threads > 1 && jobs.len() > 1 {
-        store_parallel(runner, &jobs, threads);
+    if mode != Mode::Delete && !from_stdin && threads > 1 && jobs.len() > 1 {
+        run_parallel(runner, &jobs, threads);
     }
     for (raw, orig) in jobs {
         match process(&mut runner, raw, orig) {

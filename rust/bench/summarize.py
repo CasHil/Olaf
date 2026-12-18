@@ -7,10 +7,12 @@ res = pathlib.Path(sys.argv[1])
 env = dict(l.split("=", 1) for l in (res / "env.txt").read_text().splitlines() if "=" in l)
 
 WORKLOADS = [
-    ("print", "Extract fingerprints of every track, no index (`print`, 1 process)"),
+    ("print", "Extract fingerprints of every track, no index (`print`, 1 process; Rust with `--threads 1`)"),
+    ("print-parallel", "Same, with Rust on all cores (its default); C has no parallel mode"),
     ("store", "Build a fresh index of every track (`store`, 1 process; Rust with `--threads 1`)"),
     ("store-parallel", "Same, with Rust fingerprinting files on all cores (its default); C has no parallel mode"),
-    ("query-batch", "Query 16 excerpts of 20 s against the index (`query`, 1 process)"),
+    ("query-batch", "Query 16 excerpts of 20 s against the index (`query`, 1 process; Rust with `--threads 1`)"),
+    ("query-batch-parallel", "Same, with Rust on all cores (its default)"),
     ("query-single", "Query one 20 s excerpt (`query`, startup + LMDB open dominate)"),
     ("stats", "Index statistics (`stats`, startup + LMDB scan)"),
 ]
@@ -42,6 +44,7 @@ out = [
     "",
     f"Corpus: {env['corpus_tracks']} tracks, {secs // 60} min {secs % 60} s of audio "
     "(librosa/data examples, 16 kHz mono f32).",
+    f"Rust binary: {env.get('rust_build', 'default release build')}.",
     f"Machine: {env['cpu']}, {env.get('cores', '?')} cores. {env['cc']}. {env['rustc']}.",
     "",
     "Wall time in ms, mean ± standard deviation. Ratio is Rust / C: below 1 means Rust is faster.",

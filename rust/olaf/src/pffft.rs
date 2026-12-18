@@ -593,23 +593,25 @@ fn real_finalize(ncvec: usize, input: &[V4], out: &mut [V4], e: &[V4]) {
 /// `[0 0 1 2 3 ...] -> [0 N-1 ... 2 1]`: writes `2 * count` vectors ending
 /// just before `end`.
 fn reversed_copy(count: usize, input: &[V4], stride: usize, out: &mut [V4], end: usize) {
+    assert!(count >= 1 && (count - 1) * stride + 1 < input.len());
+    assert!(end >= 2 * count && end <= out.len());
     let mut o = end;
     let mut p = 0;
-    let (g0, mut g1) = V4::interleave2(input[p], input[p + 1]);
+    let (g0, mut g1) = V4::interleave2(rd!(input, p), rd!(input, p + 1));
     p += stride;
     o -= 1;
-    out[o] = V4::swap_hl(g0, g1);
+    wr!(out, o, V4::swap_hl(g0, g1));
     for _ in 1..count {
-        let (h0, h1) = V4::interleave2(input[p], input[p + 1]);
+        let (h0, h1) = V4::interleave2(rd!(input, p), rd!(input, p + 1));
         p += stride;
         o -= 1;
-        out[o] = V4::swap_hl(g1, h0);
+        wr!(out, o, V4::swap_hl(g1, h0));
         o -= 1;
-        out[o] = V4::swap_hl(h0, h1);
+        wr!(out, o, V4::swap_hl(h0, h1));
         g1 = h1;
     }
     o -= 1;
-    out[o] = V4::swap_hl(g1, g0);
+    wr!(out, o, V4::swap_hl(g1, g0));
 }
 
 fn zreorder_forward(n: usize, vin: &[V4], vout: &mut [V4], output: &mut [f32]) {
