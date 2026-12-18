@@ -1,0 +1,462 @@
+$ olaf rest serve --listen 18920 &
+[tls on 18925 -> 18920, server]
+[tls on 18926 -> 18920, server]
+[tls on 18927 -> 18920, untrusted]
+[tls on 18928 -> 18920, wronghost]
+$ olaf rest query https://127.0.0.1:18925 vibe-ace-cut.opus
+[exit 1]
+$ olaf rest store https://127.0.0.1:18925 drese-midi.ogg vibe-ace.mp3
+[exit 0]
+$ olaf rest query https://127.0.0.1:18925/ vibe-ace-cut.opus
+query_index, total_queries, query_path, query_offset, match_count, query_start, query_stop, path, match_identifier, reference_start, reference_stop
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 55 ,0.136 ,3.296, /WORK/cwd/vibe-ace.mp3, 22564694, 4.120, 7.280
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 27 ,0.088 ,3.232, /WORK/cwd/vibe-ace.mp3, 22564694, 4.096, 7.240
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 17 ,0.656 ,5.264, /WORK/cwd/vibe-ace.mp3, 22564694, 0.968, 5.576
+1 ,1 ,/WORK/cwd/vibe-ace-cut.opus, 0.000, 6 ,3.784 ,4.608, /WORK/cwd/vibe-ace.mp3, 22564694, 0.400, 1.224
+[exit 0]
+$ olaf rest query --format json https://localhost:18926 vibe-ace-cut.opus
+{
+  "query_index": 1,
+  "total_queries": 1,
+  "query_path": "/WORK/cwd/vibe-ace-cut.opus",
+  "query_offset": 0.000,
+  "query_fingerprints": 298,
+  "query_duration_seconds": 6.000,
+  "fingerprints_per_second": 49.667,
+  "search_time_seconds":[..],
+  "realtime_factor":[..],
+  "matches": [
+    {
+      "match_count": 55,
+      "query_start": 0.136,
+      "query_stop": 3.296,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 4.120,
+      "reference_stop": 7.280
+    },
+    {
+      "match_count": 27,
+      "query_start": 0.088,
+      "query_stop": 3.232,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 4.096,
+      "reference_stop": 7.240
+    },
+    {
+      "match_count": 17,
+      "query_start": 0.656,
+      "query_stop": 5.264,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.968,
+      "reference_stop": 5.576
+    },
+    {
+      "match_count": 6,
+      "query_start": 3.784,
+      "query_stop": 4.608,
+      "path": "/WORK/cwd/vibe-ace.mp3",
+      "match_identifier": 22564694,
+      "reference_start": 0.400,
+      "reference_stop": 1.224
+    }
+  ]
+}
+[exit 0]
+$ olaf rest has --format text https://127.0.0.1:18925 vibe-ace-cut.opus
+/WORK/cwd/vibe-ace-cut.opus: match /WORK/cwd/vibe-ace.mp3 (match_count 55, 1/1 fragments)
+[exit 0]
+$ olaf rest query https://127.0.0.1:18927 vibe-ace-cut.opus
+[exit 1]
+$ olaf rest query https://127.0.0.1:18928 vibe-ace-cut.opus
+[exit 1]
+$ olaf rest query https://127.0.0.1:18929 vibe-ace-cut.opus
+[exit 1]
+$ olaf rest serve-lb --listen 18930 &
+> GET /api/healthz
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 2,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "https://127.0.0.1:18925",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "https://localhost:18926",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "status": "ok",
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "status": "ok",
+    "endpoints_ok": 2,
+    "endpoints_total": 2
+  }
+}
+> POST /api/store?identifier=solo < solo-trumpet.m4a
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 1,
+  "endpoints_ok": 1,
+  "results": [
+    {
+      "endpoint": "https://localhost:18926",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "action": "store",
+        "file_index": 1,
+        "file_total": 1,
+        "audio_identifier": "solo",
+        "internal_id": 1547660463,
+        "fingerprints": 20,
+        "audio_seconds": 5.3,
+        "cpu_seconds":[..],
+        "fingerprints_per_second": 3.8,
+        "realtime_factor":[..],
+        "audio_seconds_exact": 5.333000,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "endpoint": "https://localhost:18926",
+    "action": "store",
+    "audio_identifier": "solo",
+    "internal_id": 1547660463
+  }
+}
+> POST /api/query < vibe-ace-cut.opus
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 2,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "https://127.0.0.1:18925",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 298,
+            "query_duration_seconds": 6.000,
+            "fingerprints_per_second": 49.667,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 55,
+                "query_start": 0.136,
+                "query_stop": 3.296,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 4.120,
+                "reference_stop": 7.280
+              },
+              {
+                "match_count": 27,
+                "query_start": 0.088,
+                "query_stop": 3.232,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 4.096,
+                "reference_stop": 7.240
+              },
+              {
+                "match_count": 17,
+                "query_start": 0.656,
+                "query_stop": 5.264,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 0.968,
+                "reference_stop": 5.576
+              },
+              {
+                "match_count": 6,
+                "query_start": 3.784,
+                "query_stop": 4.608,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 0.400,
+                "reference_stop": 1.224
+              }
+            ],
+            "query_duration_seconds_exact": 6.000000
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "https://localhost:18926",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "queries": [
+          {
+            "query_index": 1,
+            "total_queries": 1,
+            "query_path": "upload",
+            "query_offset": 0.000,
+            "query_fingerprints": 298,
+            "query_duration_seconds": 6.000,
+            "fingerprints_per_second": 49.667,
+            "search_time_seconds":[..],
+            "realtime_factor":[..],
+            "matches": [
+              {
+                "match_count": 55,
+                "query_start": 0.136,
+                "query_stop": 3.296,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 4.120,
+                "reference_stop": 7.280
+              },
+              {
+                "match_count": 27,
+                "query_start": 0.088,
+                "query_stop": 3.232,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 4.096,
+                "reference_stop": 7.240
+              },
+              {
+                "match_count": 17,
+                "query_start": 0.656,
+                "query_stop": 5.264,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 0.968,
+                "reference_stop": 5.576
+              },
+              {
+                "match_count": 6,
+                "query_start": 3.784,
+                "query_stop": 4.608,
+                "path": "/WORK/cwd/vibe-ace.mp3",
+                "match_identifier": 22564694,
+                "reference_start": 0.400,
+                "reference_stop": 1.224
+              }
+            ],
+            "query_duration_seconds_exact": 6.000000
+          }
+        ],
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "match_count": 8,
+    "matches": [
+      {
+        "endpoint": "https://127.0.0.1:18925",
+        "query_offset": 0.000,
+        "match_count": 55,
+        "query_start": 0.136,
+        "query_stop": 3.296,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 4.120,
+        "reference_stop": 7.280
+      },
+      {
+        "endpoint": "https://localhost:18926",
+        "query_offset": 0.000,
+        "match_count": 55,
+        "query_start": 0.136,
+        "query_stop": 3.296,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 4.120,
+        "reference_stop": 7.280
+      },
+      {
+        "endpoint": "https://127.0.0.1:18925",
+        "query_offset": 0.000,
+        "match_count": 27,
+        "query_start": 0.088,
+        "query_stop": 3.232,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 4.096,
+        "reference_stop": 7.240
+      },
+      {
+        "endpoint": "https://localhost:18926",
+        "query_offset": 0.000,
+        "match_count": 27,
+        "query_start": 0.088,
+        "query_stop": 3.232,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 4.096,
+        "reference_stop": 7.240
+      },
+      {
+        "endpoint": "https://127.0.0.1:18925",
+        "query_offset": 0.000,
+        "match_count": 17,
+        "query_start": 0.656,
+        "query_stop": 5.264,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 0.968,
+        "reference_stop": 5.576
+      },
+      {
+        "endpoint": "https://localhost:18926",
+        "query_offset": 0.000,
+        "match_count": 17,
+        "query_start": 0.656,
+        "query_stop": 5.264,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 0.968,
+        "reference_stop": 5.576
+      },
+      {
+        "endpoint": "https://127.0.0.1:18925",
+        "query_offset": 0.000,
+        "match_count": 6,
+        "query_start": 3.784,
+        "query_stop": 4.608,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 0.400,
+        "reference_stop": 1.224
+      },
+      {
+        "endpoint": "https://localhost:18926",
+        "query_offset": 0.000,
+        "match_count": 6,
+        "query_start": 3.784,
+        "query_stop": 4.608,
+        "path": "/WORK/cwd/vibe-ace.mp3",
+        "match_identifier": 22564694,
+        "reference_start": 0.400,
+        "reference_stop": 1.224
+      }
+    ]
+  }
+}
+> GET /api/stats
+HTTP/1.1 200 OK
+connection: close
+content-length: <body>
+content-type: application/json
+
+{
+  "ok": true,
+  "endpoint_count": 2,
+  "endpoints_ok": 2,
+  "results": [
+    {
+      "endpoint": "https://127.0.0.1:18925",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 3,
+        "total_duration_seconds": 33.323,
+        "total_fingerprints": 749,
+        "avg_fingerprints_per_second": 22.477,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    },
+    {
+      "endpoint": "https://localhost:18926",
+      "ok": true,
+      "status": 200,
+      "data": {
+        "song_count": 3,
+        "total_duration_seconds": 33.323,
+        "total_fingerprints": 749,
+        "avg_fingerprints_per_second": 22.477,
+        "extraction_profile": "bcca1c950970499ee641224e7eec6e2a66056a7df2f0373576e495eca123b673",
+        "preset": "olaf",
+        "score_version": "match-count-v1"
+      }
+    }
+  ],
+  "summary": {
+    "song_count": 6,
+    "total_duration_seconds": 66.646,
+    "total_fingerprints": 1498,
+    "avg_fingerprints_per_second": 22.477
+  }
+}
+--- log of olaf rest serve --listen 18920
+info(olaf_rest): database: /WORK/db/127-0-0-1_18920/ (db_folder /WORK/db/ + 127-0-0-1_18920/, rest_append_db_path_with_addr)
+info(olaf_rest): olaf rest serve listening on http://127.0.0.1:18920
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/drese-midi.ogg 75 KB -> 200 in [..] ms: stored on local (internal_id 2814792786)
+info(olaf_rest): POST /api/store identifier=/WORK/cwd/vibe-ace.mp3 95 KB -> 200 in [..] ms: stored on local (internal_id 22564694)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query identifier=/WORK/cwd/vibe-ace-cut.opus 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): GET /api/healthz -> 200 in [..] ms: ok
+info(olaf_rest): POST /api/store identifier=solo 44 KB -> 200 in [..] ms: stored on local (internal_id 1547660463)
+info(olaf_rest): POST /api/query 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): POST /api/query 50 KB -> 200 in [..] ms: 4 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55)
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 3 songs
+info(olaf_rest): GET /api/stats -> 200 in [..] ms: 3 songs
+--- log of olaf rest serve-lb --listen 18930
+info(olaf_rest_lb): 2 backends, store strategy hash
+info(olaf_rest_lb): backend https://127.0.0.1:18925: ok
+info(olaf_rest_lb): backend https://localhost:18926: ok
+info(olaf_rest_lb): olaf rest serve-lb listening on http://127.0.0.1:18930
+info(olaf_rest_lb): GET /api/healthz -> 200 in [..] ms: 2/2 endpoints ok
+info(olaf_rest_lb): POST /api/store identifier=solo 44 KB -> 200 in [..] ms: stored on https://localhost:18926 (internal_id 1547660463)
+info(olaf_rest_lb): POST /api/query 50 KB -> 200 in [..] ms: 2/2 endpoints ok, 8 matches, best /WORK/cwd/vibe-ace.mp3 (match_count 55) on https://127.0.0.1:18925
+info(olaf_rest_lb): GET /api/stats -> 200 in [..] ms: 2/2 endpoints ok, 6 songs

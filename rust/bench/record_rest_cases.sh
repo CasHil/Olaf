@@ -4,18 +4,22 @@
 # (rust/cli/tests/rest_cases.rs). Run it again only when the expected
 # output should change, and review the diff.
 #
-#   rust/bench/record_rest_cases.sh <upstream olaf binary>
+#   rust/bench/record_rest_cases.sh <upstream olaf binary> [<case>...]
 #
 # Build the reference as for record_cli_cases.sh. Each case is a
 # rest_session.py run (servers on ports 18920-18939), stored like
 # rust/cli-cases: <name>.toml, <name>.stdout and <name>.stderr. Times and
-# speeds are written as [..], which matches any text in a line.
+# speeds are written as [..], which matches any text in a line. Naming
+# cases records only those. The tls case needs `unshare -rm` (user
+# namespaces) to put its test CA in place of the system CA bundle.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 rust=$(cd "$here/.." && pwd)
 bin=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cases="$rust/rest-cases"
-find "$cases" -maxdepth 1 -type f \( -name '*.toml' -o -name '*.stdout' -o -name '*.stderr' \) -delete
+shift
+only=" $* "
+[[ $# -gt 0 ]] || find "$cases" -maxdepth 1 -type f \( -name '*.toml' -o -name '*.stdout' -o -name '*.stderr' \) -delete
 
 normalize() {
 	sed -E \
@@ -28,6 +32,7 @@ normalize() {
 record() { # name step-args...
 	local name=$1 sep="" a
 	shift
+	[[ $only == "  " || $only == *" $name "* ]] || return 0
 	{
 		printf 'bin.name = "olaf"\nargs = ['
 		for a in "$@"; do
@@ -129,6 +134,19 @@ record lb-nested config=lb serve=18922 sorted rest serve --listen 18921 -n 2 -- 
 record lb-down config=down serve=18930 rest serve-lb --listen 18930 -- \
 	req=18930 GET /api/healthz -- req=18930 POST "/api/store?identifier=x" drese-midi.ogg -- req=18930 GET /api/stats -- \
 	rest store $L drese-midi.ogg
+
+# --- https: a TLS proxy in front of a server; trust=ca installs the test CA --------
+T=https://127.0.0.1:18925
+record tls config=base serve=$S rest serve --listen $S -- \
+	tls=18925 $S server -- tls=18926 $S server -- tls=18927 $S untrusted -- tls=18928 $S wronghost -- \
+	rest query $T vibe-ace-cut.opus -- \
+	trust=ca rest store $T drese-midi.ogg vibe-ace.mp3 -- rest query $T/ vibe-ace-cut.opus -- \
+	rest query --format json https://localhost:18926 vibe-ace-cut.opus -- rest has --format text $T vibe-ace-cut.opus -- \
+	rest query https://127.0.0.1:18927 vibe-ace-cut.opus -- rest query https://127.0.0.1:18928 vibe-ace-cut.opus -- \
+	rest query https://127.0.0.1:18929 vibe-ace-cut.opus -- \
+	config=tls serve=18930 rest serve-lb --listen 18930 -- req=18930 GET /api/healthz -- \
+	req=18930 POST "/api/store?identifier=solo" solo-trumpet.m4a -- req=18930 POST /api/query vibe-ace-cut.opus -- \
+	req=18930 GET /api/stats
 
 # --- web page -------------------------------------------------------------------
 record ui config=ui store vibe-ace.mp3 drese-midi.ogg -- store --with-ids hungarian-dance.flac hd -- \

@@ -103,6 +103,9 @@ jobs:
           git diff --relative --name-only --diff-filter=d "$base...HEAD" -- '*.rs' | xargs -r rustfmt --check --edition 2021
       - name: Clippy (default lints fail)
         run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Let the https case put its test CA in a private mount namespace
+        # Ubuntu 24.04 keeps unprivileged user namespaces (unshare -rm) off.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Tests, including the cases recorded from upstream's CLI
         run: cargo test --locked
 

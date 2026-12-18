@@ -26,5 +26,5 @@ mod common;
 #[test]
 fn every_recorded_rest_session_matches_upstream() {
     let script = common::rust_dir().join("cli").join("rest_session.sh");
-    common::replay_with(&script, "rest-cases", env!("CARGO_BIN_EXE_olaf"), 10, &[]);
+    common::replay_with(&script, "rest-cases", env!("CARGO_BIN_EXE_olaf"), 11, &[]);
 }

@@ -25,6 +25,16 @@
 #   wav=<port> <target> <raw> <seconds> [<header: value>]...
 #                          POST <seconds> of a 16 kHz f32 .raw file as a
 #                          mono PCM16 WAV (content-type audio/wav)
+#   tls=<port> <backend port> <cert>
+#                          terminate TLS on <port> with certificate <cert>
+#                          and pass the plain bytes on to <backend port>
+#   trust=<ca> ...         from now on, run olaf in a private mount
+#                          namespace (unshare) in which the system CA
+#                          bundle, /etc/ssl/certs/ca-certificates.crt, is
+#                          authority <ca>
+# The certificates are made afresh (openssl) for each session: authorities
+# "ca" and "other"; "server" (127.0.0.1 and localhost) and "wronghost"
+# (example.org) signed by ca; "untrusted" signed by other.
 #   stop                   stop the servers, printing their logs
 #   <args>                 run `olaf <args>`, like cli_session.sh
 # Servers still running at the end are stopped and their logs printed.
@@ -39,7 +49,9 @@ import shutil
 import signal
 import socket
 import subprocess
+import ssl
 import sys
+import threading
 import time
 
 WORK = "/tmp/olaf-rest-session"
@@ -47,6 +59,16 @@ here = os.path.dirname(os.path.abspath(__file__))
 rust = os.path.dirname(here)
 binary = os.path.abspath(sys.argv[1])
 servers = []
+trusted = []
+CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
+
+
+def command(args):
+    """`olaf <args>`, inside a namespace with the trusted CA bundle."""
+    if not trusted:
+        return [binary] + args
+    return ["unshare", "-rm", "sh", "-c", 'mount --bind "$0" "$1" && shift && exec "$@"',
+            trusted[-1], CA_BUNDLE, binary] + args
 
 
 def env():
@@ -86,7 +108,7 @@ def serve(port, args):
         args = args[1:]
     out(f"$ olaf {' '.join(args)} &\n")
     log = open(f"{WORK}/server{len(servers)}.log", "wb")
-    proc = subprocess.Popen([binary] + args, cwd=f"{WORK}/cwd", env=env(),
+    proc = subprocess.Popen(command(args), cwd=f"{WORK}/cwd", env=env(),
                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
     servers.append((args, proc, log, sort))
     if not wait_for(port, proc):
@@ -256,7 +278,7 @@ def raw(port, text):
 
 def run(args):
     out(f"$ olaf {' '.join(args)}\n")
-    p = subprocess.run([binary] + args, cwd=f"{WORK}/cwd", env=env(),
+    p = subprocess.run(command(args), cwd=f"{WORK}/cwd", env=env(),
                        stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
     out(norm(p.stdout))
     sys.stderr.write(norm(p.stderr))
@@ -264,11 +286,84 @@ def run(args):
     out(f"[exit {p.returncode}]\n")
 
 
+def pipe(src, dst):
+    try:
+        while True:
+            data = src.recv(65536)
+            if not data:
+                break
+            dst.sendall(data)
+    except OSError:
+        pass
+    for s in (src, dst):
+        try:
+            s.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+
+def tls_connection(context, conn, backend):
+    try:
+        conn = context.wrap_socket(conn, server_side=True)
+        plain = socket.create_connection(("127.0.0.1", backend), timeout=60)
+    except (OSError, ssl.SSLError):
+        conn.close()
+        return
+    threading.Thread(target=pipe, args=(plain, conn), daemon=True).start()
+    pipe(conn, plain)
+
+
+def make_certificates():
+    folder = f"{WORK}/tls"
+    if os.path.isdir(folder):
+        return folder
+    os.makedirs(folder)
+
+    def openssl(*args):
+        subprocess.run(["openssl", *args], cwd=folder, check=True, capture_output=True)
+    key = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes"]
+    for ca, name in (("ca", "olaf test CA"), ("other", "untrusted test CA")):
+        openssl("req", "-x509", *key, "-keyout", f"{ca}.key", "-out", f"{ca}.crt", "-days", "3650",
+                "-subj", f"/CN={name}", "-addext", "basicConstraints=critical,CA:TRUE",
+                "-addext", "keyUsage=critical,keyCertSign,cRLSign")
+    for leaf, ca, names in (("server", "ca", "IP:127.0.0.1,DNS:localhost"),
+                            ("wronghost", "ca", "DNS:example.org"),
+                            ("untrusted", "other", "IP:127.0.0.1,DNS:localhost")):
+        openssl("req", *key, "-keyout", f"{leaf}.key", "-out", f"{leaf}.csr", "-subj", "/CN=olaf test server")
+        with open(f"{folder}/{leaf}.ext", "w") as f:
+            f.write(f"subjectAltName={names}\nbasicConstraints=CA:FALSE\n"
+                    "keyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n")
+        openssl("x509", "-req", "-in", f"{leaf}.csr", "-CA", f"{ca}.crt", "-CAkey", f"{ca}.key",
+                "-CAcreateserial", "-out", f"{leaf}.crt", "-days", "3650", "-extfile", f"{leaf}.ext")
+    return folder
+
+
+def tls(port, backend, cert):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    folder = make_certificates()
+    context.load_cert_chain(f"{folder}/{cert}.crt", f"{folder}/{cert}.key")
+    listener = socket.socket()
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", int(port)))
+    listener.listen(16)
+
+    def accept():
+        while True:
+            conn, _ = listener.accept()
+            threading.Thread(target=tls_connection, args=(context, conn, int(backend)),
+                             daemon=True).start()
+    threading.Thread(target=accept, daemon=True).start()
+    out(f"[tls on {port} -> {backend}, {cert}]\n")
+
+
 def step(words):
-    while words and words[0].startswith("config="):
-        os.makedirs(f"{WORK}/home/.olaf", exist_ok=True)
-        shutil.copy(f"{rust}/rest-cases/configs/{words[0][7:]}.json",
-                    f"{WORK}/home/.olaf/olaf_config.json")
+    while words and words[0].startswith(("config=", "trust=")):
+        if words[0].startswith("trust="):
+            trusted.append(f"{make_certificates()}/{words[0][6:]}.crt")
+        else:
+            os.makedirs(f"{WORK}/home/.olaf", exist_ok=True)
+            shutil.copy(f"{rust}/rest-cases/configs/{words[0][7:]}.json",
+                        f"{WORK}/home/.olaf/olaf_config.json")
         words = words[1:]
     if not words:
         return
@@ -283,6 +378,8 @@ def step(words):
         form(int(first[5:]), *words[1:])
     elif first.startswith("wav="):
         wav(int(first[4:]), *words[1:])
+    elif first.startswith("tls="):
+        tls(first[4:], *words[1:])
     elif first == "stop":
         stop()
     else:
