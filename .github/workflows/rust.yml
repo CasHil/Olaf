@@ -29,3 +29,17 @@ jobs:
           rust/bench/fetch_corpus.sh
       - name: In-memory index against C
         run: rust/bench/mem_check.sh
+      - name: ESP32 sketch audio path against C
+        run: |
+          make mem
+          rust/bench/esp32_check.sh
+
+  esp32c3-firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain and target
+        run: rustup update stable && rustup target add riscv32imc-unknown-none-elf
+      - name: Matcher and Wi-Fi microphone for the ESP32-C3
+        working-directory: rust/esp32/firmware
+        run: cargo build --release --target riscv32imc-unknown-none-elf --no-default-features --features esp32c3,wifi --bins

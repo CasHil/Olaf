@@ -60,6 +60,9 @@ details keep it byte-identical to the desktop build:
   desktop's; the Rust build gives the desktop's results everywhere, so a
   reference made on a desktop matches the same way on the device.
 
+The ESP32 firmware (the matcher and the Wi-Fi microphone sketches, for the
+ESP32 and the ESP32-C3) is in `rust/esp32/`; see its README.
+
 ## What was ported
 
 | C | Rust |
@@ -140,6 +143,11 @@ these sizes, and for glibc's `printf` rounding and `inf`/`-nan` spelling.
    reference header and queries of every track against it (both programs
    rebuilt with that header). `rust/nostd-check` runs the `no_std` build of
    the crate on the host and must print the same fingerprints and matches.
+
+6. **ESP32.** `rust/bench/esp32_check.sh` compares the ESP32 sketch's audio
+   path, compiled from C for the host, with the Rust listener: 160 cases,
+   identical. `rust/bench/esp32_qemu_check.sh` runs the ESP32-C3 firmware in
+   Espressif's QEMU and gets the host's output byte for byte.
 
 ## Benchmark
 

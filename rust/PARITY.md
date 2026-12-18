@@ -14,7 +14,7 @@ same files on disk, checked against the C or Zig build.
 | `no_std` + `alloc` core that builds for microcontrollers | n/a (C builds everywhere) | done | 1 |
 | In-memory index, compiled-in reference headers, `olaf_mem` | `olaf_db_mem.c`, `olaf_fp_db_writer_mem.c`, `olaf_fp_ref_mem.h`, `make mem` | done | 1 |
 | ESP32 and memory configurations | `olaf_config_esp_32`, `olaf_config_mem` | done | 1 |
-| ESP32 firmware: INMP441 matcher with LED, UDP microphone streamer | `targets/ESP32/*` (Arduino) | to do | 2 |
+| ESP32 firmware: INMP441 matcher with LED, UDP microphone streamer | `targets/ESP32/*` (Arduino) | done for ESP32 and ESP32-C3 (C3 run in QEMU; classic ESP32 and Wi-Fi need a board) | 2 |
 | Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | to do | 3 |
 | Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | to do | 4 |
 | Offline inspector WASM | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | to do | 4 |
@@ -37,9 +37,12 @@ same files on disk, checked against the C or Zig build.
    `thumbv7em-none-eabihf` and `riscv32imc-unknown-none-elf`.
 2. **ESP32 firmware in Rust.** `esp-hal` firmware for the two sketches,
    for the original Xtensa ESP32 (espup toolchain) and the RISC-V
-   ESP32-C3/C6. Check: it builds; the matcher part runs on the host against
-   recorded microphone audio and gives the same matches as the C sketch code.
-   Running on a board needs hardware this repository can't test.
+   ESP32-C3. Check: `rust/bench/esp32_check.sh` runs the sketch's audio path
+   (C) and the Rust listener on the host for 160 cases, all identical;
+   `rust/bench/esp32_qemu_check.sh` runs the C3 firmware in Espressif's QEMU
+   with the same serial output as the host. Xtensa QEMU faults early in
+   floating-point code, and QEMU has no Wi-Fi, so those need a real board.
+   See `rust/esp32/README.md`.
 3. **WASM.** A `wasm32-unknown-unknown` build with the exports and imports of
    `olaf_wasm.c`. Check: `node targets/wasm/olaf_wasm_test.mjs` and the same
    callbacks, in the same order and with the same values, as the C module.

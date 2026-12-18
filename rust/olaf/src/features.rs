@@ -95,6 +95,10 @@ impl Features {
             return self.status;
         }
         while core::mem::take(&mut self.pending) {
+            if self.totals.frames == i32::MAX as usize {
+                self.status = Status::Error;
+                return self.status;
+            }
             let frame = self.totals.frames as i32;
             self.totals.frames += 1;
             let previous = self.ep.event_points.len();

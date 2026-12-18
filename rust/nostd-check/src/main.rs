@@ -5,11 +5,35 @@
 //! ```text
 //! olaf-nostd-check print audio.raw   # fingerprints, as `olaf_mem print`
 //! olaf-nostd-check query audio.raw   # matches, as `olaf_mem query`
+//! olaf-nostd-check listen < audio.s16 # the ESP32 sketch's live matching
 //! ```
 //!
 //! Standard output must equal `olaf_mem`'s (see rust/bench/mem_check.sh).
 
+use std::alloc::{GlobalAlloc, Layout, System};
 use std::io::Write;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+/// Counts live and peak heap bytes, to size a microcontroller's heap
+/// (`OLAF_HEAP_REPORT=1` prints the peak on stderr).
+struct Counting;
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+static PEAK: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let live = LIVE.fetch_add(layout.size(), Ordering::Relaxed) + layout.size();
+        PEAK.fetch_max(live, Ordering::Relaxed);
+        unsafe { System.alloc(layout) }
+    }
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        LIVE.fetch_sub(layout.size(), Ordering::Relaxed);
+        unsafe { System.dealloc(ptr, layout) }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
 
 use olaf::config::Config;
 use olaf::features::{Features, Status};
@@ -19,7 +43,49 @@ use olaf::mem::{reference, MemDb};
 use olaf::spectral::Spectral;
 
 fn diag(args: std::fmt::Arguments<'_>) {
-    eprintln!("{args}");
+    eprint!("{args}");
+}
+
+/// The ESP32 sketch sets `stderr = stdout`, so its diagnostics go to Serial.
+fn diag_to_stdout(args: std::fmt::Arguments<'_>) {
+    print!("{args}");
+}
+
+/// `olaf-nostd-check listen < audio.s16`: the sketch's audio loop
+/// ([`olaf::listener::Listener`]) on signed 16-bit samples, amplified 40 times.
+fn listen() {
+    use std::io::Read;
+    olaf::diag::set_sink(diag_to_stdout);
+    let mut input = Vec::new();
+    std::io::stdin().read_to_end(&mut input).expect("audio");
+    // Count only what the matcher allocates, not the input.
+    let baseline = LIVE.load(Ordering::Relaxed);
+    PEAK.store(baseline, Ordering::Relaxed);
+    let config = Config::esp_32();
+    let db = MemDb::new(reference());
+    let on_result = |m: &Match<'_>| {
+        let mut o = std::io::stdout().lock();
+        let _ = write!(o, "{}, {}, {}, ", m.match_count, f(m.query_start, 2), f(m.query_stop, 2));
+        let _ = o.write_all(m.path);
+        let _ = writeln!(o, ", {}, {}, {}", m.match_identifier, f(m.reference_start, 2), f(m.reference_stop, 2));
+    };
+    let Some(mut listener) = olaf::listener::Listener::new(&config, db, on_result) else {
+        std::process::exit(1)
+    };
+    // 64-byte reads, as the sketch's i2s_read.
+    for chunk in input.chunks(64) {
+        let samples: Vec<f32> = chunk
+            .chunks_exact(2)
+            .map(|b| olaf::listener::i16_sample(i16::from_le_bytes([b[0], b[1]]), 40))
+            .collect();
+        listener.push(&samples);
+        if listener.failed() {
+            break;
+        }
+    }
+    if std::env::var_os("OLAF_HEAP_REPORT").is_some() {
+        eprintln!("peak heap: {} bytes", PEAK.load(Ordering::Relaxed) - baseline);
+    }
 }
 
 /// `printf("%.Nf")` for finite values.
@@ -28,8 +94,11 @@ fn f(v: f32, p: usize) -> String {
 }
 
 fn main() {
-    olaf::diag::set_sink(diag);
     let args: Vec<String> = std::env::args().collect();
+    if args[1] == "listen" {
+        return listen();
+    }
+    olaf::diag::set_sink(diag);
     let (mode, path) = (args[1].as_str(), &args[2]);
     let bytes = std::fs::read(path).expect("audio");
     let samples: Vec<f32> = bytes

@@ -11,7 +11,8 @@ use core::fmt::Arguments;
 #[cfg(not(feature = "std"))]
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-/// Receives one diagnostic line, without its newline.
+/// Receives diagnostic text exactly as C writes it to `stderr`: usually one
+/// line with its newline, sometimes text without one.
 pub type Sink = fn(Arguments<'_>);
 
 #[cfg(not(feature = "std"))]
@@ -28,13 +29,17 @@ pub fn emit(args: Arguments<'_>) {
     #[cfg(feature = "std")]
     crate::out::eprint_line(args);
     #[cfg(not(feature = "std"))]
-    {
-        let f = SINK.load(Ordering::Acquire);
-        if f != 0 {
-            // SAFETY: SINK only ever holds 0 or a `Sink` stored by set_sink.
-            let sink: Sink = unsafe { core::mem::transmute::<usize, Sink>(f) };
-            sink(args);
-        }
+    emit_raw(format_args!("{args}\n"));
+}
+
+/// Writes diagnostic text without adding a newline (only without `std`).
+#[cfg(not(feature = "std"))]
+pub fn emit_raw(args: Arguments<'_>) {
+    let f = SINK.load(Ordering::Acquire);
+    if f != 0 {
+        // SAFETY: SINK only ever holds 0 or a `Sink` stored by set_sink.
+        let sink: Sink = unsafe { core::mem::transmute::<usize, Sink>(f) };
+        sink(args);
     }
 }
 

@@ -28,6 +28,7 @@ pub mod features;
 pub mod fp_extractor;
 pub mod hash_table;
 pub mod index;
+pub mod listener;
 pub mod matcher;
 pub mod max_filter;
 pub mod mem;

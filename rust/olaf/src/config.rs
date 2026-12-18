@@ -287,5 +287,5 @@ fn no_home_message() {
 
 #[cfg(not(feature = "std"))]
 fn no_home_message() {
-    crate::ceprintln!("No home directory found, will use './db' as db folder");
+    crate::diag::emit_raw(format_args!("No home directory found, will use './db' as db folder"));
 }
