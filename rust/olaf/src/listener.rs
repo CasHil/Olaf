@@ -30,7 +30,7 @@
 use alloc::{vec, vec::Vec};
 
 use crate::config::Config;
-use crate::ep_extractor::BINS;
+use crate::ep_extractor::{EventPoint, BINS};
 use crate::features::{Features, Status, Totals};
 use crate::index::Index;
 use crate::matcher::{Match, Matcher};
@@ -51,6 +51,19 @@ pub fn i16_sample(sample: i16, gain: u16) -> f32 {
     f32::from(amplified) / 32768.0
 }
 
+/// One processed audio block, as the browser module shows it
+/// (`olaf_spectrum_callback` and `olaf_event_point_callback` in
+/// `olaf_wasm.c`).
+pub struct Block<'b> {
+    /// Blocks processed before this one.
+    pub index: usize,
+    /// The block's power (or amplitude) spectrum.
+    pub magnitudes: &'b [f32; BINS],
+    /// Peaks found in this block's frame (empty unless
+    /// [`Listener::keep_peaks`] was called).
+    pub peaks: &'b [EventPoint],
+}
+
 /// Matches a live stream against an index (the sketch's `process_audio_block`
 /// and `loop`).
 pub struct Listener<'a, I: Index, F: FnMut(&Match<'_>)> {
@@ -66,6 +79,7 @@ pub struct Listener<'a, I: Index, F: FnMut(&Match<'_>)> {
     db: I,
     hop: usize,
     failed: bool,
+    blocks: usize,
 }
 
 impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
@@ -92,12 +106,24 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
             db,
             hop,
             failed: false,
+            blocks: 0,
         })
     }
 
     /// Whether extraction failed; the sketch then stops processing audio.
     pub fn failed(&self) -> bool {
         self.failed
+    }
+
+    /// Audio blocks processed so far (the browser module's block index).
+    #[must_use]
+    pub fn blocks(&self) -> usize {
+        self.blocks
+    }
+
+    /// Keeps each block's new peaks for [`Block::peaks`].
+    pub fn keep_peaks(&mut self) {
+        self.features.keep_peaks();
     }
 
     /// Frame, peak and fingerprint counts so far.
@@ -112,6 +138,13 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
 
     /// Adds samples (mono, at the configured rate, in `[-1, 1)`).
     pub fn push(&mut self, samples: &[f32]) {
+        self.push_observed(samples, |_| {});
+    }
+
+    /// Adds samples like [`Self::push`] and shows every processed block to
+    /// `on_block`, after its peaks are found and before it is matched (the
+    /// order of `olaf_wasm.c`).
+    pub fn push_observed(&mut self, samples: &[f32], mut on_block: impl FnMut(&Block<'_>)) {
         let hop = self.hop;
         for &s in samples {
             if self.failed {
@@ -120,14 +153,14 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
             self.block[self.index] = s;
             self.index += 1;
             if self.index == BLOCK {
-                self.process_block();
+                self.process_block(&mut on_block);
                 self.block.copy_within(hop.., 0);
                 self.index = BLOCK - hop;
             }
         }
     }
 
-    fn process_block(&mut self) {
+    fn process_block(&mut self, on_block: &mut impl FnMut(&Block<'_>)) {
         for ((x, &s), &w) in self
             .fft_in
             .iter_mut()
@@ -148,8 +181,14 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
             };
         }
         self.features.push(&self.power);
+        let mut status = self.features.next();
+        on_block(&Block {
+            index: self.blocks,
+            magnitudes: self.features.magnitudes(),
+            peaks: self.features.peaks(),
+        });
         loop {
-            match self.features.next() {
+            match status {
                 Status::Ready => {
                     let fingerprints = self.features.fingerprints();
                     if !fingerprints.is_empty() {
@@ -160,9 +199,11 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
                     self.failed = true;
                     return;
                 }
-                _ => return,
+                _ => break,
             }
+            status = self.features.next();
         }
+        self.blocks += 1;
     }
 }
 
@@ -170,6 +211,7 @@ impl<'a, I: Index, F: FnMut(&Match<'_>)> Listener<'a, I, F> {
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
     clippy::float_cmp,
     reason = "small test data, exact expected values"
 )]
@@ -185,6 +227,65 @@ mod tests {
             audio_duration: 1.0,
         };
         Listener::new(config, MemDb::new(reference), |_: &Match<'_>| {}).expect("settings")
+    }
+
+    /// A few seconds of a tone sweep with clicks: enough event points.
+    fn sweep(seconds: usize) -> Vec<f32> {
+        (0..16000 * seconds)
+            .map(|i| {
+                let t = i as f32 / 16000.0;
+                let tone = (t * (400.0 + 300.0 * t) * core::f32::consts::TAU).sin();
+                let click = if i % 3000 < 40 { 0.8 } else { 0.0 };
+                0.3 * tone + click * ((i * 7919 % 101) as f32 / 50.0 - 1.0)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn observed_blocks_are_numbered_and_counted() {
+        crate::test_util::time_limited(|| {
+            let config = Config::esp_32();
+            let mut l = listener(&config);
+            let mut indexes = Vec::new();
+            // The first block is full after one hop of samples.
+            l.push_observed(&vec![0.25; 256 * 10 + 100], |b| indexes.push(b.index));
+            assert_eq!(indexes, (0..10).collect::<Vec<_>>());
+            assert_eq!(l.blocks(), 10);
+            l.push_observed(&[0.25; 156], |b| indexes.push(b.index));
+            assert_eq!(indexes.last(), Some(&10));
+            assert_eq!(l.blocks(), 11);
+        });
+    }
+
+    #[test]
+    fn observed_spectra_and_peaks_line_up() {
+        crate::test_util::time_limited(|| {
+            let config = Config::esp_32();
+            let mut l = listener(&config);
+            l.keep_peaks();
+            let mut spectra: Vec<[f32; BINS]> = Vec::new();
+            let mut peaks = Vec::new();
+            l.push_observed(&sweep(4), |b| {
+                assert_eq!(b.index, spectra.len());
+                spectra.push(*b.magnitudes);
+                peaks.extend_from_slice(b.peaks);
+            });
+            assert_eq!(spectra.last(), Some(&l.power));
+            assert!(peaks.len() > 20, "{} peaks", peaks.len());
+            assert_eq!(peaks.len(), l.totals().peaks);
+            // A peak is its spectrum's value, at the filter's centre block.
+            let correction = 2 * config.half_filter_size_time + 1 - config.filter_size_time;
+            for ep in &peaks {
+                let block = (ep.time_index + correction) as usize;
+                assert_eq!(spectra[block][ep.frequency_bin as usize], ep.magnitude);
+            }
+
+            let mut plain = listener(&config);
+            let mut seen = 0;
+            plain.push_observed(&sweep(4), |b| seen += b.peaks.len());
+            assert_eq!(seen, 0);
+            assert_eq!(plain.totals().peaks, peaks.len());
+        });
     }
 
     #[test]

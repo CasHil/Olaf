@@ -52,7 +52,7 @@
  "src/out.rs clippy::semicolon_if_nothing_returned": 1,
  "src/pffft.rs clippy::cast_lossless": 5,
  "src/pffft.rs clippy::cast_precision_loss": 11,
- "src/pffft.rs clippy::inline_always": 16,
+ "src/pffft.rs clippy::inline_always": 15,
  "src/pffft.rs clippy::items_after_statements": 1,
  "src/pffft.rs clippy::many_single_char_names": 1,
  "src/pffft.rs clippy::unreadable_literal": 1,

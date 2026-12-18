@@ -19,8 +19,9 @@
 //! fingerprint batches out.
 
 use crate::config::Config;
-use crate::ep_extractor::{EpExtractor, BINS};
+use crate::ep_extractor::{EpExtractor, EventPoint, BINS};
 use crate::fp_extractor::{Fingerprint, FpExtractor};
+use alloc::vec::Vec;
 
 /// Result of one pull.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,6 +57,9 @@ pub struct Features {
     pending: bool,
     closed: bool,
     failed: bool,
+    /// The new peaks of the last `Ready` batch, when kept (see
+    /// [`Self::keep_peaks`]).
+    peaks: Option<Vec<EventPoint>>,
 }
 
 impl Features {
@@ -70,6 +74,7 @@ impl Features {
             pending: false,
             closed: false,
             failed: false,
+            peaks: None,
         }
     }
 
@@ -95,6 +100,26 @@ impl Features {
         self.totals.frames = frame;
     }
 
+    /// Keeps the new peaks of every `Ready` batch for [`Self::peaks`]
+    /// (`Olaf_Feature_Batch.peaks`), as the browser module shows them.
+    pub fn keep_peaks(&mut self) {
+        self.peaks.get_or_insert_with(Vec::new);
+    }
+
+    /// The peaks found in the frame of the last `Ready` batch, as they were
+    /// before fingerprints were combined. Empty unless [`Self::keep_peaks`]
+    /// was called.
+    #[must_use]
+    pub fn peaks(&self) -> &[EventPoint] {
+        self.peaks.as_deref().unwrap_or(&[])
+    }
+
+    /// The most recent spectrum (`olaf_features_magnitudes`).
+    #[must_use]
+    pub fn magnitudes(&self) -> &[f32; BINS] {
+        self.ep.magnitudes()
+    }
+
     /// Current totals.
     pub fn totals(&self) -> &Totals {
         &self.totals
@@ -114,6 +139,9 @@ impl Features {
     )]
     pub fn next(&mut self) -> Status {
         self.fp.fingerprints.clear();
+        if let Some(peaks) = &mut self.peaks {
+            peaks.clear();
+        }
         if self.status == Status::Eof || self.status == Status::Error {
             return self.status;
         }
@@ -132,6 +160,9 @@ impl Features {
             self.ep.extract(frame);
             let count = self.ep.event_points.len();
             let peaks = count - previous;
+            if let Some(kept) = &mut self.peaks {
+                kept.extend_from_slice(&self.ep.event_points[previous..count]);
+            }
             self.totals.peaks += peaks;
             self.totals.peak_overflows = self.ep.overflows;
             if count > self.threshold {

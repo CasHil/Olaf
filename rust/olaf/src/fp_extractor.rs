@@ -151,6 +151,43 @@ pub struct FpExtractor {
     max_freq: i32,
     max_fingerprints: usize,
     max_usages: i32,
+    max_event_points: usize,
+}
+
+/// Whether C's `qsort` is Zig's libc one: the C browser module is built
+/// with zig for `wasm32-wasi`. Elsewhere the reference is glibc.
+const ZIG_LIBC: bool = cfg!(target_arch = "wasm32");
+
+/// Drops event points that can no longer be used, leaving the rest in the
+/// order C leaves them where `qsort` is not glibc's (`olaf_fp_extractor.c`,
+/// the `!__GLIBC__` branch): all `slots` slots, the dropped ones marked
+/// inactive, sorted by time with Zig's unstable sort, inactive ones last.
+fn compact_zig(points: &mut Vec<EventPoint>, slots: usize, keep: impl Fn(&EventPoint) -> bool) {
+    let inactive = EventPoint {
+        frequency_bin: 0,
+        time_index: 0,
+        magnitude: 0.0,
+        usages: -1,
+    };
+    let mut retained = 0;
+    for p in points.iter_mut() {
+        if keep(p) {
+            retained += 1;
+        } else {
+            *p = inactive;
+        }
+    }
+    points.resize(slots.max(points.len()), inactive);
+    // olaf_ep_compare_event_points(a, b) < 0
+    crate::zig_sort::sort(points, |a, b| {
+        if a.usages < 0 || b.usages < 0 {
+            // (a inactive) - (b inactive) < 0: only a active, b inactive.
+            a.usages >= 0
+        } else {
+            a.time_index < b.time_index
+        }
+    });
+    points.truncate(retained);
 }
 
 impl FpExtractor {
@@ -171,6 +208,7 @@ impl FpExtractor {
             max_freq: c.max_freq_distance,
             max_fingerprints: c.max_fingerprints,
             max_usages: c.max_event_point_usages,
+            max_event_points: usize::try_from(c.max_event_points).unwrap_or(0),
         }
     }
 
@@ -324,8 +362,13 @@ impl FpExtractor {
         };
         let cutoff = last.time_index - self.max_time;
         let max_usages = self.max_usages;
-        // glibc order: compact survivors in their original, chronological order.
-        points.retain(|p| p.time_index > cutoff && p.usages != max_usages);
+        let keep = |p: &EventPoint| p.time_index > cutoff && p.usages != max_usages;
+        if ZIG_LIBC {
+            compact_zig(points, self.max_event_points, keep);
+        } else {
+            // glibc order: compact survivors in their original, chronological order.
+            points.retain(keep);
+        }
         self.total_fp_extracted += self.fingerprints.len();
         if self.verbose {
             crate::ceprintln!("New EP index {}, cutoffTime {cutoff} ", points.len());
@@ -441,5 +484,32 @@ mod tests {
             assert_eq!(fp.fingerprints.len(), 3);
             assert_eq!(fp.overflows, 21);
         });
+    }
+}
+
+#[cfg(test)]
+mod zig_order_tests {
+    use super::*;
+
+    #[test]
+    #[allow(clippy::float_cmp, reason = "an exact copy")]
+    fn zig_compaction_keeps_the_usable_points_in_zigs_order() {
+        // Three points per hop; the time ties are what Zig's unstable sort
+        // reorders. Expected order recorded from Zig 0.17.1's qsort.
+        let mut points: Vec<EventPoint> = (0..30)
+            .map(|i| EventPoint {
+                frequency_bin: i,
+                time_index: i / 3 + 10,
+                magnitude: 1.0,
+                usages: i % 4,
+            })
+            .collect();
+        compact_zig(&mut points, 50, |p| p.time_index > 11 && p.usages != 3);
+        let bins: Vec<i32> = points.iter().map(|p| p.frequency_bin).collect();
+        assert_eq!(
+            bins,
+            [6, 8, 9, 10, 14, 12, 13, 17, 16, 20, 18, 22, 21, 25, 24, 26, 29, 28]
+        );
+        assert!(points.iter().all(|p| p.usages >= 0 && p.magnitude == 1.0));
     }
 }
