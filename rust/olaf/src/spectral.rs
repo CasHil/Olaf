@@ -4,6 +4,8 @@
 //! last 1024 samples, Hamming windowed, computed with [`crate::pffft`], a
 //! bit-exact port of the PFFFT library the C version uses.
 
+use alloc::{vec, vec::Vec};
+
 use crate::pffft::Pffft;
 use crate::window::HAMMING_1024;
 
@@ -117,7 +119,7 @@ impl Spectral {
         }
         if self.amplitude {
             for p in self.power.iter_mut() {
-                *p = (*p as f64).sqrt() as f32;
+                *p = crate::math::sqrt(*p as f64) as f32;
             }
         }
         Some(&self.power)

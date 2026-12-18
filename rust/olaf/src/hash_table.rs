@@ -5,6 +5,8 @@
 //! this keeps its prime sizes, its growth rule (enlarge when more than a
 //! third full) and its chains (new entries at the head).
 
+use alloc::vec::Vec;
+
 const PRIMES: [u32; 24] = [
     193, 389, 769, 1543, 3079, 6151, 12289, 24593, 49157, 98317, 196613, 393241, 786433, 1572869,
     3145739, 6291469, 12582917, 25165843, 50331653, 100663319, 201326611, 402653189, 805306457,
@@ -56,7 +58,7 @@ impl<V> HashTable<V> {
     }
 
     fn enlarge(&mut self) {
-        let old = std::mem::take(&mut self.table);
+        let old = core::mem::take(&mut self.table);
         self.prime_index += 1;
         self.allocate();
         for chain in old {

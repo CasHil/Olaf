@@ -1,0 +1,31 @@
+name: Rust
+
+permissions:
+  contents: read
+
+on:
+  push:
+    paths: ["rust/**", "src/**", ".github/workflows/rust.yml"]
+  pull_request:
+    paths: ["rust/**", "src/**", ".github/workflows/rust.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain and targets
+        run: rustup target add thumbv7em-none-eabihf riscv32imc-unknown-none-elf
+      - name: Tests
+        run: cargo test --release --manifest-path rust/olaf/Cargo.toml
+      - name: no_std builds
+        run: |
+          for t in thumbv7em-none-eabihf riscv32imc-unknown-none-elf; do
+            cargo build --release --no-default-features --lib --target $t --manifest-path rust/olaf/Cargo.toml
+          done
+      - name: Corpus
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          rust/bench/fetch_corpus.sh
+      - name: In-memory index against C
+        run: rust/bench/mem_check.sh

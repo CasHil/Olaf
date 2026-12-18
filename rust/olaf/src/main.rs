@@ -78,9 +78,15 @@ fn store_cached(args: &[OsString]) -> ! {
 /// returns N. Defaults to
 /// the number of available cores.
 fn take_threads(args: &mut Vec<OsString>) -> usize {
-    let parallel_command = matches!(args.get(1).map(|a| a.as_bytes()), Some(b"store" | b"query" | b"print"));
+    let parallel_command = matches!(
+        args.get(1).map(|a| a.as_bytes()),
+        Some(b"store" | b"query" | b"print")
+    );
     if args.len() >= 4 && parallel_command && args[2].as_bytes() == b"--threads" {
-        let n = args[3].to_str().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0);
+        let n = args[3]
+            .to_str()
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|&n| n > 0);
         let Some(n) = n else {
             eprintln!("Error: --threads needs a positive number");
             out::exit(-3);
@@ -107,14 +113,20 @@ enum Outcome {
 /// recording's output (and, for `store`, its index entries) in argument
 /// order, so stdout, stderr, the index and the error handling are the same
 /// as one recording after the other. Only reported CPU times differ.
-fn run_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: usize) -> ! {
+fn run_parallel(mut runner: Runner<Db>, jobs: &[(Option<&str>, &[u8])], threads: usize) -> ! {
     use std::collections::BTreeMap;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc;
 
     let mode = runner.mode;
     let config = runner.config.clone();
-    let shared = (mode == Mode::Query).then(|| runner.db.as_ref().expect("query mode opens the index").share()); // INFALLIBLE: Runner::new
+    let shared = (mode == Mode::Query).then(|| {
+        runner
+            .db
+            .as_ref()
+            .expect("query mode opens the index")
+            .share()
+    }); // INFALLIBLE: Runner::new
     let next_job = AtomicUsize::new(0);
     let (tx, rx) = mpsc::channel();
 
@@ -143,7 +155,9 @@ fn run_parallel(mut runner: Runner, jobs: &[(Option<&str>, &[u8])], threads: usi
             let (tx, next_job, work) = (tx.clone(), &next_job, &work);
             scope.spawn(move || loop {
                 let i = next_job.fetch_add(1, Ordering::Relaxed);
-                let Some(&(raw, orig)) = jobs.get(i) else { break };
+                let Some(&(raw, orig)) = jobs.get(i) else {
+                    break;
+                };
                 let raw = raw.expect("parallel jobs read files, not stdin"); // INFALLIBLE: stdin is a single job
                 let (outcome, output) = out::capture(|| work(raw, orig));
                 if tx.send((i, outcome, output)).is_err() {
@@ -230,7 +244,7 @@ fn main() {
         config.print_result_every = 3.0;
         config.keep_matches_for = 10.0;
     }
-    let Some(mut runner) = Runner::new(mode, config) else {
+    let Some(mut runner) = Runner::<Db>::new(mode, config) else {
         perror(
             "Olaf runner",
             &std::io::Error::from_raw_os_error(libc::EINVAL),

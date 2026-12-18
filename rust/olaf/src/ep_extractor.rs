@@ -1,5 +1,7 @@
 //! Spectral peak detection on the linear FFT grid (`olaf_ep_extractor.c`).
 
+use alloc::{vec, vec::Vec};
+
 use crate::config::Config;
 use crate::max_filter::MaxFilter;
 

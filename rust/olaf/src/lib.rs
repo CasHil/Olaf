@@ -1,27 +1,79 @@
 //! Olaf: Overly Lightweight Acoustic Fingerprinting, ported from C to Rust.
 //!
 //! This crate is a faithful port of the C core in `src/` (the FFT pipeline,
-//! the LMDB index, the matcher and the CSV cache) and of the standalone raw
-//! audio CLI `olaf_c` (`src/olaf.c`). It keeps the extraction profile, hash
-//! layout and on-disk database format, so an index written by one version
-//! can be queried by the other.
+//! the LMDB index, the in-memory index, the matcher and the CSV cache) and of
+//! the standalone raw audio CLIs `olaf_c` and `olaf_mem` (`src/olaf.c`). It
+//! keeps the extraction profile, hash layout and on-disk database format, so
+//! an index written by one version can be queried by the other.
+//!
+//! Without default features the crate is `no_std` (it needs `alloc`), for
+//! microcontrollers such as the ESP32: the FFT front end, the feature
+//! extractor, the matcher and the in-memory index work without an operating
+//! system. Messages the C code prints to `stderr` go to [`diag`].
 //!
 //! Copyright (C) 2019-2025 Joren Six. Licensed under the GNU Affero General
 //! Public License, version 3 or later. See `LICENSE` in the repository root.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
+
+#[macro_use]
+pub mod diag;
+
 pub mod cfmt;
 pub mod config;
-pub mod db;
 pub mod ep_extractor;
 pub mod features;
 pub mod fp_extractor;
 pub mod hash_table;
+pub mod index;
 pub mod matcher;
 pub mod max_filter;
-pub mod out;
+pub mod mem;
+pub mod meta;
 pub mod pffft;
-pub mod processor;
-pub mod reader;
 pub mod spectral;
 pub mod window;
+
+#[cfg(feature = "lmdb")]
+pub mod db;
+#[cfg(feature = "std")]
+pub mod out;
+#[cfg(feature = "std")]
+pub mod processor;
+#[cfg(feature = "std")]
+pub mod reader;
+#[cfg(feature = "std")]
 pub mod writers;
+
+/// Small float helpers that use the standard library when it is there and
+/// `libm` otherwise. `sqrt` rounds correctly either way. For `cosf` and
+/// `sinf` a test checks that `libm` gives the platform's results for every
+/// twiddle factor the 1024-point FFT uses.
+pub(crate) mod math {
+    #[cfg(feature = "std")]
+    pub fn sqrt(x: f64) -> f64 {
+        x.sqrt()
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn sqrt(x: f64) -> f64 {
+        libm::sqrt(x)
+    }
+    #[cfg(feature = "std")]
+    pub fn cosf(x: f32) -> f32 {
+        x.cos()
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn cosf(x: f32) -> f32 {
+        libm::cosf(x)
+    }
+    #[cfg(feature = "std")]
+    pub fn sinf(x: f32) -> f32 {
+        x.sin()
+    }
+    #[cfg(not(feature = "std"))]
+    pub fn sinf(x: f32) -> f32 {
+        libm::sinf(x)
+    }
+}

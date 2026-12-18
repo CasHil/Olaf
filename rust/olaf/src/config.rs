@@ -1,6 +1,8 @@
 //! Default settings and the configuration checks (`olaf_config.c`,
 //! `olaf_config_internal.h`).
 
+use alloc::string::{String, ToString};
+
 /// Settings shared by every stage of the pipeline. Field names follow the C
 /// `Olaf_Config` struct in snake case.
 #[derive(Clone, Debug)]
@@ -43,12 +45,20 @@ pub struct Config {
 
 impl Config {
     /// Desktop settings (`olaf_config_default`). The database lives in
-    /// `$HOME/.olaf/db/`, or `db` when `HOME` is unset.
+    /// `$HOME/.olaf/db/`, or `db` when `HOME` is unset. Without the `std`
+    /// feature there is no `HOME`, as on an ESP32, so it is always `db`.
     pub fn default_desktop() -> Config {
-        let db_folder = match std::env::var_os("HOME") {
-            Some(home) => format!("{}/.olaf/db/", home.to_string_lossy()),
+        #[cfg(feature = "std")]
+        let home = std::env::var_os("HOME");
+        #[cfg(not(feature = "std"))]
+        let home: Option<String> = None;
+        let db_folder = match home {
+            #[cfg(feature = "std")]
+            Some(home) => alloc::format!("{}/.olaf/db/", home.to_string_lossy()),
+            #[cfg(not(feature = "std"))]
+            Some(_) => unreachable!(),
             None => {
-                eprint!("No home directory found, will use './db' as db folder");
+                no_home_message();
                 "db".to_string()
             }
         };
@@ -111,6 +121,17 @@ impl Config {
         c.min_match_time_diff = 1.0;
         c.keep_matches_for = 9.0;
         c.print_result_every = 1.0;
+        c
+    }
+
+    /// In-memory index settings (`olaf_config_mem`): the embedded settings,
+    /// but more results and no streaming (results after the whole file).
+    pub fn mem() -> Config {
+        let mut c = Config::esp_32();
+        c.max_results = 10;
+        c.print_result_every = 0.0;
+        c.keep_matches_for = 0.0;
+        c.verbose = false;
         c
     }
 
@@ -251,9 +272,20 @@ impl Config {
         match self.error() {
             None => true,
             Some(e) => {
-                eprintln!("Invalid Olaf configuration: {e}");
+                crate::ceprintln!("Invalid Olaf configuration: {e}");
                 false
             }
         }
     }
+}
+
+/// C prints this without a newline, so the next message continues the line.
+#[cfg(feature = "std")]
+fn no_home_message() {
+    eprint!("No home directory found, will use './db' as db folder");
+}
+
+#[cfg(not(feature = "std"))]
+fn no_home_message() {
+    crate::ceprintln!("No home directory found, will use './db' as db folder");
 }

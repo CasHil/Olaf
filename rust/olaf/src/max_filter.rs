@@ -3,6 +3,8 @@
 //! Below bin 82 the window follows a perceptual table. From bin 82 up it is a
 //! fixed 103-bin window computed with the van Herk/Gil-Werman algorithm.
 
+use alloc::{vec, vec::Vec};
+
 const MIN_IDX: [u8; 82] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 11, 12, 12, 12, 13, 14, 14, 14, 15,
     15, 16, 16, 17, 17, 18, 19, 19, 19, 21, 21, 22, 22, 23, 23, 25, 25, 25, 26, 26, 26, 27, 27, 27,
@@ -158,9 +160,9 @@ impl MaxFilter {
         assert!((10..=512).contains(&count));
         let input = &array[..count];
         // NaN and -0.0 make the result depend on comparison order.
-        let unordered = input
-            .iter()
-            .fold(false, |acc, &v| acc | v.is_nan() | (v.to_bits() == 0x8000_0000));
+        let unordered = input.iter().fold(false, |acc, &v| {
+            acc | v.is_nan() | (v.to_bits() == 0x8000_0000)
+        });
         if unordered {
             max_filter_ordered(array, count, maxvalues);
             return;
@@ -217,7 +219,7 @@ impl MaxFilter {
                 .iter_mut()
                 .zip(run[..m].iter().zip(&run[step..step + m]))
                 .for_each(|(t, (&a, &b))| *t = fmax(a, b));
-            std::mem::swap(&mut run, &mut tmp);
+            core::mem::swap(&mut run, &mut tmp);
             step *= 2;
         }
         // Window [f - 51, f + 51] = [f - 51, f + 12] + [f - 12, f + 51].
@@ -232,7 +234,9 @@ mod tests {
     use super::*;
 
     fn lcg(seed: &mut u64) -> f32 {
-        *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (*seed >> 40) as f32 / (1u64 << 24) as f32
     }
 
@@ -240,7 +244,9 @@ mod tests {
     fn matches_ordered_filter() {
         let mut seed = 7;
         let mut filter = MaxFilter::new();
-        for count in [10, 11, 50, 81, 82, 83, 100, 133, 134, 135, 200, 300, 511, 512] {
+        for count in [
+            10, 11, 50, 81, 82, 83, 100, 133, 134, 135, 200, 300, 511, 512,
+        ] {
             for round in 0..50 {
                 let mut array: Vec<f32> = (0..512).map(|_| lcg(&mut seed) * 1000.0).collect();
                 if round % 5 == 0 {

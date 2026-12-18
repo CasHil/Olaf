@@ -8,9 +8,13 @@ use std::io::{BufRead, BufReader};
 use crate::cfmt::fx;
 use crate::config::Config;
 use crate::cprint;
-use crate::db::{Db, Metadata};
+#[cfg(feature = "lmdb")]
+use crate::db::Db;
 use crate::fp_extractor::{hash, Fingerprint};
+use crate::index::Store;
+use crate::meta::Metadata;
 
+#[cfg(feature = "lmdb")]
 const CAPACITY: usize = 1 << 12;
 
 /// Index value of a fingerprint of recording `id`: first time index in the
@@ -29,12 +33,14 @@ pub fn postings(id: u32, fingerprints: &[Fingerprint], keys: &mut Vec<u64>, valu
 }
 
 /// Buffers postings for one recording and writes them in blocks of 4096.
+#[cfg(feature = "lmdb")]
 pub struct DbWriter {
     keys: Vec<u64>,
     values: Vec<u64>,
     id: u32,
 }
 
+#[cfg(feature = "lmdb")]
 impl DbWriter {
     /// A writer for recording `id`.
     pub fn new(id: u32) -> DbWriter {
@@ -168,7 +174,7 @@ fn fgets(reader: &mut impl BufRead, line: &mut Vec<u8>) -> bool {
 /// `(null)`, as `olaf_c store_cached` does: the C command never sets the
 /// recording, so every cache lands under that one id. Every line, the header
 /// included, counts as a fingerprint.
-pub fn store_cached(db: &mut Db, config: &Config, csv_filename: &str) {
+pub fn store_cached(db: &mut impl Store, config: &Config, csv_filename: &str) {
     let id: u64 = 0;
     let mut hashes = Vec::with_capacity(FP_ARRAY_SIZE);
     let mut values = Vec::with_capacity(FP_ARRAY_SIZE);

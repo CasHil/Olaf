@@ -1,0 +1,54 @@
+# Parity with upstream Olaf
+
+This file tracks what upstream Olaf (`src/` and `targets/` in this repository,
+v4.1.2) supports and how far the Rust port in `rust/` has come. The bar for
+every item is the same as for the first port: same bytes out, same exit codes,
+same files on disk, checked against the C or Zig build.
+
+## Status
+
+| Area | Upstream | Rust | Phase |
+|---|---|---|---|
+| FFT core: reader, spectral front end, max filter, event points, fingerprints, matcher | `src/*.c` | done | 0 |
+| LMDB index, CSV cache, `olaf_c` CLI | `olaf_db.c`, `olaf.c` | done (LMDB stays C) | 0 |
+| `no_std` + `alloc` core that builds for microcontrollers | n/a (C builds everywhere) | done | 1 |
+| In-memory index, compiled-in reference headers, `olaf_mem` | `olaf_db_mem.c`, `olaf_fp_db_writer_mem.c`, `olaf_fp_ref_mem.h`, `make mem` | done | 1 |
+| ESP32 and memory configurations | `olaf_config_esp_32`, `olaf_config_mem` | done | 1 |
+| ESP32 firmware: INMP441 matcher with LED, UDP microphone streamer | `targets/ESP32/*` (Arduino) | to do | 2 |
+| Browser module `olaf.wasm` (same exports, so the demos and `olaf_wasm_test.mjs` run unchanged) | `olaf_wasm.c`, `targets/wasm` | to do | 3 |
+| Gabor backend: constant-Q grid, log peaks, geometry, triplets, invariant triplets, affine matcher, diagnostics | `vendored/gbr`, `olaf_spectral_frontend.c` (Gabor path), `olaf_log_peaks.c`, `olaf_geometry.c`, `olaf_gabor.c`, `olaf_diagnostics.c` | to do | 4 |
+| Offline inspector WASM | `olaf_wasm_inspector.c`, `targets/wasm/inspector` | to do | 4 |
+| C ABI shared library for the Python wrapper | `make lib`, `olaf_fft.c`, `targets/python-wrapper` | to do | 5 |
+| Desktop CLI `olaf`: store, query, print, delete, has, dedup, stats, cache, store_cached, clear, config, to_raw, to_wav, folders, lists, `--with-ids`, fragments, JSON/CSV/human output, JSON config with presets | `targets/cli` (Zig) | to do | 6 |
+| Audio decoding for the desktop CLI | vendored FFmpeg n9.1 audio subset (LGPL) | to do | 6 |
+| REST server, load balancer, REST client commands, browser UI (upload, results, live microphone) | `targets/cli/rest`, `targets/cli/ui` | to do | 7 |
+| Terminal browser (run `olaf` without arguments) | `targets/cli/tui` | to do | 7 |
+| Docker image and compose file, Actually Portable Executable | `targets/docker`, `targets/ape` | to do | 8 |
+
+## Phases
+
+1. **Embedded-ready core.** Split the crate so the core is `no_std` with
+   `alloc`. `std`, LMDB and printing move behind features. Port the memory
+   index and the memory writer that prints a reference header. Add an
+   `olaf_mem` binary. Check: `rust/bench/mem_check.sh`, byte-identical output
+   against `make mem` for every command, including the generated header and
+   queries against it; the `no_std` build run on the host
+   (`rust/nostd-check`) gives the same output; the core builds for
+   `thumbv7em-none-eabihf` and `riscv32imc-unknown-none-elf`.
+2. **ESP32 firmware in Rust.** `esp-hal` firmware for the two sketches,
+   for the original Xtensa ESP32 (espup toolchain) and the RISC-V
+   ESP32-C3/C6. Check: it builds; the matcher part runs on the host against
+   recorded microphone audio and gives the same matches as the C sketch code.
+   Running on a board needs hardware this repository can't test.
+3. **WASM.** A `wasm32-unknown-unknown` build with the exports and imports of
+   `olaf_wasm.c`. Check: `node targets/wasm/olaf_wasm_test.mjs` and the same
+   callbacks, in the same order and with the same values, as the C module.
+4. **Gabor.** Port gbr and the Gabor pipeline. Check: byte-identical output
+   against the C build for every preset over the test corpus.
+5. **C ABI.** A `cdylib` exporting the functions the Python wrapper uses.
+   Check: the wrapper's example produces the same output with either library.
+6. **Desktop CLI.** Port the Zig CLI command by command. Check: record the Zig
+   binary with rust-anything and replay against the Rust binary.
+7. **Servers and interfaces.** REST API, load balancer and the UIs. Check:
+   recorded HTTP exchanges replayed against both servers.
+8. **Packaging.** Docker and APE equivalents.

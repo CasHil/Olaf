@@ -94,7 +94,7 @@ impl Features {
             self.status = Status::Error;
             return self.status;
         }
-        while std::mem::take(&mut self.pending) {
+        while core::mem::take(&mut self.pending) {
             let frame = self.totals.frames as i32;
             self.totals.frames += 1;
             let previous = self.ep.event_points.len();

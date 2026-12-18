@@ -4,8 +4,11 @@
 tool `olaf_c` (`src/olaf.c`, built as `bin/olaf_core` by `make compile_core`).
 The Rust binary is `olaf_rs`. It takes the same commands and arguments, prints
 the same bytes, returns the same exit codes and reads and writes the same LMDB
-index files. The Zig desktop CLI (`targets/cli`), the WASM and ESP32 targets
-are not part of this port.
+index files. `olaf_mem` is the same program built with the in-memory index
+(`make mem`, `bin/olaf_mem`). Without its default features the crate is
+`no_std`, for microcontrollers. Progress towards the rest of upstream Olaf
+(ESP32 firmware, WASM, the Gabor presets, the Zig desktop CLI and more) is
+tracked in [PARITY.md](PARITY.md).
 
 ```
 cd rust/olaf && cargo build --release
@@ -28,6 +31,35 @@ output is the same, but that binary won't start on older CPUs.
 Like `olaf_c`, `olaf_rs` reads raw audio: 32-bit float, little endian, mono,
 16 kHz. The index lives in `~/.olaf/db/`.
 
+## In-memory index and `no_std`
+
+Upstream's ESP32 sketches and browser demo match against one reference
+recording compiled into the program as `src/olaf_fp_ref_mem.h`. `olaf_mem`
+uses the embedded settings and prints such a header on `store`. `build.rs`
+reads the header and compiles the same fingerprints into the Rust build, so
+the workflow is upstream's, with `OLAF_FP_REF_MEM` pointing at the new header:
+
+```
+target/release/olaf_mem store audio.raw 1051039 > reference.h
+OLAF_FP_REF_MEM=$PWD/reference.h cargo build --release --bin olaf_mem
+target/release/olaf_mem query excerpt.raw excerpt
+```
+
+`cargo build --no-default-features` builds the core without the standard
+library (it needs `alloc`): the FFT front end, the feature extractor, the
+matcher and the in-memory index (`mem.rs`). It builds for
+`thumbv7em-none-eabihf` and `riscv32imc-unknown-none-elf`. Messages the C code
+prints to `stderr` go to a function set with `olaf::diag::set_sink`. Two
+details keep it byte-identical to the desktop build:
+
+- Without a platform `cosf`, the 1024-point FFT takes its twiddle factors
+  from `pffft_tables.rs`, glibc's values (`libm`'s are one ulp off for a few).
+  A test checks the tables against the platform.
+- PFFFT's 4-lane arithmetic is kept on every target. Upstream's ESP32 build
+  runs PFFFT's scalar path instead, whose rounding differs slightly from the
+  desktop's; the Rust build gives the desktop's results everywhere, so a
+  reference made on a desktop matches the same way on the device.
+
 ## What was ported
 
 | C | Rust |
@@ -44,7 +76,11 @@ Like `olaf_c`, `olaf_rs` reads raw audio: 32-bit float, little endian, mono,
 | `vendored/c-algorithms` hash table | `hash_table.rs` |
 | `olaf_fp_db_writer.c`, `_cache.c`, `olaf_fp_file_writer.c` | `writers.rs` |
 | `olaf_stream_processor.c`, `olaf_runner.c` | `processor.rs` |
-| `olaf_db.c`, `olaf_db_id.c` | `db.rs` |
+| `olaf_db.c` | `db.rs` |
+| `olaf_db_id.c`, `olaf_resource_meta_data.h` | `meta.rs` |
+| `olaf_db.h` (the interface both indexes implement) | `index.rs` |
+| `olaf_db_mem.c`, `olaf_fp_db_writer_mem.c`, `olaf_db_mem_pack.h`, `olaf_fp_ref_mem.h` | `mem.rs`, `build.rs` |
+| `olaf.c` built with `-Dmem` | `bin/olaf_mem.rs` |
 
 About 9.5k lines of C (everything `make compile_core` builds except LMDB)
 became 4.5k lines of Rust.
@@ -96,6 +132,14 @@ these sizes, and for glibc's `printf` rounding and `inf`/`-nan` spelling.
 
 4. **Cross-compatibility.** An index built by one binary was queried by the
    other, with the same results.
+
+5. **In-memory index and `no_std`.** `rust/bench/mem_check.sh` builds C's
+   `olaf_mem` and the Rust one and compares 514 cases: every command and
+   argument error, standard input, `print`/`store`/`query`/`delete` on the
+   corpus and the edge-case audio, and, for four corpus tracks, the generated
+   reference header and queries of every track against it (both programs
+   rebuilt with that header). `rust/nostd-check` runs the `no_std` build of
+   the crate on the host and must print the same fingerprints and matches.
 
 ## Benchmark
 
